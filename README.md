@@ -1,40 +1,30 @@
-[中文版本](https://github.com/cloudreve/cloudreve/blob/master/README_zh-CN.md)
+[中文版本](README_zh-CN.md)
 
 <h1 align="center">
   <br>
-  <a href="https://cloudreve.org/" alt="logo" ><img src="https://raw.githubusercontent.com/cloudreve/frontend/master/public/static/img/logo192.png" width="150"/></a>
+  <a href="https://github.com/mizaawa/cloudreveX"><img src=".github/logo192.png" alt="CloudreveX logo" width="150"/></a>
   <br>
-  Cloudreve
+  CloudreveX
   <br>
 </h1>
 <h4 align="center">Self-hosted file management system with multi-cloud support.</h4>
 
 <p align="center">
-  <a href="https://dev.azure.com/abslantliu/cloudreve/_build?definitionId=6">
-    <img src="https://img.shields.io/github/check-runs/cloudreve/cloudreve/master"
-         alt="Azure pipelines">
-  </a>
-  <a href="https://github.com/cloudreve/cloudreve/releases">
-    <img src="https://img.shields.io/github/v/release/cloudreve/cloudreve?include_prereleases" />
-  </a>
-  <a href="https://github.com/cloudreve/cloudreve/releases">
-     <img src="https://badgen.net/static/release%20size/34%20MB/blue"/>
-  </a>
-  <a href="https://hub.docker.com/r/cloudreve/cloudreve">
-  <img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/cloudreve/cloudreve" />
+  <a href="https://github.com/mizaawa/cloudreveX/releases">
+    <img src="https://img.shields.io/github/v/release/mizaawa/cloudreveX?include_prereleases" alt="CloudreveX release" />
   </a>
 </p>
 <p align="center">
-  <a href="https://cloudreve.org">Homepage</a> •
-  <a href="https://demo.cloudreve.org">Try it</a> •
-  <a href="https://github.com/cloudreve/cloudreve/discussions">Discussion</a> •
-  <a href="https://docs.cloudreve.org">Documents</a> •
-  <a href="https://github.com/cloudreve/cloudreve/releases">Download</a> •
-  <a href="https://t.me/cloudreve_official">Telegram</a> •
-  <a href="https://discord.com/invite/WTpMFpZT76">Discord</a>
+  <a href="https://github.com/mizaawa/cloudreveX">Repository</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/issues">Issues</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/discussions">Discussion</a> •
+  <a href="https://docs.cloudreve.org">Upstream documentation</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/releases">Download</a>
 </p>
 
-![Screenshot](https://raw.githubusercontent.com/cloudreve/docs/master/images/homepage.png)
+CloudreveX is a fork of [Cloudreve](https://github.com/cloudreve/Cloudreve). The implemented community features in this repository are available without a paid license. Account permissions, storage quotas, and administrator settings still apply.
+
+Some upstream Pro entries were promotional placeholders rather than working features in this source tree. This fork does not include implementations of payments, audit logs, external SSO, or abuse reports; removing a paid prompt does not implement those services. Third-party storage and external services may have their own fees.
 
 ## :sparkles: Features
 
@@ -49,22 +39,22 @@
 - :link: Create share links for files and folders with expiration date.
 - :eye_speech_bubble: Preview videos, images, audios, ePub files online; edit texts, diagrams, Markdown, images, Office documents online.
 - :art: Customize theme colors, dark mode, PWA application, SPA, i18n.
-- :rocket: All-in-one packaging, with all features out of the box.
+- :rocket: All-in-one packaging for the included server and web interface.
 - 🌈 ... ...
 
 ## :hammer_and_wrench: Deploy
 
-To deploy Cloudreve, you can refer to [Getting started](https://docs.cloudreve.org/overview/quickstart) for a quick local deployment to test.
+Download CloudreveX from [this repository's releases](https://github.com/mizaawa/cloudreveX/releases). The upstream [Getting started](https://docs.cloudreve.org/overview/quickstart) guide describes the general local deployment process; use CloudreveX release files for this fork's behavior.
 
-When you're ready to deploy Cloudreve to a production environment, you can refer to [Deploy](https://docs.cloudreve.org/overview/deploy/) for a complete deployment.
+For production configuration, refer to the upstream [Deploy](https://docs.cloudreve.org/overview/deploy/) guide. Upstream binaries and Docker images are separate distributions and do not contain this fork's changes.
 
 ## :gear: Build
 
-Please refer to [Build](https://docs.cloudreve.org/overview/build/) for how to build Cloudreve from source code.
+Clone [mizaawa/cloudreveX](https://github.com/mizaawa/cloudreveX) with its submodules to build this fork. The upstream [Build](https://docs.cloudreve.org/overview/build/) guide explains the build dependencies and process.
 
 ## :rocket: Contributing
 
-If you're interested in contributing to Cloudreve, please refer to [Contributing](https://docs.cloudreve.org/api/contributing/) for how to contribute to Cloudreve.
+See [Contributing](CONTRIBUTING.md) to contribute to CloudreveX. Report this fork's issues and submit pull requests in [this repository](https://github.com/mizaawa/cloudreveX).
 
 ## :alembic: Stacks
 
@@ -73,4 +63,4 @@ If you're interested in contributing to Cloudreve, please refer to [Contributing
 
 ## :scroll: License
 
-GPL V3
+[GPL-3.0](LICENSE). CloudreveX retains the original Cloudreve copyright and license notices.

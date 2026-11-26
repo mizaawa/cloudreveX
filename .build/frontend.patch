@@ -1,0 +1,2200 @@
+diff --git a/src/component/Admin/Common/ProDialog.tsx b/src/component/Admin/Common/ProDialog.tsx
+deleted file mode 100644
+index f9333ec..0000000
+--- a/src/component/Admin/Common/ProDialog.tsx
++++ /dev/null
+@@ -1,141 +0,0 @@
+-import {
+-  Alert,
+-  AlertTitle,
+-  Button,
+-  DialogContent,
+-  List,
+-  ListItem,
+-  ListItemIcon,
+-  ListItemText,
+-  Typography,
+-  styled,
+-} from "@mui/material";
+-import dayjs from "dayjs";
+-import { useCallback, useMemo } from "react";
+-import { Trans, useTranslation } from "react-i18next";
+-import DraggableDialog, { StyledDialogActions } from "../../Dialogs/DraggableDialog";
+-import CheckmarkCircleFilled from "../../Icons/CheckmarkCircleFilled";
+-import Gift from "../../Icons/Gift";
+-import { Code } from "../../Common/Code.tsx";
+-
+-export interface ProDialogProps {
+-  open: boolean;
+-  onClose: () => void;
+-}
+-
+-const features = [
+-  "shareLinkCollabration",
+-  "filePermission",
+-  "multipleStoragePolicy",
+-  "auditAndActivity",
+-  "vasService",
+-  "sso",
+-  "more",
+-];
+-
+-const StyledButton = styled(Button)(({ theme }) => ({
+-  background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, ${theme.palette.primary.light} 90%)`,
+-  color: theme.palette.primary.contrastText,
+-  "&:hover": {
+-    background: `linear-gradient(45deg, ${theme.palette.primary.dark} 30%, ${theme.palette.primary.main} 90%)`,
+-  },
+-  transition: "all 300ms cubic-bezier(0.4, 0, 0.2, 1) !important",
+-}));
+-
+-// TODO: fetch from cloudreve.org
+-const currentPromotion = {
+-  code: "LX8YL9QP0",
+-  discount: 15,
+-  start: "2026-03-14T02:00:00Z",
+-  end: "2026-06-14T02:00:00Z",
+-};
+-
+-const ProDialog = ({ open, onClose }: ProDialogProps) => {
+-  const { t } = useTranslation("dashboard");
+-  const openMore = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+-    e.stopPropagation();
+-    window.open("https://cloudreve.org/pro", "_blank");
+-  }, []);
+-  const showPromotion = useMemo(() => {
+-    const now = dayjs();
+-    return now >= dayjs(currentPromotion.start) && now <= dayjs(currentPromotion.end);
+-  }, []);
+-  return (
+-    <DraggableDialog
+-      title={t("pro.title")}
+-      dialogProps={{
+-        open,
+-        onClose,
+-        maxWidth: "sm",
+-        fullWidth: true,
+-      }}
+-    >
+-      <DialogContent>
+-        <Typography variant="body1" color="text.secondary">
+-          {t("pro.description")}
+-        </Typography>
+-
+-        <Typography variant="body1" fontWeight={600} sx={{ mt: 2 }}>
+-          {t("pro.proInclude")}
+-        </Typography>
+-
+-        <List dense>
+-          {features.map((feature) => (
+-            <ListItem key={feature}>
+-              <ListItemIcon
+-                sx={{
+-                  minWidth: "36px",
+-                }}
+-              >
+-                <CheckmarkCircleFilled color="primary" />
+-              </ListItemIcon>
+-              <ListItemText
+-                slotProps={{
+-                  primary: {
+-                    sx: {},
+-                    variant: "body1",
+-                  },
+-                }}
+-              >
+-                {t(`pro.${feature}`)}
+-              </ListItemText>
+-            </ListItem>
+-          ))}
+-        </List>
+-        {showPromotion && (
+-          <Alert
+-            iconMapping={{
+-              info: <Gift fontSize="inherit" />,
+-            }}
+-            severity="info"
+-            sx={{ mt: 2 }}
+-          >
+-            <AlertTitle>{t("pro.promotionTitle")}</AlertTitle>
+-            <Trans
+-              i18nKey="dashboard:pro.promotion"
+-              values={{
+-                code: currentPromotion.code,
+-                discount: currentPromotion.discount,
+-              }}
+-              components={[<Code />, <Typography component={"span"} fontWeight={600} />]}
+-            />
+-          </Alert>
+-        )}
+-      </DialogContent>
+-      <StyledDialogActions
+-        sx={{
+-          justifyContent: "flex-end",
+-        }}
+-      >
+-        <Button variant="outlined" color="primary" onClick={onClose}>
+-          {t("pro.later")}
+-        </Button>
+-        <StyledButton onClick={openMore} variant="contained" color="primary">
+-          {t("pro.learnMore")}
+-        </StyledButton>
+-      </StyledDialogActions>
+-    </DraggableDialog>
+-  );
+-};
+-
+-export default ProDialog;
+diff --git a/src/component/Admin/File/FileDialog/FileForm.tsx b/src/component/Admin/File/FileDialog/FileForm.tsx
+index b8fb4c1..2a6d790 100644
+--- a/src/component/Admin/File/FileDialog/FileForm.tsx
++++ b/src/component/Admin/File/FileDialog/FileForm.tsx
+@@ -141,7 +141,7 @@ const FileForm = () => {
+             )}
+             {fileParentLoading && <Skeleton variant="text" width={100} height={40} />}
+           </SettingForm>
+-          <SettingForm title={t("file.primaryStoragePolicy")} noContainer lgWidth={3} pro>
++          <SettingForm title={t("file.primaryStoragePolicy")} noContainer lgWidth={3}>
+             <SinglePolicySelectionInput simplified value={values.storage_policy_files ?? 0} onChange={() => {}} />
+           </SettingForm>
+           <SettingForm title={t("file.metadata")} noContainer lgWidth={6}>
+diff --git a/src/component/Admin/FileSystem/CustomProps/CustomPropsSetting.tsx b/src/component/Admin/FileSystem/CustomProps/CustomPropsSetting.tsx
+index 4320e09..08f16cd 100644
+--- a/src/component/Admin/FileSystem/CustomProps/CustomPropsSetting.tsx
++++ b/src/component/Admin/FileSystem/CustomProps/CustomPropsSetting.tsx
+@@ -19,8 +19,6 @@ import { CustomProps, CustomPropsType } from "../../../../api/explorer";
+ import { NoWrapCell, SecondaryButton, StyledTableContainerPaper } from "../../../Common/StyledComponents";
+ import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
+ import Add from "../../../Icons/Add";
+-import { ProChip } from "../../../Pages/Setting/SettingForm";
+-import ProDialog from "../../Common/ProDialog";
+ import { SettingContext } from "../../Settings/SettingWrapper";
+ import DraggableCustomPropsRow, { FieldTypes } from "./DraggableCustomPropsRow";
+ import EditPropsDialog from "./EditPropsDialog";
+@@ -32,7 +30,6 @@ const CustomPropsSetting = () => {
+   const [open, setOpen] = useState(false);
+   const [isNew, setIsNew] = useState(false);
+   const [editProps, setEditProps] = useState<CustomProps | undefined>(undefined);
+-  const [proOpen, setProOpen] = useState(false);
+   const newPropsPopupState = usePopupState({
+     variant: "popover",
+     popupId: "newProp",
+@@ -117,7 +114,6 @@ const CustomPropsSetting = () => {
+   return (
+     <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
+       <Stack spacing={1}>
+-        <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+           <SecondaryButton variant="contained" startIcon={<Add />} {...bindTrigger(newPropsPopupState)}>
+             {t("customProps.add")}
+@@ -134,19 +130,20 @@ const CustomPropsSetting = () => {
+             }}
+             {...menuProps}
+           >
+-            {(Object.keys(FieldTypes) as CustomPropsType[]).map((type, index) => {
+-              const fieldType = FieldTypes[type];
+-              const Icon = fieldType.icon;
+-              return (
+-                <SquareMenuItem dense key={index} onClick={() => (fieldType.pro ? setProOpen(true) : onNewProp(type))}>
+-                  <ListItemIcon>
+-                    <Icon />
+-                  </ListItemIcon>
+-                  {t(fieldType.title)}
+-                  {fieldType.pro && <ProChip label="Pro" color="primary" size="small" />}
+-                </SquareMenuItem>
+-              );
+-            })}
++            {(Object.keys(FieldTypes) as CustomPropsType[])
++              .filter((type) => type !== CustomPropsType.user)
++              .map((type, index) => {
++                const fieldType = FieldTypes[type];
++                const Icon = fieldType.icon;
++                return (
++                  <SquareMenuItem dense key={index} onClick={() => onNewProp(type)}>
++                    <ListItemIcon>
++                      <Icon />
++                    </ListItemIcon>
++                    {t(fieldType.title)}
++                  </SquareMenuItem>
++                );
++              })}
+           </Menu>
+         </Box>
+         <TableContainer component={StyledTableContainerPaper}>
+diff --git a/src/component/Admin/FileSystem/CustomProps/DraggableCustomPropsRow.tsx b/src/component/Admin/FileSystem/CustomProps/DraggableCustomPropsRow.tsx
+index ec67324..badfa6f 100644
+--- a/src/component/Admin/FileSystem/CustomProps/DraggableCustomPropsRow.tsx
++++ b/src/component/Admin/FileSystem/CustomProps/DraggableCustomPropsRow.tsx
+@@ -45,7 +45,6 @@ export interface FieldTypeProps {
+   maxDes?: string;
+   maxRequired?: boolean;
+   showOptions?: boolean;
+-  pro?: boolean;
+ }
+ 
+ export const FieldTypes: Record<CustomPropsType, FieldTypeProps> = {
+@@ -82,7 +81,6 @@ export const FieldTypes: Record<CustomPropsType, FieldTypeProps> = {
+   [CustomPropsType.user]: {
+     title: "customProps.user",
+     icon: PersonOutlined,
+-    pro: true,
+   },
+   [CustomPropsType.link]: {
+     title: "customProps.link",
+diff --git a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
+index e760653..c9f8b93 100644
+--- a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
++++ b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
+@@ -7,7 +7,7 @@ import Boolset from "../../../../util/boolset";
+ import SizeInput from "../../../Common/SizeInput";
+ import { DenseFilledTextField } from "../../../Common/StyledComponents";
+ import InPrivate from "../../../Icons/InPrivate";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
++import SettingForm from "../../../Pages/Setting/SettingForm";
+ import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
+ import { AnonymousGroupID } from "../GroupRow";
+ import { GroupSettingContext } from "./GroupSettingWrapper";
+@@ -81,9 +81,6 @@ const BasicInfoSection = () => {
+             <SettingForm title={t("group.availablePolicies")} lgWidth={5}>
+               <PolicySelectionInput value={values.edges.storage_policies?.id ?? 0} onChange={onPolicyChange} />
+               <NoMarginHelperText>{t("group.availablePoliciesDes")}</NoMarginHelperText>
+-              <NoMarginHelperText>
+-                <ProChip size="small" label="Pro" sx={{ ml: 0 }} /> {t("group.availablePolicyDesPro")}
+-              </NoMarginHelperText>
+             </SettingForm>
+             <SettingForm title={t("group.initialStorageQuota")} lgWidth={5}>
+               <FormControl fullWidth>
+diff --git a/src/component/Admin/Group/EditGroup/DefaultPinnedSection.tsx b/src/component/Admin/Group/EditGroup/DefaultPinnedSection.tsx
+deleted file mode 100644
+index b848f8e..0000000
+--- a/src/component/Admin/Group/EditGroup/DefaultPinnedSection.tsx
++++ /dev/null
+@@ -1,42 +0,0 @@
+-import { FormControl, Link, Typography } from "@mui/material";
+-import { useContext } from "react";
+-import { Trans, useTranslation } from "react-i18next";
+-import { Link as RouterLink } from "react-router-dom";
+-import SharesInput from "../../Common/SharesInput";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
+-import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
+-import { AnonymousGroupID } from "../GroupRow";
+-import { GroupSettingContext } from "./GroupSettingWrapper";
+-
+-const DefaultPinnedSection = () => {
+-  const { t } = useTranslation("dashboard");
+-  const { values } = useContext(GroupSettingContext);
+-
+-  if (values?.id == AnonymousGroupID) {
+-    return null;
+-  }
+-
+-  return (
+-    <SettingSection>
+-      <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-        {t("group.defaultPinned")} <ProChip label="Pro" color="primary" size="small" />
+-      </Typography>
+-      <SettingSectionContent>
+-        <SettingForm lgWidth={5} pro>
+-          <FormControl fullWidth>
+-            <SharesInput />
+-            <NoMarginHelperText>
+-              <Trans
+-                i18nKey="group.defaultPinnedDes"
+-                ns={"dashboard"}
+-                components={[<Link component={RouterLink} to={"/admin/share"} />]}
+-              />
+-            </NoMarginHelperText>
+-          </FormControl>
+-        </SettingForm>
+-      </SettingSectionContent>
+-    </SettingSection>
+-  );
+-};
+-
+-export default DefaultPinnedSection;
+diff --git a/src/component/Admin/Group/EditGroup/FileManagementSection.tsx b/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
+index d0a5574..bd2797e 100644
+--- a/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
++++ b/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
+@@ -1,5 +1,4 @@
+ import {
+-  Box,
+   CircularProgress,
+   Collapse,
+   FormControl,
+@@ -18,19 +17,16 @@ import { GroupPermission } from "../../../../api/user";
+ import Boolset from "../../../../util/boolset";
+ import SizeInput from "../../../Common/SizeInput";
+ import { DenseFilledTextField } from "../../../Common/StyledComponents";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
+-import ProDialog from "../../Common/ProDialog";
++import SettingForm from "../../../Pages/Setting/SettingForm";
+ import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
+ import { AnonymousGroupID } from "../GroupRow";
+ import { GroupSettingContext } from "./GroupSettingWrapper";
+-import MultipleNodeSelectionInput from "./MultipleNodeSelectionInput";
+ 
+ const MonacoEditor = lazy(() => import("../../../Viewers/CodeViewer/MonacoEditor"));
+ 
+ const FileManagementSection = () => {
+   const { t } = useTranslation("dashboard");
+   const { values, setGroup } = useContext(GroupSettingContext);
+-  const [proOpen, setProOpen] = useState(false);
+   const theme = useTheme();
+ 
+   const [editedConfig, setEditedConfig] = useState("");
+@@ -154,14 +150,8 @@ const FileManagementSection = () => {
+     [setGroup],
+   );
+ 
+-  const onProClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+-    e.stopPropagation();
+-    setProOpen(true);
+-  }, []);
+-
+   return (
+     <SettingSection>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+       <Typography variant="h6" gutterBottom>
+         {t("group.fileManagement")}
+       </Typography>
+@@ -195,20 +185,6 @@ const FileManagementSection = () => {
+                 </FormControl>
+               </SettingForm>
+             </Collapse>
+-            <SettingForm lgWidth={5}>
+-              <FormControl fullWidth onClick={onProClick}>
+-                <FormControlLabel
+-                  control={<Switch checked={false} />}
+-                  label={
+-                    <Box sx={{ display: "flex", alignItems: "center" }}>
+-                      {t("group.migratePolicy")}
+-                      <ProChip size="small" label="Pro" />
+-                    </Box>
+-                  }
+-                />
+-                <NoMarginHelperText>{t("group.migratePolicyDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+             <SettingForm lgWidth={5}>
+               <FormControl fullWidth>
+                 <FormControlLabel
+@@ -323,26 +299,6 @@ const FileManagementSection = () => {
+                 <NoMarginHelperText>{t("group.advanceDeleteDes")}</NoMarginHelperText>
+               </FormControl>
+             </SettingForm>
+-            <SettingForm title={t("group.allowedNodes")} lgWidth={5} pro>
+-              <FormControl fullWidth>
+-                <MultipleNodeSelectionInput />
+-                <NoMarginHelperText>{t("group.allowedNodesDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-            <SettingForm lgWidth={5}>
+-              <FormControl fullWidth onClick={onProClick}>
+-                <FormControlLabel
+-                  control={<Switch checked={false} />}
+-                  label={
+-                    <Box sx={{ display: "flex", alignItems: "center" }}>
+-                      {t("group.allowSelectNode")}
+-                      <ProChip size="small" label="Pro" />
+-                    </Box>
+-                  }
+-                />
+-                <NoMarginHelperText>{t("group.allowSelectNodeDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+           </>
+         )}
+ 
+diff --git a/src/component/Admin/Group/EditGroup/GroupForm.tsx b/src/component/Admin/Group/EditGroup/GroupForm.tsx
+index 7e7b4d4..642823f 100644
+--- a/src/component/Admin/Group/EditGroup/GroupForm.tsx
++++ b/src/component/Admin/Group/EditGroup/GroupForm.tsx
+@@ -1,22 +1,18 @@
+ import { Box, Stack } from "@mui/material";
+ import { useContext } from "react";
+-import { useTranslation } from "react-i18next";
+ import BasicInfoSection from "./BasicInfoSection";
+-import DefaultPinnedSection from "./DefaultPinnedSection";
+ import FileManagementSection from "./FileManagementSection";
+ import { GroupSettingContext } from "./GroupSettingWrapper";
+ import ShareSection from "./ShareSection";
+ import UploadDownloadSection from "./UploadDownloadSection";
+ 
+ const GroupForm = () => {
+-  const { t } = useTranslation("dashboard");
+-  const { formRef, values } = useContext(GroupSettingContext);
++  const { formRef } = useContext(GroupSettingContext);
+   return (
+     <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
+       <Stack spacing={5}>
+         <BasicInfoSection />
+         <ShareSection />
+-        <DefaultPinnedSection />
+         <FileManagementSection />
+         <UploadDownloadSection />
+       </Stack>
+diff --git a/src/component/Admin/Group/EditGroup/MultipleNodeSelectionInput.tsx b/src/component/Admin/Group/EditGroup/MultipleNodeSelectionInput.tsx
+deleted file mode 100644
+index 2be4da1..0000000
+--- a/src/component/Admin/Group/EditGroup/MultipleNodeSelectionInput.tsx
++++ /dev/null
+@@ -1,41 +0,0 @@
+-import { ListItemText } from "@mui/material";
+-import { useTranslation } from "react-i18next";
+-import { useAppDispatch } from "../../../../redux/hooks";
+-import { DenseSelect } from "../../../Common/StyledComponents";
+-
+-const MultipleNodeSelectionInput = () => {
+-  const { t } = useTranslation("dashboard");
+-  const dispatch = useAppDispatch();
+-
+-  return (
+-    <DenseSelect
+-      multiple
+-      displayEmpty
+-      sx={{
+-        minHeight: 39,
+-      }}
+-      MenuProps={{
+-        PaperProps: { sx: { maxWidth: 230 } },
+-        MenuListProps: {
+-          sx: {
+-            "& .MuiMenuItem-root": {
+-              whiteSpace: "normal",
+-            },
+-          },
+-        },
+-      }}
+-      renderValue={(selected) => {
+-        return (
+-          <ListItemText
+-            primary={<em>{t("group.allNodes")}</em>}
+-            slotProps={{
+-              primary: { color: "textSecondary", variant: "body2" },
+-            }}
+-          />
+-        );
+-      }}
+-    ></DenseSelect>
+-  );
+-};
+-
+-export default MultipleNodeSelectionInput;
+diff --git a/src/component/Admin/Group/EditGroup/ShareSection.tsx b/src/component/Admin/Group/EditGroup/ShareSection.tsx
+index 840cd5f..520bbd6 100644
+--- a/src/component/Admin/Group/EditGroup/ShareSection.tsx
++++ b/src/component/Admin/Group/EditGroup/ShareSection.tsx
+@@ -1,11 +1,10 @@
+-import { Box, FormControl, FormControlLabel, Switch, Typography } from "@mui/material";
+-import { useCallback, useContext, useMemo, useState } from "react";
++import { FormControl, FormControlLabel, Switch, Typography } from "@mui/material";
++import { useCallback, useContext, useMemo } from "react";
+ import { useTranslation } from "react-i18next";
+ import { GroupEnt } from "../../../../api/dashboard";
+ import { GroupPermission } from "../../../../api/user";
+ import Boolset from "../../../../util/boolset";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
+-import ProDialog from "../../Common/ProDialog";
++import SettingForm from "../../../Pages/Setting/SettingForm";
+ import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
+ import { AnonymousGroupID } from "../GroupRow";
+ import { GroupSettingContext } from "./GroupSettingWrapper";
+@@ -13,7 +12,6 @@ import { GroupSettingContext } from "./GroupSettingWrapper";
+ const ShareSection = () => {
+   const { t } = useTranslation("dashboard");
+   const { values, setGroup } = useContext(GroupSettingContext);
+-  const [proOpen, setProOpen] = useState(false);
+ 
+   const permission = useMemo(() => {
+     return new Boolset(values.permissions ?? "");
+@@ -39,14 +37,8 @@ const ShareSection = () => {
+     [setGroup],
+   );
+ 
+-  const onProClick = (e: React.MouseEvent<HTMLDivElement>) => {
+-    e.stopPropagation();
+-    setProOpen(true);
+-  };
+-
+   return (
+     <SettingSection>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+       <Typography variant="h6" gutterBottom>
+         {t("group.share")}
+       </Typography>
+@@ -64,20 +56,6 @@ const ShareSection = () => {
+             </FormControl>
+           </SettingForm>
+         )}
+-        <SettingForm lgWidth={5}>
+-          <FormControl fullWidth onClick={onProClick}>
+-            <FormControlLabel
+-              control={<Switch checked={false} />}
+-              label={
+-                <Box sx={{ display: "flex", alignItems: "center" }}>
+-                  {t("group.shareFree")}
+-                  <ProChip size="small" label="Pro" />
+-                </Box>
+-              }
+-            />
+-            <NoMarginHelperText>{t("group.shareFreeDes")}</NoMarginHelperText>
+-          </FormControl>
+-        </SettingForm>
+         <SettingForm lgWidth={5}>
+           <FormControl fullWidth>
+             <FormControlLabel
+@@ -89,22 +67,6 @@ const ShareSection = () => {
+             <NoMarginHelperText>{t("group.allowDownloadShareDes")}</NoMarginHelperText>
+           </FormControl>
+         </SettingForm>
+-        {values?.id != AnonymousGroupID && (
+-          <SettingForm lgWidth={5}>
+-            <FormControl fullWidth onClick={onProClick}>
+-              <FormControlLabel
+-                control={<Switch checked={false} />}
+-                label={
+-                  <Box sx={{ display: "flex", alignItems: "center" }}>
+-                    {t("group.esclateAnonymity")}
+-                    <ProChip size="small" label="Pro" />
+-                  </Box>
+-                }
+-              />
+-              <NoMarginHelperText>{t("group.esclateAnonymityDes")}</NoMarginHelperText>
+-            </FormControl>
+-          </SettingForm>
+-        )}
+       </SettingSectionContent>
+     </SettingSection>
+   );
+diff --git a/src/component/Admin/Group/EditGroup/UploadDownloadSection.tsx b/src/component/Admin/Group/EditGroup/UploadDownloadSection.tsx
+index 6ac3d51..c18332d 100644
+--- a/src/component/Admin/Group/EditGroup/UploadDownloadSection.tsx
++++ b/src/component/Admin/Group/EditGroup/UploadDownloadSection.tsx
+@@ -1,4 +1,4 @@
+-import { Box, Collapse, FormControl, FormControlLabel, Stack, Switch, Typography } from "@mui/material";
++import { Collapse, FormControl, FormControlLabel, Stack, Switch, Typography } from "@mui/material";
+ import { useCallback, useContext, useMemo } from "react";
+ import { useTranslation } from "react-i18next";
+ import { GroupEnt } from "../../../../api/dashboard";
+@@ -6,7 +6,7 @@ import { GroupPermission } from "../../../../api/user";
+ import Boolset from "../../../../util/boolset";
+ import SizeInput from "../../../Common/SizeInput";
+ import { DenseFilledTextField } from "../../../Common/StyledComponents";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
++import SettingForm from "../../../Pages/Setting/SettingForm";
+ import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
+ import { AnonymousGroupID } from "../GroupRow";
+ import { GroupSettingContext } from "./GroupSettingWrapper";
+@@ -160,20 +160,6 @@ const UploadDownloadSection = () => {
+                       <NoMarginHelperText>{t("group.reuseDirectLinkDes")}</NoMarginHelperText>
+                     </FormControl>
+                   </SettingForm>
+-                  <SettingForm lgWidth={5} pro>
+-                    <FormControl fullWidth>
+-                      <FormControlLabel
+-                        control={<Switch checked={false} />}
+-                        label={
+-                          <Box sx={{ display: "flex", alignItems: "center" }}>
+-                            {t("group.folderDirectLink")}
+-                            <ProChip size="small" label="Pro" />
+-                          </Box>
+-                        }
+-                      />
+-                      <NoMarginHelperText>{t("group.folderDirectLinkDes")}</NoMarginHelperText>
+-                    </FormControl>
+-                  </SettingForm>
+                 </Stack>
+               </Collapse>
+             </Collapse>
+diff --git a/src/component/Admin/Home/Home.tsx b/src/component/Admin/Home/Home.tsx
+index f9ae8cc..79c3889 100644
+--- a/src/component/Admin/Home/Home.tsx
++++ b/src/component/Admin/Home/Home.tsx
+@@ -29,7 +29,7 @@ import { getDashboardSummary } from "../../../api/api.ts";
+ import { HomepageSummary } from "../../../api/dashboard.ts";
+ import { useAppDispatch } from "../../../redux/hooks.ts";
+ import FacebookCircularProgress from "../../Common/CircularProgress.tsx";
+-import { SecondaryButton, SquareChip } from "../../Common/StyledComponents.tsx";
++import { SecondaryButton } from "../../Common/StyledComponents.tsx";
+ import TimeBadge from "../../Common/TimeBadge.tsx";
+ import Book from "../../Icons/Book.tsx";
+ import BoxMultipleFilled from "../../Icons/BoxMultipleFilled.tsx";
+@@ -39,11 +39,9 @@ import HomeIcon from "../../Icons/Home.tsx";
+ import OpenFilled from "../../Icons/OpenFilled.tsx";
+ import PeopleFilled from "../../Icons/PeopleFilled.tsx";
+ import ShareFilled from "../../Icons/ShareFilled.tsx";
+-import SparkleFilled from "../../Icons/SparkleFilled.tsx";
+ import Telegram from "../../Icons/Telegram.tsx";
+ import PageContainer from "../../Pages/PageContainer.tsx";
+ import PageHeader from "../../Pages/PageHeader.tsx";
+-import ProDialog from "../Common/ProDialog.tsx";
+ import SiteUrlWarning from "./SiteUrlWarning.tsx";
+ import CommentMultiple from "../../Icons/CommentMultiple.tsx";
+ 
+@@ -64,7 +62,6 @@ const Home = () => {
+   const [summary, setSummary] = useState<HomepageSummary | undefined>();
+   const [chartLoading, setChartLoading] = useState(false);
+   const [siteUrlWarning, setSiteUrlWarning] = useState(false);
+-  const [proDialogOpen, setProDialogOpen] = useState(false);
+   useEffect(() => {
+     loadSummary(false);
+   }, []);
+@@ -90,7 +87,6 @@ const Home = () => {
+ 
+   return (
+     <PageContainer>
+-      <ProDialog open={proDialogOpen} onClose={() => setProDialogOpen(false)} />
+       <SiteUrlWarning
+         open={siteUrlWarning}
+         onClose={() => setSiteUrlWarning(false)}
+@@ -313,9 +309,6 @@ const Home = () => {
+                 <Box sx={{ ml: 2 }}>
+                   <Typography variant={"h5"} fontWeight={600}>
+                     Cloudreve
+-                    {summary && summary.version.pro && (
+-                      <SquareChip sx={{ ml: 1, height: "initial" }} size={"small"} color={"primary"} label={"Pro"} />
+-                    )}
+                   </Typography>
+                   <Typography variant={"subtitle2"} color={"text.secondary"}>
+                     {summary ? summary.version.version : <Skeleton variant={"text"} width={70} />}
+@@ -383,14 +376,6 @@ const Home = () => {
+                     <OpenFilled />
+                   </StyledListItemIcon>
+                 </ListItemButton>
+-                {summary && !summary.version.pro && (
+-                  <ListItemButton onClick={() => setProDialogOpen(true)}>
+-                    <ListItemIcon>
+-                      <SparkleFilled color={"primary"} />
+-                    </ListItemIcon>
+-                    <ListItemText primary={t("summary.buyPro")} />
+-                  </ListItemButton>
+-                )}
+               </List>
+               <Divider />
+             </StyledPaper>
+diff --git a/src/component/Admin/Settings/Email/EmailTemplates.tsx b/src/component/Admin/Settings/Email/EmailTemplates.tsx
+index b05f75e..fe10747 100644
+--- a/src/component/Admin/Settings/Email/EmailTemplates.tsx
++++ b/src/component/Admin/Settings/Email/EmailTemplates.tsx
+@@ -1,11 +1,10 @@
+ import { ExpandMoreRounded } from "@mui/icons-material";
+ import { Box, Typography } from "@mui/material";
+ import AccordionDetails from "@mui/material/AccordionDetails";
+-import React, { useContext, useState } from "react";
++import React, { useContext } from "react";
+ import { useTranslation } from "react-i18next";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm.tsx";
++import SettingForm from "../../../Pages/Setting/SettingForm.tsx";
+ import { MagicVar } from "../../Common/MagicVarDialog.tsx";
+-import ProDialog from "../../Common/ProDialog.tsx";
+ import { SettingContext } from "../SettingWrapper.tsx";
+ import { SettingSection, SettingSectionContent } from "../Settings.tsx";
+ import { AccordionSummary, StyledAccordion } from "../UserSession/SSOSettings.tsx";
+@@ -15,7 +14,6 @@ interface EmailTemplate {
+   title: string;
+   description: string;
+   magicVars: MagicVar[];
+-  pro: boolean;
+ }
+ 
+ const commonMagicVars: MagicVar[] = [
+@@ -77,16 +75,9 @@ const userMagicVars: MagicVar[] = [
+ const EmailTemplates: React.FC = () => {
+   const { t } = useTranslation("dashboard");
+   const { setSettings, values } = useContext(SettingContext);
+-  const [proOpen, setProOpen] = useState(false);
+ 
+   // Template setting keys
+-  const templateSettings = [
+-    {
+-      key: "mail_receipt_template",
+-      title: "receiptEmailTemplate",
+-      description: "receiptEmailTemplateDes",
+-      pro: true,
+-    },
++  const templateSettings: EmailTemplate[] = [
+     {
+       key: "mail_activation_template",
+       title: "activationEmailTemplate",
+@@ -101,12 +92,6 @@ const EmailTemplates: React.FC = () => {
+         },
+       ],
+     },
+-    {
+-      key: "mail_exceed_quota_template",
+-      title: "quotaExceededEmailTemplate",
+-      description: "quotaExceededEmailTemplateDes",
+-      pro: true,
+-    },
+     {
+       key: "mail_reset_template",
+       title: "resetPasswordEmailTemplate",
+@@ -123,14 +108,8 @@ const EmailTemplates: React.FC = () => {
+     },
+   ];
+ 
+-  const handleProClick = (e: React.MouseEvent<HTMLDivElement>) => {
+-    e.preventDefault();
+-    setProOpen(true);
+-  };
+-
+   return (
+     <SettingSection>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+       <Typography variant="h6" gutterBottom>
+         {t("settings.emailTemplates")}
+       </Typography>
+@@ -139,15 +118,12 @@ const EmailTemplates: React.FC = () => {
+           {templateSettings.map((template) => (
+             <StyledAccordion
+               disableGutters
+-              onClick={template.pro ? handleProClick : undefined}
+               key={template.key}
+-              expanded={template.pro ? false : undefined}
+               TransitionProps={{ unmountOnExit: true }}
+             >
+               <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+                 <Typography>
+                   {t("settings." + template.title)}
+-                  {template.pro && <ProChip label="Pro" color="primary" size="small" />}
+                 </Typography>
+               </AccordionSummary>
+               <AccordionDetails sx={{ display: "block" }}>
+diff --git a/src/component/Admin/Settings/Event/Events.tsx b/src/component/Admin/Settings/Event/Events.tsx
+deleted file mode 100644
+index 5326c6d..0000000
+--- a/src/component/Admin/Settings/Event/Events.tsx
++++ /dev/null
+@@ -1,202 +0,0 @@
+-import {
+-  Box,
+-  Checkbox,
+-  Divider,
+-  FormControl,
+-  FormControlLabel,
+-  FormGroup,
+-  Grid,
+-  Stack,
+-  Typography,
+-} from "@mui/material";
+-import { useContext, useState } from "react";
+-import { useTranslation } from "react-i18next";
+-import { AuditLogType } from "../../../../api/explorer";
+-import { ProChip } from "../../../Pages/Setting/SettingForm";
+-import ProDialog from "../../Common/ProDialog";
+-import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../Settings";
+-import { SettingContext } from "../SettingWrapper";
+-
+-// Categorize audit events
+-export const eventCategories = {
+-  system: {
+-    title: "settings.systemEvents",
+-    description: "settings.systemEventsDes",
+-    events: [AuditLogType.server_start],
+-  },
+-  user: {
+-    title: "settings.userEvents",
+-    description: "settings.userEventsDes",
+-    events: [
+-      AuditLogType.user_signup,
+-      AuditLogType.user_activated,
+-      AuditLogType.user_login,
+-      AuditLogType.user_login_failed,
+-      AuditLogType.user_token_refresh,
+-      AuditLogType.user_changed,
+-      AuditLogType.user_exceed_quota_notified,
+-      AuditLogType.change_nick,
+-      AuditLogType.change_avatar,
+-      AuditLogType.change_password,
+-      AuditLogType.enable_2fa,
+-      AuditLogType.disable_2fa,
+-      AuditLogType.add_passkey,
+-      AuditLogType.remove_passkey,
+-      AuditLogType.link_account,
+-      AuditLogType.unlink_account,
+-      AuditLogType.report_abuse,
+-      AuditLogType.oauth_grant_create,
+-      AuditLogType.oauth_token_exchange,
+-      AuditLogType.oauth_grant_revoke,
+-    ],
+-  },
+-  file: {
+-    title: "settings.fileEvents",
+-    description: "settings.fileEventsDes",
+-    events: [
+-      AuditLogType.file_create,
+-      AuditLogType.file_imported,
+-      AuditLogType.file_rename,
+-      AuditLogType.set_file_permission,
+-      AuditLogType.entity_uploaded,
+-      AuditLogType.entity_downloaded,
+-      AuditLogType.copy_from,
+-      AuditLogType.copy_to,
+-      AuditLogType.move_to,
+-      AuditLogType.delete_file,
+-      AuditLogType.move_to_trash,
+-      AuditLogType.update_metadata,
+-      AuditLogType.get_direct_link,
+-      AuditLogType.delete_direct_link,
+-      AuditLogType.update_view,
+-    ],
+-  },
+-  share: {
+-    title: "settings.shareEvents",
+-    description: "settings.shareEventsDes",
+-    events: [AuditLogType.share, AuditLogType.share_link_viewed, AuditLogType.edit_share, AuditLogType.delete_share],
+-  },
+-  version: {
+-    title: "settings.versionEvents",
+-    description: "settings.versionEventsDes",
+-    events: [AuditLogType.set_current_version, AuditLogType.delete_version],
+-  },
+-  media: {
+-    title: "settings.mediaEvents",
+-    description: "settings.mediaEventsDes",
+-    events: [AuditLogType.thumb_generated, AuditLogType.live_photo_uploaded],
+-  },
+-  filesystem: {
+-    title: "settings.filesystemEvents",
+-    description: "settings.filesystemEventsDes",
+-    events: [AuditLogType.mount, AuditLogType.relocate, AuditLogType.create_archive, AuditLogType.extract_archive],
+-  },
+-  webdav: {
+-    title: "settings.webdavEvents",
+-    description: "settings.webdavEventsDes",
+-    events: [
+-      AuditLogType.webdav_login_failed,
+-      AuditLogType.webdav_account_create,
+-      AuditLogType.webdav_account_update,
+-      AuditLogType.webdav_account_delete,
+-    ],
+-  },
+-  payment: {
+-    title: "settings.paymentEvents",
+-    description: "settings.paymentEventsDes",
+-    events: [
+-      AuditLogType.payment_created,
+-      AuditLogType.points_change,
+-      AuditLogType.payment_paid,
+-      AuditLogType.payment_fulfilled,
+-      AuditLogType.payment_fulfill_failed,
+-      AuditLogType.storage_added,
+-      AuditLogType.group_changed,
+-      AuditLogType.membership_unsubscribe,
+-      AuditLogType.redeem_gift_code,
+-    ],
+-  },
+-  email: {
+-    title: "settings.emailEvents",
+-    description: "settings.emailEventsDes",
+-    events: [AuditLogType.email_sent],
+-  },
+-};
+-
+-// Get event name from AuditLogType
+-export const getEventName = (eventType: number): string => {
+-  return Object.entries(AuditLogType).find(([_, value]) => value === eventType)?.[0] || `event_${eventType}`;
+-};
+-
+-const Events = () => {
+-  const { t } = useTranslation("dashboard");
+-  const { formRef, setSettings, values } = useContext(SettingContext);
+-  const [proOpen, setProOpen] = useState(false);
+-
+-  const handleProClick = (e: React.MouseEvent<HTMLDivElement>) => {
+-    e.preventDefault();
+-    setProOpen(true);
+-  };
+-
+-  return (
+-    <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+-      <Stack spacing={5}>
+-        <SettingSection>
+-          <Typography variant="h6" sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.auditLog")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+-            {t("settings.auditLogDes")}
+-          </Typography>
+-
+-          {Object.entries(eventCategories).map(([categoryKey, category]) => (
+-            <SettingSection key={categoryKey} onClick={handleProClick}>
+-              <Box>
+-                <Typography variant="subtitle1">{t(category.title)}</Typography>
+-                <Typography variant="body2" color="text.secondary">
+-                  {t(category.description)}
+-                </Typography>
+-              </Box>
+-
+-              <SettingSectionContent>
+-                <FormControl component="fieldset">
+-                  <FormGroup>
+-                    <FormControlLabel
+-                      slotProps={{
+-                        typography: {
+-                          variant: "body2",
+-                        },
+-                      }}
+-                      control={<Checkbox size={"small"} checked={false} />}
+-                      label={t("settings.toggleAll")}
+-                    />
+-                    <NoMarginHelperText>{t("settings.toggleAllDes")}</NoMarginHelperText>
+-                  </FormGroup>
+-                </FormControl>
+-                <Grid container spacing={1}>
+-                  {category.events.map((eventType) => (
+-                    <Grid item xs={12} sm={6} md={4} lg={3} key={eventType}>
+-                      <FormControlLabel
+-                        slotProps={{
+-                          typography: {
+-                            variant: "body2",
+-                          },
+-                        }}
+-                        control={<Checkbox size={"small"} checked={false} />}
+-                        label={t(`settings.event.${getEventName(eventType)}`, getEventName(eventType))}
+-                      />
+-                    </Grid>
+-                  ))}
+-                </Grid>
+-              </SettingSectionContent>
+-              <Divider sx={{ mt: 1 }} />
+-            </SettingSection>
+-          ))}
+-        </SettingSection>
+-      </Stack>
+-    </Box>
+-  );
+-};
+-
+-export default Events;
+diff --git a/src/component/Admin/Settings/Settings.tsx b/src/component/Admin/Settings/Settings.tsx
+index e95bfb5..0a5cc26 100644
+--- a/src/component/Admin/Settings/Settings.tsx
++++ b/src/component/Admin/Settings/Settings.tsx
+@@ -8,26 +8,22 @@ import ResponsiveTabs, { Tab } from "../../Common/ResponsiveTabs.tsx";
+ import Bot from "../../Icons/Bot.tsx";
+ import Color from "../../Icons/Color.tsx";
+ import CubeSync from "../../Icons/CubeSync.tsx";
+-import Currency from "../../Icons/Currency.tsx";
+ import FilmstripImage from "../../Icons/FilmstripImage.tsx";
+ import Globe from "../../Icons/Globe.tsx";
+ import MailOutlined from "../../Icons/MailOutlined.tsx";
+ import PersonPasskey from "../../Icons/PersonPasskey.tsx";
+-import SendLogging from "../../Icons/SendLogging.tsx";
+ import Server from "../../Icons/Server.tsx";
+ import PageContainer from "../../Pages/PageContainer.tsx";
+ import PageHeader, { PageTabQuery } from "../../Pages/PageHeader.tsx";
+ import Appearance from "./Appearance/Appearance.tsx";
+ import Captcha from "./Captcha/Captcha.tsx";
+ import Email from "./Email/Email.tsx";
+-import Events from "./Event/Events.tsx";
+ import Media from "./Media/Media.tsx";
+ import Queue from "./Queue/Queue.tsx";
+ import ServerSetting from "./Server/ServerSetting.tsx";
+ import SettingsWrapper from "./SettingWrapper.tsx";
+ import SiteInformation from "./SiteInformation/SiteInformation.tsx";
+ import UserSession from "./UserSession/UserSession.tsx";
+-import VAS from "./VAS/VAS.tsx";
+ 
+ export const StyledInputAdornment = styled(InputAdornment)(({ theme }) => ({
+   fontSize: theme.typography.body2.fontSize,
+@@ -69,19 +65,19 @@ export enum SettingsPageTab {
+   SiteInformation = "siteInformation",
+   UserSession = "userSession",
+   Captcha = "captcha",
+-  FileSystem = "fileSystem",
+   MediaProcessing = "mediaProcessing",
+-  VAS = "vas",
+   Email = "email",
+   Queue = "queue",
+   Appearance = "appearance",
+-  Events = "events",
+   Server = "server",
+ }
+ 
+ const Settings = () => {
+   const { t } = useTranslation("dashboard");
+-  const [tab, setTab] = useQueryState(PageTabQuery);
++  const [requestedTab, setTab] = useQueryState(PageTabQuery);
++  const tab = Object.values(SettingsPageTab).includes(requestedTab as SettingsPageTab)
++    ? (requestedTab as SettingsPageTab)
++    : SettingsPageTab.SiteInformation;
+ 
+   const tabs: Tab<SettingsPageTab>[] = useMemo(() => {
+     const res = [];
+@@ -107,11 +103,6 @@ const Settings = () => {
+           value: SettingsPageTab.MediaProcessing,
+           icon: <FilmstripImage />,
+         },
+-        {
+-          label: t("vas.vas"),
+-          value: SettingsPageTab.VAS,
+-          icon: <Currency />,
+-        },
+         {
+           label: t("nav.email"),
+           value: SettingsPageTab.Email,
+@@ -127,11 +118,6 @@ const Settings = () => {
+           value: SettingsPageTab.Appearance,
+           icon: <Color />,
+         },
+-        {
+-          label: t("nav.events"),
+-          value: SettingsPageTab.Events,
+-          icon: <SendLogging />,
+-        },
+         {
+           label: t("nav.server"),
+           value: SettingsPageTab.Server,
+@@ -275,11 +261,6 @@ const Settings = () => {
+                   <Media />
+                 </SettingsWrapper>
+               )}
+-              {tab === SettingsPageTab.VAS && (
+-                <SettingsWrapper settings={[]}>
+-                  <VAS />
+-                </SettingsWrapper>
+-              )}
+               {tab === SettingsPageTab.Email && (
+                 <SettingsWrapper
+                   settings={[
+@@ -318,11 +299,6 @@ const Settings = () => {
+                   <Appearance />
+                 </SettingsWrapper>
+               )}
+-              {tab === SettingsPageTab.Events && (
+-                <SettingsWrapper settings={[]}>
+-                  <Events />
+-                </SettingsWrapper>
+-              )}
+               {tab === SettingsPageTab.Server && (
+                 <SettingsWrapper
+                   settings={[
+diff --git a/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx b/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
+index 2d69b72..1ab92fb 100644
+--- a/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
++++ b/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
+@@ -64,12 +64,6 @@ const SiteInformation = () => {
+                 <NoMarginHelperText>{t("settings.customFooterHTMLDes")}</NoMarginHelperText>
+               </FormControl>
+             </SettingForm>
+-            <SettingForm title={t("settings.announcement")} lgWidth={5} pro>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField inputProps={{ readOnly: true }} fullWidth multiline rows={4} />
+-                <NoMarginHelperText>{t("settings.announcementDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+             <SettingForm title={t("settings.tosUrl")} lgWidth={5}>
+               <FormControl fullWidth>
+                 <DenseFilledTextField
+@@ -229,25 +223,6 @@ const SiteInformation = () => {
+                 <NoMarginHelperText>{t("vas.showAppPromotionDes")}</NoMarginHelperText>
+               </FormControl>
+             </SettingForm>
+-            <SettingForm title={t("vas.appFeedback")} lgWidth={5} pro>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField
+-                  fullWidth
+-                  slotProps={{
+-                    input: {
+-                      readOnly: true,
+-                    },
+-                  }}
+-                />
+-                <NoMarginHelperText>{t("vas.appLinkDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-            <SettingForm title={t("vas.appForum")} lgWidth={5} pro>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField fullWidth slotProps={{ input: { readOnly: true } }} />
+-                <NoMarginHelperText>{t("vas.appLinkDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+           </SettingSectionContent>
+         </SettingSection>
+         <SettingSection>
+diff --git a/src/component/Admin/Settings/UserSession/SSOSettings.tsx b/src/component/Admin/Settings/UserSession/SSOSettings.tsx
+index 4492f18..62c59bc 100644
+--- a/src/component/Admin/Settings/UserSession/SSOSettings.tsx
++++ b/src/component/Admin/Settings/UserSession/SSOSettings.tsx
+@@ -1,10 +1,5 @@
+-import { ExpandMoreRounded } from "@mui/icons-material";
+-import { Accordion, AccordionDetails, FormControlLabel, styled } from "@mui/material";
++import { Accordion, styled } from "@mui/material";
+ import MuiAccordionSummary, { AccordionSummaryProps } from "@mui/material/AccordionSummary";
+-import { useCallback, useState } from "react";
+-import { useTranslation } from "react-i18next";
+-import { StyledCheckbox } from "../../../Common/StyledComponents.tsx";
+-import ProDialog from "../../Common/ProDialog.tsx";
+ 
+ export const AccordionSummary = styled((props: AccordionSummaryProps) => <MuiAccordionSummary {...props} />)(
+   ({ theme }) => ({
+@@ -26,41 +21,3 @@ export const StyledAccordion = styled(Accordion)(({ theme }) => ({
+     display: "none",
+   },
+ }));
+-
+-export interface SettingSectionProps {}
+-
+-const SSOSettings = () => {
+-  const [open, setOpen] = useState(false);
+-  const { t } = useTranslation("dashboard");
+-  const onClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+-    event.stopPropagation();
+-    setOpen(true);
+-  }, []);
+-  return (
+-    <>
+-      <ProDialog open={open} onClose={() => setOpen(false)} />
+-      <div onClick={onClick}>
+-        <StyledAccordion expanded={false} disableGutters>
+-          <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+-            <FormControlLabel control={<StyledCheckbox size={"small"} checked={false} />} label={t("vas.qqConnect")} />
+-          </AccordionSummary>
+-          <AccordionDetails sx={{ display: "block" }}></AccordionDetails>
+-        </StyledAccordion>
+-        <StyledAccordion expanded={false} disableGutters>
+-          <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+-            <FormControlLabel control={<StyledCheckbox size={"small"} checked={false} />} label={t("settings.logto")} />
+-          </AccordionSummary>
+-          <AccordionDetails sx={{ display: "block" }}></AccordionDetails>
+-        </StyledAccordion>
+-        <StyledAccordion expanded={false} disableGutters>
+-          <AccordionSummary expandIcon={<ExpandMoreRounded />}>
+-            <FormControlLabel control={<StyledCheckbox size={"small"} checked={false} />} label={t("settings.oidc")} />
+-          </AccordionSummary>
+-          <AccordionDetails sx={{ display: "block" }}></AccordionDetails>
+-        </StyledAccordion>
+-      </div>
+-    </>
+-  );
+-};
+-
+-export default SSOSettings;
+diff --git a/src/component/Admin/Settings/UserSession/UserSession.tsx b/src/component/Admin/Settings/UserSession/UserSession.tsx
+index bb264cc..b85aa10 100644
+--- a/src/component/Admin/Settings/UserSession/UserSession.tsx
++++ b/src/component/Admin/Settings/UserSession/UserSession.tsx
+@@ -1,33 +1,18 @@
+-import { Box, FormControl, FormControlLabel, Link, ListItemText, Stack, Switch, Typography } from "@mui/material";
+-import { useContext, useMemo } from "react";
++import { Box, FormControl, FormControlLabel, Link, Stack, Switch, Typography } from "@mui/material";
++import { useContext } from "react";
+ import { Trans, useTranslation } from "react-i18next";
+-import { Link as RouterLink } from "react-router-dom";
+ import { isTrueVal } from "../../../../session/utils.ts";
+ import SizeInput from "../../../Common/SizeInput.tsx";
+-import { DenseFilledTextField, DenseSelect } from "../../../Common/StyledComponents.tsx";
+-import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu.tsx";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm.tsx";
+-import { Code } from "../../../Common/Code.tsx";
++import { DenseFilledTextField } from "../../../Common/StyledComponents.tsx";
++import SettingForm from "../../../Pages/Setting/SettingForm.tsx";
+ import GroupSelectionInput from "../../Common/GroupSelectionInput.tsx";
+-import SharesInput from "../../Common/SharesInput.tsx";
+ import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../Settings.tsx";
+ import { SettingContext } from "../SettingWrapper.tsx";
+-import SSOSettings from "./SSOSettings.tsx";
+ 
+ const UserSession = () => {
+   const { t } = useTranslation("dashboard");
+   const { formRef, setSettings, values } = useContext(SettingContext);
+ 
+-  const defaultSymbolics = useMemo(() => {
+-    let result: number[] = [];
+-    try {
+-      result = JSON.parse(values?.default_symbolics ?? "[]");
+-    } catch (e) {
+-      console.error(e);
+-    }
+-    return result;
+-  }, [values?.default_symbolics]);
+-
+   return (
+     <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
+       <Stack spacing={5}>
+@@ -127,64 +112,6 @@ const UserSession = () => {
+                 <NoMarginHelperText>{t("settings.defaultGroupDes")}</NoMarginHelperText>
+               </FormControl>
+             </SettingForm>
+-            <SettingForm title={t("settings.defaultSymbolics")} lgWidth={5} pro>
+-              <FormControl>
+-                <SharesInput />
+-                <NoMarginHelperText>
+-                  <Trans
+-                    i18nKey="settings.defaultSymbolicsDes"
+-                    ns={"dashboard"}
+-                    components={[<Link component={RouterLink} to={"/admin/share"} />]}
+-                  />
+-                </NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-            <SettingForm title={t("vas.filterEmailProvider")} lgWidth={5} pro>
+-              <FormControl>
+-                <DenseSelect value={0}>
+-                  {["filterEmailProviderDisabled", "filterEmailProviderWhitelist", "filterEmailProviderBlacklist"].map(
+-                    (v, i) => (
+-                      <SquareMenuItem value={i.toString()}>
+-                        <ListItemText
+-                          slotProps={{
+-                            primary: { variant: "body2" },
+-                          }}
+-                        >
+-                          {t(`vas.${v}`)}
+-                        </ListItemText>
+-                      </SquareMenuItem>
+-                    ),
+-                  )}
+-                </DenseSelect>
+-                <NoMarginHelperText>{t("vas.filterEmailProviderDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-            <SettingForm lgWidth={5} pro>
+-              <FormControl fullWidth>
+-                <FormControlLabel
+-                  control={<Switch checked={false} />}
+-                  label={
+-                    <>
+-                      {t("vas.disableSubAddressEmail")}
+-                      <ProChip label="Pro" color="primary" size="small" />
+-                    </>
+-                  }
+-                />
+-                <NoMarginHelperText>
+-                  <Trans i18nKey="vas.disableSubAddressEmailDes" ns={"dashboard"} components={[<Code />]} />
+-                </NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-          </SettingSectionContent>
+-        </SettingSection>
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.thirdPartySignIn")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent>
+-            <SettingForm lgWidth={5}>
+-              <SSOSettings />
+-            </SettingForm>
+           </SettingSectionContent>
+         </SettingSection>
+         <SettingSection>
+diff --git a/src/component/Admin/Settings/VAS/GiftCodes.tsx b/src/component/Admin/Settings/VAS/GiftCodes.tsx
+deleted file mode 100644
+index 7002996..0000000
+--- a/src/component/Admin/Settings/VAS/GiftCodes.tsx
++++ /dev/null
+@@ -1,117 +0,0 @@
+-import { Box, Chip, Stack, Table, TableBody, TableContainer, TableHead, TableRow } from "@mui/material";
+-import { useSnackbar } from "notistack";
+-import { useState } from "react";
+-import { useTranslation } from "react-i18next";
+-import { useDispatch } from "react-redux";
+-import { AnyAction } from "redux";
+-import { ThunkDispatch } from "redux-thunk";
+-import { NoWrapCell, SecondaryButton, StyledTableContainerPaper } from "../../../Common/StyledComponents.tsx";
+-import Add from "../../../Icons/Add.tsx";
+-import TablePagination from "../../Common/TablePagination.tsx";
+-
+-interface GiftCodesProps {
+-  storageProductsConfig: string;
+-  groupProductsConfig: string;
+-}
+-
+-// Simplified GiftCode interface for our component use
+-interface GiftCode {
+-  id: number;
+-  code: string;
+-  used: boolean;
+-  qyt: number;
+-}
+-
+-// Pagination params
+-interface PaginationParams {
+-  page: number;
+-  perPage: number;
+-  total: number;
+-}
+-
+-const GiftCodeStatusChip = ({ used }: { used: boolean }) => {
+-  const { t } = useTranslation("dashboard");
+-
+-  return (
+-    <Chip
+-      color={used ? "default" : "success"}
+-      label={used ? t("giftCodes.giftCodeUsed") : t("giftCodes.giftCodeUnused")}
+-      size="small"
+-    />
+-  );
+-};
+-
+-const GiftCodes = ({ storageProductsConfig, groupProductsConfig }: GiftCodesProps) => {
+-  const { t } = useTranslation("dashboard");
+-  const dispatch = useDispatch<ThunkDispatch<any, any, AnyAction>>();
+-  const { enqueueSnackbar } = useSnackbar();
+-  const [dialogOpen, setDialogOpen] = useState(false);
+-  const [giftCodes, setGiftCodes] = useState<GiftCode[]>([]);
+-  const [loading, setLoading] = useState(false);
+-
+-  // Pagination state
+-  const [pagination, setPagination] = useState<PaginationParams>({
+-    page: 1,
+-    perPage: 10,
+-    total: 0,
+-  });
+-
+-  const handleChangeRowsPerPage = (pageSize: number) => {
+-    setPagination({
+-      page: 1,
+-      perPage: pageSize,
+-      total: pagination.total,
+-    });
+-  };
+-
+-  return (
+-    <Stack spacing={2}>
+-      <Box>
+-        <SecondaryButton variant="contained" startIcon={<Add />} onClick={() => setDialogOpen(true)}>
+-          {t("giftCodes.generateGiftCodes")}
+-        </SecondaryButton>
+-      </Box>
+-
+-      <StyledTableContainerPaper>
+-        <TableContainer>
+-          <Table size="small">
+-            <TableHead>
+-              <TableRow>
+-                <NoWrapCell>#</NoWrapCell>
+-                <NoWrapCell>{t("giftCodes.giftCodeProduct")}</NoWrapCell>
+-                <NoWrapCell>{t("giftCodes.giftCodeAmount")}</NoWrapCell>
+-                <NoWrapCell>{t("giftCodes.giftCode")}</NoWrapCell>
+-                <NoWrapCell>{t("giftCodes.giftCodeStatus")}</NoWrapCell>
+-                <NoWrapCell>{t("giftCodes.giftCodeUsedBy")}</NoWrapCell>
+-                <NoWrapCell align="right"></NoWrapCell>
+-              </TableRow>
+-            </TableHead>
+-            <TableBody>
+-              {giftCodes.length === 0 && !loading && (
+-                <TableRow>
+-                  <NoWrapCell colSpan={6} align="center">
+-                    {t("giftCodes.noGiftCodes")}
+-                  </NoWrapCell>
+-                </TableRow>
+-              )}
+-            </TableBody>
+-          </Table>
+-        </TableContainer>
+-        {pagination?.total > 0 && (
+-          <Box sx={{ px: 1 }}>
+-            <TablePagination
+-              totalItems={pagination.total}
+-              page={pagination.page}
+-              rowsPerPage={pagination.perPage}
+-              rowsPerPageOptions={[10, 25, 50, 100]}
+-              onRowsPerPageChange={handleChangeRowsPerPage}
+-              onChange={(_, page) => setPagination({ ...pagination, page })}
+-            />
+-          </Box>
+-        )}
+-      </StyledTableContainerPaper>
+-    </Stack>
+-  );
+-};
+-
+-export default GiftCodes;
+diff --git a/src/component/Admin/Settings/VAS/GroupProducts.tsx b/src/component/Admin/Settings/VAS/GroupProducts.tsx
+deleted file mode 100644
+index ca1f214..0000000
+--- a/src/component/Admin/Settings/VAS/GroupProducts.tsx
++++ /dev/null
+@@ -1,43 +0,0 @@
+-import { Box, Table, TableBody, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+-import { useTranslation } from "react-i18next";
+-import { NoWrapCell, SecondaryButton, StyledTableContainerPaper } from "../../../Common/StyledComponents.tsx";
+-import Add from "../../../Icons/Add.tsx";
+-
+-const GroupProducts = () => {
+-  const { t } = useTranslation("dashboard");
+-
+-  return (
+-    <Box>
+-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+-        <SecondaryButton variant="contained" startIcon={<Add />}>
+-          {t("settings.addGroupProduct")}
+-        </SecondaryButton>
+-      </Box>
+-
+-      <TableContainer component={StyledTableContainerPaper}>
+-        <Table sx={{ width: "100%" }} size="small">
+-          <TableHead>
+-            <TableRow>
+-              <NoWrapCell>{t("settings.displayName")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.price")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.duration")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.description")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.actions")}</NoWrapCell>
+-            </TableRow>
+-          </TableHead>
+-          <TableBody>
+-            <TableRow>
+-              <NoWrapCell colSpan={5} align="center">
+-                <Typography variant="caption" color="text.secondary">
+-                  {t("application:setting.listEmpty")}
+-                </Typography>
+-              </NoWrapCell>
+-            </TableRow>
+-          </TableBody>
+-        </Table>
+-      </TableContainer>
+-    </Box>
+-  );
+-};
+-
+-export default GroupProducts;
+diff --git a/src/component/Admin/Settings/VAS/PaymentProviders.tsx b/src/component/Admin/Settings/VAS/PaymentProviders.tsx
+deleted file mode 100644
+index 917004e..0000000
+--- a/src/component/Admin/Settings/VAS/PaymentProviders.tsx
++++ /dev/null
+@@ -1,22 +0,0 @@
+-import { Add } from "@mui/icons-material";
+-import { Box, Stack } from "@mui/material";
+-import { useTranslation } from "react-i18next";
+-import { SecondaryButton } from "../../../Common/StyledComponents";
+-
+-export interface PaymentProviderProps {}
+-
+-const PaymentProviders: React.FC<PaymentProviderProps> = ({}) => {
+-  const { t } = useTranslation("dashboard");
+-
+-  return (
+-    <Stack spacing={2}>
+-      <Box>
+-        <SecondaryButton variant="contained" startIcon={<Add />}>
+-          {t("settings.addPaymentProvider")}
+-        </SecondaryButton>
+-      </Box>
+-    </Stack>
+-  );
+-};
+-
+-export default PaymentProviders;
+diff --git a/src/component/Admin/Settings/VAS/StorageProducts.tsx b/src/component/Admin/Settings/VAS/StorageProducts.tsx
+deleted file mode 100644
+index 2898a0a..0000000
+--- a/src/component/Admin/Settings/VAS/StorageProducts.tsx
++++ /dev/null
+@@ -1,43 +0,0 @@
+-import { Box, Table, TableBody, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+-import { useTranslation } from "react-i18next";
+-import { NoWrapCell, SecondaryButton, StyledTableContainerPaper } from "../../../Common/StyledComponents.tsx";
+-import Add from "../../../Icons/Add.tsx";
+-
+-const StorageProducts = () => {
+-  const { t } = useTranslation("dashboard");
+-
+-  return (
+-    <Box>
+-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+-        <SecondaryButton variant="contained" startIcon={<Add />}>
+-          {t("settings.addStorageProduct")}
+-        </SecondaryButton>
+-      </Box>
+-
+-      <TableContainer component={StyledTableContainerPaper}>
+-        <Table sx={{ width: "100%" }} size="small">
+-          <TableHead>
+-            <TableRow>
+-              <NoWrapCell>{t("settings.displayName")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.price")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.duration")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.storageSize")}</NoWrapCell>
+-              <NoWrapCell>{t("settings.actions")}</NoWrapCell>
+-            </TableRow>
+-          </TableHead>
+-          <TableBody>
+-            <TableRow>
+-              <NoWrapCell colSpan={5} align="center">
+-                <Typography variant="caption" color="text.secondary">
+-                  {t("application:setting.listEmpty")}
+-                </Typography>
+-              </NoWrapCell>
+-            </TableRow>
+-          </TableBody>
+-        </Table>
+-      </TableContainer>
+-    </Box>
+-  );
+-};
+-
+-export default StorageProducts;
+diff --git a/src/component/Admin/Settings/VAS/VAS.tsx b/src/component/Admin/Settings/VAS/VAS.tsx
+deleted file mode 100644
+index be19599..0000000
+--- a/src/component/Admin/Settings/VAS/VAS.tsx
++++ /dev/null
+@@ -1,225 +0,0 @@
+-import {
+-  Box,
+-  Button,
+-  FormControl,
+-  FormControlLabel,
+-  InputAdornment,
+-  Link,
+-  Stack,
+-  Switch,
+-  Typography,
+-} from "@mui/material";
+-import { bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
+-import { useContext, useMemo, useState } from "react";
+-import { Trans, useTranslation } from "react-i18next";
+-import { DenseFilledTextField } from "../../../Common/StyledComponents.tsx";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm.tsx";
+-import ProDialog from "../../Common/ProDialog.tsx";
+-import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../Settings.tsx";
+-import { SettingContext } from "../SettingWrapper.tsx";
+-import GiftCodes from "./GiftCodes.tsx";
+-import GroupProducts from "./GroupProducts.tsx";
+-import PaymentProviders from "./PaymentProviders.tsx";
+-import StorageProducts from "./StorageProducts.tsx";
+-interface CurrencyOption {
+-  code: string;
+-  symbol: string;
+-  unit: number;
+-  label: string;
+-}
+-
+-const VAS = () => {
+-  const { t } = useTranslation("dashboard");
+-  const [proOpen, setProOpen] = useState(false);
+-  const { formRef, setSettings, values } = useContext(SettingContext);
+-  const currencyPopupState = usePopupState({
+-    variant: "popover",
+-    popupId: "currencySelector",
+-  });
+-  const paymentConfig = useMemo(() => JSON.parse(values.payment || "{}"), [values.payment]);
+-  const storageProducts = useMemo(() => values.storage_products || "[]", [values.storage_products]);
+-  const groupSellData = useMemo(() => values.group_sell_data || "[]", [values.group_sell_data]);
+-
+-  const onProClick = (e: React.MouseEvent<HTMLDivElement>) => {
+-    e.preventDefault();
+-    setProOpen(true);
+-  };
+-
+-  return (
+-    <Box component={"form"} ref={formRef}>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+-      <Stack spacing={5}>
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.creditAndVAS")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent onClick={onProClick}>
+-            <SettingForm lgWidth={5}>
+-              <FormControl fullWidth>
+-                <FormControlLabel control={<Switch checked={false} />} label={t("settings.enableCredit")} />
+-                <NoMarginHelperText>{t("settings.enableCreditDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <Stack spacing={2}>
+-              <SettingForm title={t("settings.creditPrice")} lgWidth={5}>
+-                <FormControl fullWidth>
+-                  <DenseFilledTextField type="number" slotProps={{ input: { readOnly: true } }} value={1} />
+-                  <NoMarginHelperText>{t("settings.creditPriceDes")}</NoMarginHelperText>
+-                </FormControl>
+-              </SettingForm>
+-
+-              <SettingForm title={t("settings.shareScoreRate")} lgWidth={5}>
+-                <FormControl fullWidth>
+-                  <DenseFilledTextField type="number" value={80} slotProps={{ input: { readOnly: true } }} />
+-                  <NoMarginHelperText>{t("settings.shareScoreRateDes")}</NoMarginHelperText>
+-                </FormControl>
+-              </SettingForm>
+-            </Stack>
+-
+-            <SettingForm title={t("vas.banBufferPeriod")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField type="number" slotProps={{ input: { readOnly: true } }} value={864000} />
+-                <NoMarginHelperText>{t("vas.banBufferPeriodDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm title={t("settings.cronNotifyUser")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField value={"@every 1h"} slotProps={{ input: { readOnly: true } }} />
+-                <NoMarginHelperText>
+-                  <Trans
+-                    i18nKey="settings.cronDes"
+-                    values={{
+-                      des: t("settings.cronNotifyUserDes"),
+-                    }}
+-                    ns={"dashboard"}
+-                    components={[<Link href="https://crontab.guru/" target="_blank" rel="noopener noreferrer" />]}
+-                  />
+-                </NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm title={t("settings.cronBanUser")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField value={"@every 1h"} slotProps={{ input: { readOnly: true } }} />
+-                <NoMarginHelperText>
+-                  <Trans
+-                    i18nKey="settings.cronDes"
+-                    values={{
+-                      des: t("settings.cronBanUserDes"),
+-                    }}
+-                    ns={"dashboard"}
+-                    components={[<Link href="https://crontab.guru/" target="_blank" rel="noopener noreferrer" />]}
+-                  />
+-                </NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm lgWidth={5}>
+-              <FormControl fullWidth>
+-                <FormControlLabel control={<Switch checked={false} />} label={t("settings.anonymousPurchase")} />
+-                <NoMarginHelperText>{t("settings.anonymousPurchaseDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm lgWidth={5}>
+-              <FormControl fullWidth>
+-                <FormControlLabel control={<Switch checked={false} />} label={t("settings.shopNavEnabled")} />
+-                <NoMarginHelperText>{t("settings.shopNavEnabledDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-          </SettingSectionContent>
+-        </SettingSection>
+-
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.paymentSettings")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent onClick={onProClick}>
+-            <SettingForm title={t("settings.currencyCode")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField
+-                  value="USD"
+-                  slotProps={{
+-                    input: {
+-                      readOnly: true,
+-                      endAdornment: (
+-                        <InputAdornment position="end">
+-                          <Button {...bindTrigger(currencyPopupState)}>{t("settings.selectCurrency")}</Button>
+-                        </InputAdornment>
+-                      ),
+-                    },
+-                  }}
+-                />
+-                <NoMarginHelperText>{t("settings.currencyCodeDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm title={t("settings.currencySymbol")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField value={"$"} slotProps={{ input: { readOnly: true } }} />
+-                <NoMarginHelperText>{t("settings.currencySymbolDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <SettingForm title={t("settings.currencyUnit")} lgWidth={5}>
+-              <FormControl fullWidth>
+-                <DenseFilledTextField type="number" value={100} slotProps={{ input: { readOnly: true } }} />
+-                <NoMarginHelperText>{t("settings.currencyUnitDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-
+-            <Box sx={{ mt: 2 }}>
+-              <Typography variant="subtitle1" gutterBottom>
+-                {t("settings.paymentProviders")}
+-              </Typography>
+-              <SettingForm lgWidth={6}>
+-                <PaymentProviders />
+-              </SettingForm>
+-            </Box>
+-          </SettingSectionContent>
+-        </SettingSection>
+-
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.storageProductSettings")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent onClick={onProClick}>
+-            <SettingForm lgWidth={12}>
+-              <FormControl fullWidth>
+-                <StorageProducts />
+-                <NoMarginHelperText>{t("settings.storageProductsDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-          </SettingSectionContent>
+-        </SettingSection>
+-
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("settings.groupProductSettings")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent onClick={onProClick}>
+-            <SettingForm lgWidth={12}>
+-              <FormControl fullWidth>
+-                <GroupProducts />
+-                <NoMarginHelperText>{t("settings.groupProductsDes")}</NoMarginHelperText>
+-              </FormControl>
+-            </SettingForm>
+-          </SettingSectionContent>
+-        </SettingSection>
+-
+-        <SettingSection>
+-          <Typography variant="h6" gutterBottom sx={{ display: "flex", alignItems: "center" }}>
+-            {t("giftCodes.giftCodesSettings")} <ProChip label="Pro" color="primary" size="small" />
+-          </Typography>
+-          <SettingSectionContent onClick={onProClick}>
+-            <GiftCodes storageProductsConfig={storageProducts} groupProductsConfig={groupSellData} />
+-          </SettingSectionContent>
+-        </SettingSection>
+-      </Stack>
+-    </Box>
+-  );
+-};
+-
+-export default VAS;
+diff --git a/src/component/Admin/StoragePolicy/SelectProvider.tsx b/src/component/Admin/StoragePolicy/SelectProvider.tsx
+index d339985..7ac5a20 100644
+--- a/src/component/Admin/StoragePolicy/SelectProvider.tsx
++++ b/src/component/Admin/StoragePolicy/SelectProvider.tsx
+@@ -10,14 +10,12 @@ import {
+   Typography,
+ } from "@mui/material";
+ import { useTranslation } from "react-i18next";
++import { useState } from "react";
+ import { PolicyType } from "../../../api/explorer";
+ import { SecondaryButton } from "../../Common/StyledComponents";
+ import DraggableDialog from "../../Dialogs/DraggableDialog";
+ import Open from "../../Icons/Open";
+ import { PolicyPropsMap } from "./StoragePolicySetting";
+-import { useState } from "react";
+-import ProDialog from "../Common/ProDialog.tsx";
+-import { ProChip } from "../../Pages/Setting/SettingForm.tsx";
+ 
+ export interface SelectProviderProps {
+   open: boolean;
+@@ -33,7 +31,6 @@ const StyledCard = styled(Card)(({ theme }) => ({
+ 
+ const SelectProvider = ({ open, onClose, onSelect }: SelectProviderProps) => {
+   const { t } = useTranslation("dashboard");
+-  const [proOpen, setProOpen] = useState(false);
+   return (
+     <DraggableDialog
+       title={t("policy.selectAStorageProvider")}
+@@ -44,27 +41,27 @@ const SelectProvider = ({ open, onClose, onSelect }: SelectProviderProps) => {
+         maxWidth: "sm",
+       }}
+     >
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+       <DialogContent dividers>
+         <Grid2 container spacing={2} sx={{ mt: 2 }}>
+-          {Object.values(PolicyType).map((type) => (
+-            <Grid2 key={type.toString()} size={{ sm: 12, md: 6 }}>
+-              <StyledCard sx={{ display: "flex" }}>
+-                <CardActionArea
+-                  sx={{ display: "flex", justifyContent: "flex-start" }}
+-                  onClick={() => (PolicyPropsMap[type].pro ? setProOpen(true) : onSelect(type))}
+-                >
+-                  <CardMedia component="img" image={PolicyPropsMap[type].img} sx={{ width: 100, height: 60 }} />
+-                  <CardContent>
+-                    <Typography variant="subtitle1" color="textSecondary">
+-                      {t(PolicyPropsMap[type].name)}
+-                      {PolicyPropsMap[type].pro && <ProChip size="small" label="Pro" />}
+-                    </Typography>
+-                  </CardContent>
+-                </CardActionArea>
+-              </StyledCard>
+-            </Grid2>
+-          ))}
++          {Object.values(PolicyType)
++            .filter((type) => !!PolicyPropsMap[type].wizard)
++            .map((type) => (
++              <Grid2 key={type.toString()} size={{ sm: 12, md: 6 }}>
++                <StyledCard sx={{ display: "flex" }}>
++                  <CardActionArea
++                    sx={{ display: "flex", justifyContent: "flex-start" }}
++                    onClick={() => onSelect(type)}
++                  >
++                    <CardMedia component="img" image={PolicyPropsMap[type].img} sx={{ width: 100, height: 60 }} />
++                    <CardContent>
++                      <Typography variant="subtitle1" color="textSecondary">
++                        {t(PolicyPropsMap[type].name)}
++                      </Typography>
++                    </CardContent>
++                  </CardActionArea>
++                </StyledCard>
++              </Grid2>
++            ))}
+         </Grid2>
+       </DialogContent>
+       <DialogActions sx={{ justifyContent: "flex-start", p: 2, px: 3 }}>
+diff --git a/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx b/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
+index 653455a..e5fff52 100644
+--- a/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
++++ b/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
+@@ -61,7 +61,6 @@ export interface PolicyProps {
+   credentialDes?: React.ReactNode;
+   corsExposedHeaders?: string[];
+   endpointNotEnforcePrefix?: boolean;
+-  pro?: boolean;
+   regionCode?: string;
+   regionCodeDes?: React.ReactNode;
+ }
+@@ -78,7 +77,6 @@ export const PolicyPropsMap: Record<PolicyType, PolicyProps> = {
+     name: "policy.load_balance",
+     img: "/static/img/lb.svg",
+     wizardSize: "sm",
+-    pro: true,
+   },
+   [PolicyType.remote]: {
+     name: "policy.remote",
+diff --git a/src/component/Admin/User/UserDialog/UserForm.tsx b/src/component/Admin/User/UserDialog/UserForm.tsx
+index a5eff88..289e57f 100644
+--- a/src/component/Admin/User/UserDialog/UserForm.tsx
++++ b/src/component/Admin/User/UserDialog/UserForm.tsx
+@@ -14,8 +14,9 @@ import {
+   useTheme,
+ } from "@mui/material";
+ import { useSnackbar } from "notistack";
+-import { useCallback, useContext, useState } from "react";
++import { useCallback, useContext } from "react";
+ import { useTranslation } from "react-i18next";
++import { useNavigate } from "react-router-dom";
+ import { sendCalibrateUserStorage } from "../../../../api/api";
+ import { UserStatus } from "../../../../api/dashboard";
+ import { useAppDispatch } from "../../../../redux/hooks";
+@@ -24,11 +25,9 @@ import { DenseFilledTextField, DenseSelect, SecondaryButton } from "../../../Com
+ import UserAvatar from "../../../Common/User/UserAvatar";
+ import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
+ import Delete from "../../../Icons/Delete";
+-import SettingForm, { ProChip } from "../../../Pages/Setting/SettingForm";
++import SettingForm from "../../../Pages/Setting/SettingForm";
+ import { CapacityBar } from "../../../Pages/Setting/StorageSetting";
+ import GroupSelectionInput from "../../Common/GroupSelectionInput";
+-import ProDialog from "../../Common/ProDialog";
+-import { NoMarginHelperText } from "../../Settings/Settings";
+ import { UserDialogContext } from "./UserDialog";
+ 
+ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loading: boolean) => void }) => {
+@@ -37,8 +36,8 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
+   const theme = useTheme();
+   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+   const { t } = useTranslation("dashboard");
++  const navigate = useNavigate();
+   const { formRef, values, setUser } = useContext(UserDialogContext);
+-  const [proOpen, setProOpen] = useState(false);
+ 
+   const removeAvatar = useCallback(() => {
+     setUser((prev) => ({ ...prev, avatar: undefined }));
+@@ -109,7 +108,6 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
+ 
+   return (
+     <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
+-      <ProDialog open={proOpen} onClose={() => setProOpen(false)} />
+       <Stack spacing={isMobile ? 2 : 3} direction={isMobile ? "column" : "row"}>
+         <Stack spacing={isMobile ? 2 : 3} direction={"column"} sx={{ minWidth: 200 }}>
+           <SettingForm title={t("user.avatar")} noContainer lgWidth={12}>
+@@ -150,11 +148,12 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
+           <Box>
+             <SecondaryButton
+               sx={{ mt: 1 }}
+-              onClick={() => setProOpen(true)}
++              onClick={() => navigate(`/admin/file?owner=${values.id}`)}
++              disabled={!values.id}
+               variant="contained"
+               startIcon={<OpenInNew />}
+             >
+-              {t("user.openUserFiles")} <ProChip label="Pro" color="primary" size="small" />
++              {t("user.openUserFiles")}
+             </SecondaryButton>
+           </Box>
+         </Stack>
+@@ -183,19 +182,6 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
+             <SettingForm title={t("user.group")} noContainer lgWidth={6}>
+               <GroupSelectionInput value={values.group_users?.toString() ?? ""} onChange={onGroupChange} fullWidth />
+             </SettingForm>
+-            <SettingForm title={t("application:vas.points")} noContainer lgWidth={6} pro>
+-              <DenseFilledTextField
+-                slotProps={{
+-                  htmlInput: {
+-                    type: "number",
+-                    min: 0,
+-                    readOnly: true,
+-                  },
+-                }}
+-                fullWidth
+-                value={0}
+-              />
+-            </SettingForm>
+             <SettingForm title={t("user.password")} noContainer lgWidth={6}>
+               <DenseFilledTextField
+                 placeholder={t("user.passwordDes")}
+@@ -210,20 +196,6 @@ const UserForm = ({ reload, setLoading }: { reload: () => void; setLoading: (loa
+                 type={"password"}
+               />
+             </SettingForm>
+-            <SettingForm title={t("user.originUserGroup")} noContainer lgWidth={6} pro>
+-              <GroupSelectionInput
+-                value={" "}
+-                onChange={() => {}}
+-                emptyText={t("user.noOriginUserGroup")}
+-                emptyValue={" "}
+-                fullWidth
+-              />
+-              <NoMarginHelperText>{t("user.originUserGroupDes")}</NoMarginHelperText>
+-            </SettingForm>
+-            <SettingForm title={t("user.groupExpired")} noContainer lgWidth={6} pro>
+-              <DenseFilledTextField fullWidth value={""} />
+-              <NoMarginHelperText>{t("user.groupExpiredDes")}</NoMarginHelperText>
+-            </SettingForm>
+             <SettingForm title={t("user.createdAt")} noContainer lgWidth={6}>
+               <DenseFilledTextField
+                 fullWidth
+diff --git a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx b/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
+index 210250e..85f8791 100644
+--- a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
++++ b/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
+@@ -32,7 +32,6 @@ import NumberPropsContent from "./NumberPropsContent.tsx";
+ import RatingPropsItem from "./RatingPropsItem.tsx";
+ import SelectPropsContent from "./SelectPropsContent.tsx";
+ import TextPropsContent from "./TextPropsContent.tsx";
+-import UserPropsContent from "./UserPropsContent.tsx";
+ 
+ export interface CustomPropsCardProps {
+   prop: CustomPropsItem;
+diff --git a/src/component/Frame/NavBar/PageNavigation.tsx b/src/component/Frame/NavBar/PageNavigation.tsx
+index 00be5cc..8d191ea 100644
+--- a/src/component/Frame/NavBar/PageNavigation.tsx
++++ b/src/component/Frame/NavBar/PageNavigation.tsx
+@@ -1,14 +1,13 @@
+ import { Icon as Iconify } from "@iconify/react";
+ import { Box, SvgIconProps, useTheme } from "@mui/material";
+ import SvgIcon from "@mui/material/SvgIcon/SvgIcon";
+-import { memo, useMemo, useState } from "react";
++import { memo, useMemo } from "react";
+ import { useTranslation } from "react-i18next";
+ import { useLocation, useNavigate } from "react-router-dom";
+ import { GroupPermission } from "../../../api/user.ts";
+ import { useAppSelector } from "../../../redux/hooks.ts";
+ import SessionManager from "../../../session";
+ import { GroupBS } from "../../../session/utils.ts";
+-import ProDialog from "../../Admin/Common/ProDialog.tsx";
+ import BoxMultiple from "../../Icons/BoxMultiple.tsx";
+ import BoxMultipleFilled from "../../Icons/BoxMultipleFilled.tsx";
+ import CloudDownload from "../../Icons/CloudDownload.tsx";
+@@ -22,16 +21,12 @@ import DataHistogramFilled from "../../Icons/DataHistogramFilled.tsx";
+ import Folder from "../../Icons/Folder.tsx";
+ import FolderOutlined from "../../Icons/FolderOutlined.tsx";
+ import HomeOutlined from "../../Icons/HomeOutlined.tsx";
+-import Payment from "../../Icons/Payment.tsx";
+-import PaymentFilled from "../../Icons/PaymentFilled.tsx";
+ import People from "../../Icons/People.tsx";
+ import PeopleFilled from "../../Icons/PeopleFilled.tsx";
+ import Person from "../../Icons/Person.tsx";
+ import PersonOutlined from "../../Icons/PersonOutlined.tsx";
+ import PhoneLaptop from "../../Icons/PhoneLaptop.tsx";
+ import PhoneLaptopOutlined from "../../Icons/PhoneLaptopOutlined.tsx";
+-import SendLogging from "../../Icons/SendLogging.tsx";
+-import SendLoggingFilled from "../../Icons/SendLoggingFilled.tsx";
+ import Server from "../../Icons/Server.tsx";
+ import ServerFilled from "../../Icons/ServerFilled.tsx";
+ import Setting from "../../Icons/Setting.tsx";
+@@ -42,10 +37,7 @@ import ShieldLock from "../../Icons/ShieldLock.tsx";
+ import ShieldLockFilled from "../../Icons/ShieldLockFilled.tsx";
+ import Storage from "../../Icons/Storage.tsx";
+ import StorageOutlined from "../../Icons/StorageOutlined.tsx";
+-import Warning from "../../Icons/Warning.tsx";
+-import WarningOutlined from "../../Icons/WarningOutlined.tsx";
+ import WrenchSettings from "../../Icons/WrenchSettings.tsx";
+-import { ProChip } from "../../Pages/Setting/SettingForm.tsx";
+ import NavIconTransition from "./NavIconTransition.tsx";
+ import SideNavItem from "./SideNavItem.tsx";
+ 
+@@ -54,7 +46,6 @@ export interface NavigationItem {
+   icon?: ((props: SvgIconProps) => JSX.Element)[] | (typeof SvgIcon)[];
+   iconifyName?: string;
+   path: string;
+-  pro?: boolean;
+ }
+ 
+ let NavigationItems: NavigationItem[];
+@@ -89,36 +80,15 @@ export const SideNavItemComponent = ({ item }: { item: NavigationItem }) => {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const theme = useTheme();
+-  const [proOpen, setProOpen] = useState(false);
+   const active = useMemo(() => {
+     return location.pathname == item.path || location.pathname.startsWith(item.path + "/");
+   }, [location.pathname, item.path]);
+   return (
+     <>
+-      {item.pro && <ProDialog open={proOpen} onClose={() => setProOpen(false)} />}
+       <SideNavItem
+         key={item.label}
+-        onClick={() =>
+-          item.pro ? setProOpen(true) : item.iconifyName ? window.open(item.path, "_blank") : navigate(item.path)
+-        }
+-        label={
+-          item.pro ? (
+-            <Box sx={{ display: "flex", alignItems: "center" }}>
+-              {t(item.label)}
+-              <ProChip
+-                sx={{
+-                  height: "16px",
+-                  fontSize: (t) => t.typography.caption.fontSize,
+-                }}
+-                label="Pro"
+-                color="primary"
+-                size="small"
+-              />
+-            </Box>
+-          ) : (
+-            t(item.label)
+-          )
+-        }
++        onClick={() => (item.iconifyName ? window.open(item.path, "_blank") : navigate(item.path))}
++        label={t(item.label)}
+         active={active}
+         icon={
+           !item.icon ? (
+@@ -207,24 +177,6 @@ AdminNavigationItems = [
+     icon: [CubeSyncFilled, CubeSync],
+     path: "/admin/task",
+   },
+-  {
+-    label: "dashboard:vas.orders",
+-    icon: [PaymentFilled, Payment],
+-    path: "/admin/payment",
+-    pro: true,
+-  },
+-  {
+-    label: "dashboard:nav.events",
+-    icon: [SendLoggingFilled, SendLogging],
+-    path: "/admin/event",
+-    pro: true,
+-  },
+-  {
+-    label: "dashboard:nav.abuseReport",
+-    icon: [Warning, WarningOutlined],
+-    path: "/admin/abuse",
+-    pro: true,
+-  },
+   {
+     label: "dashboard:nav.oauthClients",
+     icon: [ShieldLockFilled, ShieldLock],
+@@ -253,7 +205,6 @@ export const AdminPageNavigation = memo(() => {
+ });
+ 
+ const PageNavigation = () => {
+-  const shopNavEnabled = useAppSelector((state) => state.siteConfig.basic.config.shop_nav_enabled);
+   const appPromotionEnabled = useAppSelector((state) => state.siteConfig.basic.config.app_promotion);
+   const user = SessionManager.currentLoginOrNull();
+   const isAdmin = useMemo(() => {
+diff --git a/src/component/Pages/Setting/SettingForm.tsx b/src/component/Pages/Setting/SettingForm.tsx
+index 29106fe..18724f9 100644
+--- a/src/component/Pages/Setting/SettingForm.tsx
++++ b/src/component/Pages/Setting/SettingForm.tsx
+@@ -1,14 +1,5 @@
+-import { Chip, Grid2, Typography, styled } from "@mui/material";
+-import { useCallback, useEffect, useState } from "react";
+-import ProDialog from "../../Admin/Common/ProDialog";
+-
+-export const ProChip = styled(Chip)(({ theme }) => ({
+-  marginLeft: 8,
+-  height: "20px",
+-  fontSize: "12px",
+-  background: `linear-gradient(45deg, ${theme.palette.primary.main} 30%, ${theme.palette.primary.light} 90%)`,
+-  color: theme.palette.primary.contrastText,
+-}));
++import { Grid2, Typography } from "@mui/material";
++import { useEffect } from "react";
+ 
+ export interface SettingFormProps {
+   title?: React.ReactNode;
+@@ -18,7 +9,6 @@ export interface SettingFormProps {
+   spacing?: number;
+   anchorId?: string;
+   noContainer?: boolean;
+-  pro?: boolean;
+ }
+ 
+ const SettingForm = ({
+@@ -29,9 +19,7 @@ const SettingForm = ({
+   spacing,
+   noContainer,
+   anchorId,
+-  pro,
+ }: SettingFormProps) => {
+-  const [proOpen, setProOpen] = useState(false);
+   useEffect(() => {
+     if (anchorId && window.location.hash === `#${anchorId}`) {
+       const anchor = document.getElementById(`anchor-${anchorId}`);
+@@ -43,16 +31,6 @@ const SettingForm = ({
+     }
+   }, [anchorId]);
+ 
+-  const handleProClick = useCallback(
+-    (e: React.MouseEvent<HTMLDivElement>) => {
+-      if (pro) {
+-        e.stopPropagation();
+-        setProOpen(true);
+-      }
+-    },
+-    [pro],
+-  );
+-
+   const inner = (
+     <>
+       <Grid2
+@@ -72,13 +50,11 @@ const SettingForm = ({
+             id={anchorId ? `anchor-${anchorId}` : undefined}
+           >
+             {title}
+-            {pro && <ProChip label="Pro" color="primary" size="small" />}
+           </Typography>
+         )}
+-        <div onClick={handleProClick}>{children}</div>
++        <div>{children}</div>
+       </Grid2>
+       {secondary && secondary}
+-      {pro && <ProDialog open={proOpen} onClose={() => setProOpen(false)} />}
+     </>
+   );
+   if (noContainer) {
+diff --git a/vite.config.ts b/vite.config.ts
+index b10d820..f0da0cd 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -8,6 +8,7 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
+ 
+ const backend = "http://localhost:5212";
+ const backendProxyOption = { target: backend, headers: { host: new URL(backend).host } };
++const frontendVersion = process.env.CLOUDREVEX_FRONTEND_VERSION ?? process.env.npm_package_version;
+ 
+ // https://vitejs.dev/config/
+ export default defineConfig({
+@@ -48,7 +49,7 @@ export default defineConfig({
+       async writeBundle(outputOptions) {
+         const version = {
+           name: process.env.npm_package_name,
+-          version: process.env.npm_package_version,
++          version: frontendVersion,
+         };
+         const path = resolve(__dirname, outputOptions.dir, "version.json");
+         await fs.writeFile(path, JSON.stringify(version));
+@@ -59,7 +60,7 @@ export default defineConfig({
+     // }),
+   ],
+   define: {
+-    __ASSETS_VERSION__: JSON.stringify(process.env.npm_package_version),
++    __ASSETS_VERSION__: JSON.stringify(frontendVersion),
+   },
+   build: {
+     outDir: "build", // keep same as v3 with minimal changes

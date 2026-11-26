@@ -1,26 +1,11 @@
-# Contributing to Cloudreve
+# Contributing to CloudreveX
 
-Thank you for your interest in contributing to Cloudreve!
+Submit bug reports, feature proposals, and pull requests to [mizaawa/cloudreveX](https://github.com/mizaawa/cloudreveX). Include the release tag or commit, reproduction steps, and relevant logs when reporting a problem. Remove passwords, tokens, and other private data from logs.
 
-The full contributing guide — including project structure, development environment
-setup, how to pick a task, how to submit a PR, and our AIGC (AI-generated code)
-policy — is maintained in our documentation site:
+Keep each pull request focused on one change and describe the resulting behavior and the checks you ran. For substantial features, discuss the proposed behavior in an [issue](https://github.com/mizaawa/cloudreveX/issues) before implementation.
 
-**👉 https://docs.cloudreve.org/api/contributing**
+CloudreveX is derived from [Cloudreve](https://github.com/cloudreve/Cloudreve). The [upstream development guide](https://docs.cloudreve.org/api/contributing) provides useful background on the project structure and development environment. Upstream issue labels, contribution approvals, and CLA workflows are specific to the upstream repository.
 
-A few key points to keep in mind before you open a PR:
+Preserve existing copyright and license notices, and include license information for new dependencies. This repository is distributed under [GPL-3.0](LICENSE).
 
-- Cloudreve is dual-licensed. We only accept contributions to the **community
-  edition**, and all contributors must sign the
-  [CLA](https://cla-assistant.io/cloudreve/cloudreve) before a PR can be merged.
-- **PRs must be linked to an issue labeled with `Backlog`.** We do not accept
-  new features proposed directly through a PR. If you have a new idea, please
-  open an issue first and wait for it to be triaged and labeled.
-- **Each PR should correspond to a single change.** Please split large features
-  or refactors into multiple smaller PRs whenever possible.
-- If you use AI tools to help write code, please read the
-  [AIGC Guidelines](https://docs.cloudreve.org/api/contributing#aigc-guidelines)
-  first. We are not against AI, but we do not accept pure "vibe-coded" PRs.
-
-For discussion and support, join the `development` channel on our
-[Discord community](https://discord.com/channels/1343585183047094367/1343585679585579018).
+Report security vulnerabilities according to [SECURITY.md](SECURITY.md), rather than in a public issue.

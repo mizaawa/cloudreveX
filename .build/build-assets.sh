@@ -1,13 +1,27 @@
 #!/bin/bash
-set -e
+set -euo pipefail
+if [ "$#" -ne 1 ]; then
+  echo "Usage: $0 <version>" >&2
+  exit 2
+fi
+
+version="$1"
 export NODE_OPTIONS="--max-old-space-size=8192"
 
 # This script is used to build the assets for the application.
 cd assets
+if git apply --check ../.build/frontend.patch; then
+  git apply ../.build/frontend.patch
+elif git apply --reverse --check ../.build/frontend.patch; then
+  :
+else
+  echo "Frontend patch does not match the checked-out source" >&2
+  exit 1
+fi
+
 rm -rf build
-yarn install --network-timeout 1000000
-yarn version --new-version $1 --no-git-tag-version
-yarn run build
+yarn install --frozen-lockfile --non-interactive --network-timeout 1000000
+CLOUDREVEX_FRONTEND_VERSION="$version" yarn run build
 
 # Copy the build files to the application directory
 cd ../

@@ -1,41 +1,31 @@
-[English Version](https://github.com/cloudreve/cloudreve/blob/master/README.md)
+[English Version](README.md)
 
 <h1 align="center">
   <br>
-  <a href="https://cloudreve.org/" alt="logo" ><img src="https://raw.githubusercontent.com/cloudreve/frontend/master/public/static/img/logo192.png" width="150"/></a>
+  <a href="https://github.com/mizaawa/cloudreveX"><img src=".github/logo192.png" alt="CloudreveX logo" width="150"/></a>
   <br>
-  Cloudreve
+  CloudreveX
   <br>
 </h1>
 
 <h4 align="center">支持多家云存储驱动的公有云文件系统.</h4>
 
 <p align="center">
-  <a href="https://dev.azure.com/abslantliu/cloudreve/_build?definitionId=6">
-    <img src="https://img.shields.io/github/check-runs/cloudreve/cloudreve/master"
-         alt="Azure pipelines">
-  </a>
-  <a href="https://github.com/cloudreve/cloudreve/releases">
-    <img src="https://img.shields.io/github/v/release/cloudreve/cloudreve?include_prereleases" />
-  </a>
-  <a href="https://github.com/cloudreve/cloudreve/releases">
-     <img src="https://badgen.net/static/release%20size/34%20MB/blue"/>
-  </a>
-  <a href="https://hub.docker.com/r/cloudreve/cloudreve">
-  <img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/cloudreve/cloudreve" />
+  <a href="https://github.com/mizaawa/cloudreveX/releases">
+    <img src="https://img.shields.io/github/v/release/mizaawa/cloudreveX?include_prereleases" alt="CloudreveX release" />
   </a>
 </p>
 <p align="center">
-  <a href="https://cloudreve.org">主页</a> •
-  <a href="https://demo.cloudreve.org">演示</a> •
-  <a href="https://github.com/cloudreve/cloudreve/discussions">讨论</a> •
-  <a href="https://docs.cloudreve.org">文档</a> •
-  <a href="https://github.com/cloudreve/cloudreve/releases">下载</a> •
-  <a href="https://t.me/cloudreve_official">Telegram</a> •
-  <a href="https://discord.com/invite/WTpMFpZT76">Discord</a>
+  <a href="https://github.com/mizaawa/cloudreveX">仓库</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/issues">问题反馈</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/discussions">讨论</a> •
+  <a href="https://docs.cloudreve.org">上游文档</a> •
+  <a href="https://github.com/mizaawa/cloudreveX/releases">下载</a>
 </p>
 
-![Screenshot](https://raw.githubusercontent.com/cloudreve/docs/master/images/homepage.png)
+CloudreveX 是 [Cloudreve](https://github.com/cloudreve/Cloudreve) 的分支。本仓库已实现的社区版功能无需付费许可证即可使用，账号权限、存储配额及管理员设置仍然生效。
+
+上游部分 Pro 入口在这份源码中仅为推广占位，并没有对应实现。本分支不包含支付、审计日志、外部单点登录、滥用举报等服务的实现；移除付费提示不代表实现了这些服务。第三方存储和外部服务可能另行收费。
 
 ## :sparkles: 特性
 
@@ -50,22 +40,22 @@
 - :link: 创建文件、目录的分享链接，可设定自动过期
 - :eye_speech_bubble: 视频、图像、音频、 ePub 在线预览，文本、Office 文档在线编辑
 - :art: 自定义配色、黑暗模式、PWA 应用、全站单页应用、国际化支持
-- :rocket: All-in-One 打包，开箱即用
+- :rocket: 将本仓库包含的服务端与网页界面 All-in-One 打包
 - 🌈 ... ...
 
 ## :hammer_and_wrench: 部署
 
-你可以参考 [快速开始](https://docs.cloudreve.org/overview/quickstart) 启动一个本地实例进行体验、测试。
+请从[本仓库的发布页面](https://github.com/mizaawa/cloudreveX/releases)下载 CloudreveX。上游的[快速开始](https://docs.cloudreve.org/overview/quickstart)介绍了通用的本地部署流程；要使用本分支的修改，请使用 CloudreveX 发布文件。
 
-当你准备好将 Cloudreve 部署到生产环境时，可以参考 [部署](https://docs.cloudreve.org/overview/deploy/) 进行完整部署。
+生产环境配置可参考上游的[部署](https://docs.cloudreve.org/overview/deploy/)指南。上游的可执行文件和 Docker 镜像是独立发行版，不包含本分支的修改。
 
 ## :gear: 构建
 
-你可以参考 [构建](https://docs.cloudreve.org/overview/build/) 从源代码构建 Cloudreve。
+请克隆 [mizaawa/cloudreveX](https://github.com/mizaawa/cloudreveX) 及其子模块来构建本分支。构建依赖和通用流程可参考上游的[构建](https://docs.cloudreve.org/overview/build/)指南。
 
 ## :rocket: 贡献
 
-如果你有兴趣为 Cloudreve 贡献代码，请参考 [贡献](https://docs.cloudreve.org/api/contributing/) 了解如何贡献。
+如果你有兴趣为 CloudreveX 贡献代码，请参考[贡献指南](CONTRIBUTING.md)。本分支的问题反馈和拉取请求请提交至[本仓库](https://github.com/mizaawa/cloudreveX)。
 
 ## :alembic: 技术栈
 
@@ -74,4 +64,4 @@
 
 ## :scroll: 许可证
 
-GPL V3
+[GPL-3.0](LICENSE)。CloudreveX 保留 Cloudreve 原有的版权和许可证声明。
