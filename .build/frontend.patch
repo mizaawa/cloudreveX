@@ -2925,7 +2925,7 @@ index 2d68e9c..2b85108 100644
      this.state.current = undefined;
      if (current && this.state.sessions[current]) {
 diff --git a/vite.config.ts b/vite.config.ts
-index b10d820..f0da0cd 100644
+index b10d820..8df180d 100644
 --- a/vite.config.ts
 +++ b/vite.config.ts
 @@ -8,6 +8,7 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -2936,16 +2936,17 @@ index b10d820..f0da0cd 100644
  
  // https://vitejs.dev/config/
  export default defineConfig({
-@@ -48,7 +49,7 @@ export default defineConfig({
+@@ -48,7 +49,8 @@ export default defineConfig({
        async writeBundle(outputOptions) {
          const version = {
            name: process.env.npm_package_name,
 -          version: process.env.npm_package_version,
 +          version: frontendVersion,
++          commit: process.env.CLOUDREVEX_FRONTEND_COMMIT,
          };
          const path = resolve(__dirname, outputOptions.dir, "version.json");
          await fs.writeFile(path, JSON.stringify(version));
-@@ -59,7 +60,7 @@ export default defineConfig({
+@@ -59,7 +61,7 @@ export default defineConfig({
      // }),
    ],
    define: {

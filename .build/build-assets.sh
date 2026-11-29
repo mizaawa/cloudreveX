@@ -6,6 +6,7 @@ if [ "$#" -ne 1 ]; then
 fi
 
 version="$1"
+export CLOUDREVEX_FRONTEND_COMMIT="$(git rev-parse HEAD)"
 export NODE_OPTIONS="--max-old-space-size=8192"
 
 # This script is used to build the assets for the application.

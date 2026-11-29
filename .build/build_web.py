@@ -38,7 +38,8 @@ if __name__ == "__main__":
     corepack = shutil.which("corepack"); yarn = shutil.which("yarn")
     if not (corepack or yarn): raise SystemExit("Install Corepack or Yarn Classic")
     cmd = [corepack, "yarn@1.22.22"] if corepack else [yarn]
-    env = dict(os.environ, CLOUDREVEX_FRONTEND_VERSION=args.version, NODE_OPTIONS="--max-old-space-size=8192", HUSKY="0")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    env = dict(os.environ, CLOUDREVEX_FRONTEND_COMMIT=revision, CLOUDREVEX_FRONTEND_VERSION=args.version, NODE_OPTIONS="--max-old-space-size=8192", HUSKY="0")
     run(*cmd,"install","--frozen-lockfile","--non-interactive",cwd=workspace,env=env)
     run(*cmd,"run","build",cwd=workspace,env=env)
     pack(workspace/"build")

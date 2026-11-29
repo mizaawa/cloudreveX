@@ -29,7 +29,7 @@ def run(exe, version, channel, output):
     exe = exe.resolve(strict=True)
     output.mkdir(parents=True, exist_ok=True)
     checks = []
-    result = {'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(), 'version': version, 'commit': os.environ.get('GITHUB_SHA'), 'checks': checks, 'passed': False}
+    result = {'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(), 'version': version, 'commit': None, 'checks': checks, 'passed': False}
     network = build_opener(ProxyHandler({}))
     def passed(name):
         checks.append(name)
@@ -76,7 +76,12 @@ def run(exe, version, channel, output):
             passed('frontend and backend identity')
             passwordA=secrets.token_urlsafe(24);passwordB=secrets.token_urlsafe(24)
             owner='owner@example.net';member='member@example.net';uid,admin=account(owner,passwordA)
-            notice='Maintenance at 18:00 (acceptance fixture)'
+            build=api('GET','/admin/summary',admin)['version']
+            actual=build['commit']
+            assert re.fullmatch(r'[0-9a-f]{40}',actual) and manifest.get('commit')==actual, 'Frontend and backend commits differ or are missing'
+            if os.environ.get('GITHUB_SHA'): assert os.environ['GITHUB_SHA']==actual, 'Running build does not match CI checkout'
+            result['commit']=actual
+            notice='Maintenance at 18:00 (acceptance fixture)' 
             folder='cloudreve://my/OwnerOnly'
             api('POST','/file/create',admin,{'uri':folder,'type':'folder'})
             share=api('PUT','/share',admin,{'uri':folder,'share_view':False})
