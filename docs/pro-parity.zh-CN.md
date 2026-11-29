@@ -59,8 +59,8 @@
 
 ## 构建、验收和恢复
 
-1. 克隆分支并执行 `git submodule update --init --recursive`，运行 `python .build/build_web.py 4.19.1-cloudrevex.market.2`。构建会将公开子模块、补丁及 `.build/overlay` 合成同一应用，不需要私有代码。
-2. `go build -ldflags "-X github.com/cloudreve/Cloudreve/v4/application/constants.BackendVersion=4.19.1-cloudrevex.market.2 -X github.com/cloudreve/Cloudreve/v4/application/constants.LastCommit=$(git rev-parse HEAD)" -o tmp/cloudrevex_parity.exe .`
+1. 克隆分支并执行 `git submodule update --init --recursive`，运行 `python .build/build_web.py 4.19.1-cloudrevex.market.3`。构建会将公开子模块、补丁及 `.build/overlay` 合成同一应用，不需要私有代码。
+2. `go build -ldflags "-X github.com/cloudreve/Cloudreve/v4/application/constants.BackendVersion=4.19.1-cloudrevex.market.3 -X github.com/cloudreve/Cloudreve/v4/application/constants.LastCommit=$(git rev-parse HEAD)" -o tmp/cloudrevex_parity.exe .`
 3. `go vet ./...`、`go test -count=1 ./...`、`pwsh -File .build/smoke-test.ps1 -ExecutablePath tmp/cloudrevex_parity.exe`。前端构建工作目录另外运行 `node node_modules/typescript/bin/tsc --noEmit` 与 `node node_modules/eslint/bin/eslint.js src --max-warnings 0`；生产构建成功不足以证明两者通过。
-4. 安装 Python `playwright==1.60.0` 和 Chromium；Windows 有 Edge 时执行 `python .build/parity_e2e.py tmp/cloudrevex_parity.exe 4.19.1-cloudrevex.market.2 --channel msedge`。使用 Playwright 的 Chromium 时省略 `--channel msedge`。每次使用新临时目录与端口。`tmp/parity-logs/acceptance.json` 含二进制 SHA-256 和实际通过的检查；只按该次运行的 `passed` 判断整套结果。
+4. 安装 Python `playwright==1.60.0` 和 Chromium；Windows 有 Edge 时执行 `python .build/parity_e2e.py tmp/cloudrevex_parity.exe 4.19.1-cloudrevex.market.3 --channel msedge`。使用 Playwright 的 Chromium 时省略 `--channel msedge`。每次使用新临时目录与端口。`tmp/parity-logs/acceptance.json` 含二进制 SHA-256 和实际通过的检查；只按该次运行的 `passed` 判断整套结果。
 5. 升级前停服，备份数据库（若存在 SQLite WAL/SHM 文件要一并备份）、配置、数据目录和旧二进制。先在数据库副本上启动验证。需要回滚时恢复同一时间点的完整备份；只切回旧分支不会回滚数据库。跨数据库用例只在新建专用测试库运行。

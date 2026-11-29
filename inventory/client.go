@@ -5,6 +5,7 @@ import (
 	rawsql "database/sql"
 	"database/sql/driver"
 	"fmt"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -84,14 +85,18 @@ func NewRawEntClient(l logging.Logger, config conf.ConfigProvider) (*ent.Client,
 	// If Database connection string provided, use it directly.
 	if dbConfig.DatabaseURL != "" {
 		l.Info("Connect to database with connection string")
-		client, err = sql.Open(string(confDBType), dbConfig.DatabaseURL)
+		dsn := dbConfig.DatabaseURL
+		if confDBType == conf.SQLiteDB {
+			dsn = sqliteDSN(dsn)
+		}
+		client, err = sql.Open(string(confDBType), dsn)
 	} else {
 
 		switch confDBType {
 		case conf.SQLiteDB:
 			dbFile := util.RelativePath(dbConfig.DBFile)
 			l.Info("Connect to SQLite database %q.", dbFile)
-			client, err = sql.Open("sqlite3", util.RelativePath(dbConfig.DBFile))
+			client, err = sql.Open("sqlite3", sqliteDSN(dbFile))
 		case conf.PostgresDB:
 			l.Info("Connect to Postgres database %q.", dbConfig.Host)
 			client, err = sql.Open("postgres", fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%d sslmode=disable",
@@ -122,10 +127,9 @@ func NewRawEntClient(l logging.Logger, config conf.ConfigProvider) (*ent.Client,
 			return nil, fmt.Errorf("unsupported database type %q", confDBType)
 		}
 
-		if err != nil {
-			return nil, fmt.Errorf("failed to open database: %w", err)
-		}
-
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
 	// Set connection pool
 	db := client.DB()
@@ -150,6 +154,18 @@ func NewRawEntClient(l logging.Logger, config conf.ConfigProvider) (*ent.Client,
 	}
 
 	return ent.NewClient(driverOpt), nil
+}
+
+// sqliteDSN installs a bounded busy handler on every new physical connection.
+// A short read transaction (e.g. a backup) can otherwise make a file ACL save
+// fail immediately at commit. User-supplied _pragma values are applied last.
+func sqliteDSN(dsn string) string {
+	path, query, _ := strings.Cut(dsn, "?")
+	out := path + "?_pragma=busy_timeout(5000)"
+	if query != "" {
+		out += "&" + query
+	}
+	return out
 }
 
 type sqlite3Driver struct {

@@ -183,7 +183,9 @@ def verify_market_ui(browser, base, api, account, network, dbfile, admin, admin_
             d.get_by_label('Price in points').fill(str(price))
             for subject in ['Signed-in users']+(['Guests'] if guest else []):
                 for verb in ['Modify','Create','Delete']:d.get_by_role('group',name=subject,exact=True).get_by_label(verb, exact=True).check()
-            url=checked(pub,'PUT','/share',button(d,'OK').click);button(d,'Close').click();return url
+            url=checked(pub,'PUT','/share',button(d,'OK').click)
+            button(d,'Close').click(); expect(d).to_have_count(0)
+            return url
         paid_url = share(paid_name,20,False);free_url=share(free_name,0,True)
         visit(user, paid_url);expect(button(user,'Buy and open')).to_be_visible();snapshot(user,'mobile-checkout')
         sid=urlparse(paid_url).path.strip('/').split('/')[1];checked(user,'POST','/store/share/'+sid,button(user,'Buy and open').click)

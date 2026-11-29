@@ -1,4 +1,5 @@
 """Paid shares and collaboration checks for an isolated CloudreveX test database."""
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from contextlib import closing
 from urllib.parse import urlencode,urlparse
 import hashlib, hmac, json, secrets, sqlite3, time
@@ -50,6 +51,22 @@ def verify_market(api, account, admin, net, dbfile, passed, site_url=None, settl
     create(None,free+'Guest',True);upload(buyer,free+'collab.txt',b'version one');assert get(author,src+'/collab.txt')==b'version one';api('PUT','/file/content?'+urlencode({'uri':free+'collab.txt'}),buyer,b'version two');api('POST','/file/rename',buyer,{'uri':free+'collab.txt','new_name':'renamed.txt'});assert get(author,src+'/renamed.txt')==b'version two';api('DELETE','/file',buyer,{'uris':[free+'renamed.txt']});assert 'renamed.txt' not in [f['name'] for f in ls(author,src)['files']];passed('signed-in share upload, edit, rename, trash; verified bytes as owner')
     rule={'members':0,'guests':0,'groups':{str(base_gid):17},'users':{str(buyer_id):31}};access(src+'/Restricted',rule);create(buyer,free+'Restricted/child');create(reader,free+'Restricted/denied',True);assert 'child' in [f['name'] for f in ls(reader,free+'Restricted')['files']];assert 'Restricted' not in [f['name'] for f in ls(None,free)['files']];ls(None,free+'Restricted',True);api('DELETE','/file',reader,{'uris':[free+'Restricted']},reject=True);access(src+'/Restricted',None);ls(None,free+'Restricted');passed('nearest file ACL; specific user, group and guest; per-child listing and reset')
     api('PUT','/admin/store/rules',admin,{'commission':70,'anonymous_writes':True});upload(None,free+'guest.txt',b'guest');assert get(author,src+'/guest.txt')==b'guest';api('PUT','/file/content?'+urlencode({'uri':free+'guest.txt'}),None,b'changed');assert get(author,src+'/guest.txt')==b'changed';api('DELETE','/file',None,{'uris':[free+'guest.txt']});api('PUT','/admin/store/rules',admin,{'commission':80,'anonymous_writes':False});create(None,free+'NoLongerAllowed',True);passed('guest write switch, actual upload/edit/delete and immediate revocation')
+
+    # A short SQLite backup read must not drop a concurrent owner's permission save.
+    target = src + '/Restricted'
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with closing(sqlite3.connect(dbfile)) as snapshot:
+            snapshot.execute('BEGIN')
+            snapshot.execute('SELECT id FROM files LIMIT 1').fetchall()
+            write = pool.submit(access, target, rule)
+            try:
+                write.result(timeout=0.4)
+            except FutureTimeout:
+                pass  # Release the reader, then check the result of the *same* request.
+        assert write.result(timeout=15)['access'] == rule
+    assert api('GET', '/file/access?' + urlencode({'uri': target}), author)['access'] == rule
+    access(target, None)
+    passed('owner ACL save and persisted readback during a brief SQLite backup read')
 
     # The ACL on the shared object itself and its containing directory constrain the link.
     access(src, {'members': 17, 'guests': 0})

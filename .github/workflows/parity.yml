@@ -2,7 +2,7 @@ name: CloudreveX checks
 on: [push, pull_request]
 permissions: {contents: read}
 env:
-  VERSION: 4.19.1-cloudrevex.market.2
+  VERSION: 4.19.1-cloudrevex.market.3
   PYTHONUTF8: "1"
   CLOUDREVEX_TEST_HTTP_TIMEOUT: "100"
 jobs:

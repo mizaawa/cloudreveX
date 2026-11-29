@@ -34,7 +34,11 @@ function Bits({ label, value, onChange }: { label: string; value: number; onChan
             key={k}
             label={t(k)}
             control={
-              <Checkbox size="small" checked={!!(value & (1 << i))} onChange={() => onChange(value ^ (1 << i))} />
+              <Checkbox
+                size="small"
+                checked={!!(value & (1 << i))}
+                onChange={(_, checked) => onChange(checked ? value | (1 << i) : value & ~(1 << i))}
+              />
             }
           />
         ))}
@@ -109,7 +113,7 @@ export function ShareFields({
 }) {
   const t = useText();
   return (
-    <Accordion disableGutters elevation={0}>
+    <Accordion disableGutters elevation={0} slotProps={{ transition: { timeout: 0 } }}>
       <AccordionSummary expandIcon={<ExpandMore />}>{t("linkAccess")}</AccordionSummary>
       <AccordionDetails>
         <Stack spacing={2}>

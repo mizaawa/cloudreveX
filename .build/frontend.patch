@@ -9733,7 +9733,7 @@ index 59cbf87..f72025b 100644
                            "&:last-child td, &:last-child th": { border: 0 },
                            cursor: "pointer",
 diff --git a/src/component/FileManager/Dialogs/Share/ShareDialog.tsx b/src/component/FileManager/Dialogs/Share/ShareDialog.tsx
-index 6a82ef2..2fde5bb 100644
+index 6a82ef2..0192807 100644
 --- a/src/component/FileManager/Dialogs/Share/ShareDialog.tsx
 +++ b/src/component/FileManager/Dialogs/Share/ShareDialog.tsx
 @@ -1,4 +1,4 @@
@@ -9742,7 +9742,15 @@ index 6a82ef2..2fde5bb 100644
  import dayjs from "dayjs";
  import { TFunction } from "i18next";
  import React, { useCallback, useEffect, useMemo, useState } from "react";
-@@ -34,6 +34,8 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
+@@ -9,7 +9,6 @@ import { closeShareLinkDialog } from "../../../../redux/globalStateSlice.ts";
+ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks.ts";
+ import { createOrUpdateShareLink } from "../../../../redux/thunks/share.ts";
+ import { copyToClipboard, sendLink } from "../../../../util";
+-import AutoHeight from "../../../Common/AutoHeight.tsx";
+ import { FilledTextField, SmallFormControlLabel } from "../../../Common/StyledComponents.tsx";
+ import DraggableDialog from "../../../Dialogs/DraggableDialog.tsx";
+ import CopyOutlined from "../../../Icons/CopyOutlined.tsx";
+@@ -34,6 +33,8 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
      use_custom_password: true,
      share_view: share.share_view,
      show_readme: share.show_readme,
@@ -9751,7 +9759,7 @@ index 6a82ef2..2fde5bb 100644
      downloads: share.remain_downloads != undefined && share.remain_downloads > 0,
  
      expires_val: expireOptions[2],
-@@ -68,7 +70,6 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
+@@ -68,7 +69,6 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
  const ShareDialog = () => {
    const { t } = useTranslation();
    const dispatch = useAppDispatch();
@@ -9759,7 +9767,7 @@ index 6a82ef2..2fde5bb 100644
  
    const [loading, setLoading] = useState(false);
    const [setting, setSetting] = useState<ShareSetting>(initialSetting);
-@@ -125,7 +126,7 @@ const ShareDialog = () => {
+@@ -125,7 +125,7 @@ const ShareDialog = () => {
            createOrUpdateShareLink(FileManagerIndex.main, target, setting, editTarget?.id),
          );
          setShareLink(shareLink);
@@ -9768,7 +9776,7 @@ index 6a82ef2..2fde5bb 100644
        } finally {
          setLoading(false);
        }
-@@ -165,8 +166,7 @@ const ShareDialog = () => {
+@@ -165,8 +165,7 @@ const ShareDialog = () => {
          cancelText={shareLink ? t("common:close") : undefined}
          secondaryAction={
            shareLink
@@ -9778,6 +9786,24 @@ index 6a82ef2..2fde5bb 100644
                  <Tooltip title={t("application:modals.sendLink")}>
                    <IconButton onClick={() => sendLink(target?.name ?? "", finalShareLink)}>
                      <Share />
+@@ -177,7 +176,7 @@ const ShareDialog = () => {
+         }
+       >
+         <DialogContent sx={{ pb: 0 }}>
+-          <AutoHeight>
++          <Box>
+             <SwitchTransition>
+               <CSSTransition
+                 addEndListener={(node, done) => node.addEventListener("transitionend", done, false)}
+@@ -269,7 +268,7 @@ const ShareDialog = () => {
+                 </Box>
+               </CSSTransition>
+             </SwitchTransition>
+-          </AutoHeight>
++          </Box>
+         </DialogContent>
+       </DraggableDialog>
+     </>
 diff --git a/src/component/FileManager/Dialogs/Share/ShareSetting.tsx b/src/component/FileManager/Dialogs/Share/ShareSetting.tsx
 index 2ac9526..9a8d6ea 100644
 --- a/src/component/FileManager/Dialogs/Share/ShareSetting.tsx
