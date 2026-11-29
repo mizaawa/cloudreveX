@@ -216,7 +216,11 @@ def run(exe, version, channel, output, market_only=False):
                 policy_menu.get_by_role('menuitemradio',name='Second local',exact=True).click()
                 expect(policy_menu).to_have_count(0);page.reload();quick.click()
                 expect(policy_menu.get_by_role('menuitemradio',name='Second local')).to_have_attribute('aria-checked','true');page.keyboard.press('Escape')
-                page.get_by_text('child',exact=True).last.dblclick();quick.click()
+                # The old toolbar is still clickable until the child directory listing mounts.
+                # Wait for a child-only file before inspecting the child's inherited policy.
+                page.get_by_role('main').get_by_text('child',exact=True).dblclick()
+                expect(page.get_by_role('main').get_by_role('button',name='probe.txt',exact=True)).to_be_visible()
+                quick.click()
                 expect(policy_menu.get_by_role('menuitemradio',name='Second local')).to_have_attribute('aria-checked','true');page.keyboard.press('Escape')
                 passed('desktop quick switch shows assigned policies, persists and marks inherited effective policy')
                 page.set_viewport_size({'width':390,'height':844})
