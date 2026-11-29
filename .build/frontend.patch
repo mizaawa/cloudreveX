@@ -1,10 +1,26 @@
 diff --git a/public/locales/en-US/application.json b/public/locales/en-US/application.json
-index a4ba147..40a8f1f 100644
+index a4ba147..d09957e 100644
 --- a/public/locales/en-US/application.json
 +++ b/public/locales/en-US/application.json
-@@ -1,4 +1,40 @@
+@@ -1,4 +1,56 @@
  {
 +  "parity": {
++    "eventCreate": "Created",
++    "eventModify": "Modified",
++    "eventRename": "Renamed",
++    "eventMove": "Moved",
++    "eventDelete": "Deleted",
++    "eventLogin": "Signed in",
++    "eventOther": "Other activity",
++    "activityEmpty": "No file activity yet",
++    "policyHelp": "Applies to future uploads here and in subfolders without their own override. Existing files are not moved.",
++    "policyDefault": "Group default",
++    "policyUnavailable": "The previously assigned policy is no longer available to your group. Choose another or restore inheritance.",
++    "policyLoadFailed": "Could not load folder policies",
++    "policyRetry": "Retry",
++    "editFolderPolicy": "Change folder storage policy",
++    "folderOptionsHint": "Only policies assigned to your group are listed.",
++    "loadingPolicy": "Loading folder policies…",
 +    "report": "Report abuse",
 +    "reason": "Reason for reporting",
 +    "receipt": "Report #{{id}} received",
@@ -44,7 +60,7 @@ index a4ba147..40a8f1f 100644
      "lastStep": "Last step",
      "siginToYourAccount": "Sign in to your account",
 diff --git a/public/locales/en-US/dashboard.json b/public/locales/en-US/dashboard.json
-index b802853..3c51abf 100644
+index b802853..8dd18f9 100644
 --- a/public/locales/en-US/dashboard.json
 +++ b/public/locales/en-US/dashboard.json
 @@ -1,4 +1,10 @@
@@ -79,10 +95,19 @@ index b802853..3c51abf 100644
      "acceleratedDomainUpload": "Use transfer acceleration domain for upload",
      "acceleratedDomainUploadDes": "When enabled, the <0>transfer acceleration domain</0> of Qiniu will be used when uploading files.",
      "compare": "Compare",
-@@ -1218,6 +1231,9 @@
+@@ -1218,6 +1231,18 @@
      "refresh": "Refresh"
    },
    "group": {
++    "policyAssignment": "Available storage policies (select multiple)",
++    "policyAssignmentHelp": "Select the policies members can use. Folders without an override use the group default. Existing files are not moved.",
++    "retryPolicies": "Retry",
++    "policyLoadFailed": "Could not load storage policies.",
++    "defaultPolicyBadge": "Default policy",
++    "makeDefaultPolicy": "Make default",
++    "selectedPolicyCount": "Assigned policies: {{count}}",
++    "onlyOnePolicy": "To assign more policies, create another storage policy first.",
++    "additionalPolicyCount": "+{{count}} more",
 +    "extraPolicies": "Additional storage policies",
 +    "pinnedShares": "Pinned share IDs (comma separated)",
 +
@@ -90,12 +115,28 @@ index b802853..3c51abf 100644
      "anonymous": "Anonymous user group",
      "sysGroup": "System user group",
 diff --git a/public/locales/zh-CN/application.json b/public/locales/zh-CN/application.json
-index 9264f67..d5a5ff8 100644
+index 9264f67..7e36384 100644
 --- a/public/locales/zh-CN/application.json
 +++ b/public/locales/zh-CN/application.json
-@@ -1,4 +1,40 @@
+@@ -1,4 +1,56 @@
  {
 +  "parity": {
++    "eventCreate": "创建",
++    "eventModify": "修改",
++    "eventRename": "重命名",
++    "eventMove": "移动",
++    "eventDelete": "删除",
++    "eventLogin": "登录账号",
++    "eventOther": "其他操作",
++    "activityEmpty": "暂无文件活动",
++    "policyHelp": "应用于此目录及其未单独设置策略的子目录，仅影响后续上传，不迁移已有文件。",
++    "policyDefault": "用户组默认",
++    "policyUnavailable": "之前绑定的策略已不再分配给你的用户组。请选择其他策略，或恢复继承。",
++    "policyLoadFailed": "无法读取目录策略",
++    "policyRetry": "重试",
++    "editFolderPolicy": "更改目录存储策略",
++    "folderOptionsHint": "仅列出管理员分配给你所在用户组的策略。",
++    "loadingPolicy": "正在读取目录策略…",
 +    "report": "举报滥用",
 +    "reason": "举报原因",
 +    "receipt": "举报 #{{id}} 已收到",
@@ -135,7 +176,7 @@ index 9264f67..d5a5ff8 100644
      "lastStep": "最后一步",
      "siginToYourAccount": "登录你的账号",
 diff --git a/public/locales/zh-CN/dashboard.json b/public/locales/zh-CN/dashboard.json
-index 8e8a18c..78dc6ad 100644
+index 8e8a18c..2dcd8b7 100644
 --- a/public/locales/zh-CN/dashboard.json
 +++ b/public/locales/zh-CN/dashboard.json
 @@ -1,4 +1,10 @@
@@ -170,10 +211,19 @@ index 8e8a18c..78dc6ad 100644
      "acceleratedDomainUpload": "使用传输加速域名上传",
      "acceleratedDomainUploadDes": "开启后，上传文件时会使用七牛的 <0>传输加速域名</0>。",
      "compare": "对比存储策略",
-@@ -1218,6 +1231,9 @@
+@@ -1218,6 +1231,18 @@
      "refresh": "刷新"
    },
    "group": {
++    "policyAssignment": "可用存储策略（可多选）",
++    "policyAssignmentHelp": "勾选本组成员可以使用的策略。没有单独设置策略的目录使用默认策略；更改不会迁移已有文件。",
++    "retryPolicies": "重试",
++    "policyLoadFailed": "无法加载存储策略。",
++    "defaultPolicyBadge": "默认策略",
++    "makeDefaultPolicy": "设为默认",
++    "selectedPolicyCount": "已分配 {{count}} 项策略",
++    "onlyOnePolicy": "要分配更多策略，请先新建一个存储策略。",
++    "additionalPolicyCount": "另有 {{count}} 项",
 +    "extraPolicies": "额外可选存储策略",
 +    "pinnedShares": "固定到侧栏的分享 ID（逗号分隔）",
 +
@@ -490,9 +540,16 @@ index ec67324..badfa6f 100644
    [CustomPropsType.link]: {
      title: "customProps.link",
 diff --git a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
-index e760653..8961f9d 100644
+index e760653..1f6c4ac 100644
 --- a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
 +++ b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
+@@ -1,5 +1,5 @@
+ import { Alert, FormControl, FormControlLabel, Switch, Typography } from "@mui/material";
+-import { useCallback, useContext, useMemo } from "react";
++import React, { useCallback, useContext, useMemo } from "react";
+ import { useTranslation } from "react-i18next";
+ import { GroupEnt, StoragePolicy } from "../../../../api/dashboard";
+ import { GroupPermission } from "../../../../api/user";
 @@ -7,7 +7,7 @@ import Boolset from "../../../../util/boolset";
  import SizeInput from "../../../Common/SizeInput";
  import { DenseFilledTextField } from "../../../Common/StyledComponents";
@@ -502,19 +559,55 @@ index e760653..8961f9d 100644
  import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
  import { AnonymousGroupID } from "../GroupRow";
  import { GroupSettingContext } from "./GroupSettingWrapper";
-@@ -81,9 +81,12 @@ const BasicInfoSection = () => {
-             <SettingForm title={t("group.availablePolicies")} lgWidth={5}>
-               <PolicySelectionInput value={values.edges.storage_policies?.id ?? 0} onChange={onPolicyChange} />
-               <NoMarginHelperText>{t("group.availablePoliciesDes")}</NoMarginHelperText>
+@@ -27,15 +27,13 @@ const BasicInfoSection = () => {
+     [setGroup],
+   );
+ 
+-  const onPolicyChange = useCallback(
+-    (value: number) => {
+-      setGroup((p: GroupEnt) => ({
+-        ...p,
+-        edges: { ...p.edges, storage_policies: { id: value } as StoragePolicy },
+-      }));
+-    },
+-    [setGroup],
+-  );
++  const onPoliciesChange = (primary: number, extra: number[]) => {
++    setGroup((group) => ({
++      ...group,
++      edges: { ...group.edges, storage_policies: { id: primary } as StoragePolicy },
++      settings: { ...group.settings, extra_policies: extra },
++    }));
++  };
+ 
+   const onMaxStorageChange = useCallback(
+     (size: number) => {
+@@ -78,12 +76,22 @@ const BasicInfoSection = () => {
+         </SettingForm>
+         {values?.id != AnonymousGroupID && (
+           <>
+-            <SettingForm title={t("group.availablePolicies")} lgWidth={5}>
+-              <PolicySelectionInput value={values.edges.storage_policies?.id ?? 0} onChange={onPolicyChange} />
+-              <NoMarginHelperText>{t("group.availablePoliciesDes")}</NoMarginHelperText>
 -              <NoMarginHelperText>
 -                <ProChip size="small" label="Pro" sx={{ ml: 0 }} /> {t("group.availablePolicyDesPro")}
 -              </NoMarginHelperText>
-+            </SettingForm>
-+            <SettingForm title={t("group.extraPolicies")} lgWidth={5}>
-+              <PolicySelectionInput multiple value={values.settings?.extra_policies ?? []} onChange={(ids) => setGroup((g: GroupEnt) => ({...g,settings:{...g.settings,extra_policies:ids}}))} />
++            <SettingForm title={t("group.policyAssignment")} lgWidth={5}>
++              <PolicySelectionInput
++                primary={values.edges.storage_policies?.id ?? 0}
++                extra={values.settings?.extra_policies ?? []}
++                onChange={onPoliciesChange}
++              />
 +            </SettingForm>
 +            <SettingForm title={t("group.pinnedShares")} lgWidth={5}>
-+              <DenseFilledTextField fullWidth defaultValue={(values.settings?.pinned_shares ?? []).join(", ")} onBlur={(e) => { const ids=Array.from(new Set(e.target.value.split(/[\s,]+/).filter(Boolean))); setGroup((g:GroupEnt)=>({...g, settings:{...g.settings,pinned_shares:ids}})); }} />
++              <DenseFilledTextField
++                fullWidth
++                defaultValue={(values.settings?.pinned_shares ?? []).join(", ")}
++                onBlur={(e) => {
++                  const ids = Array.from(new Set(e.target.value.split(/[\s,]+/).filter(Boolean)));
++                  setGroup((g: GroupEnt) => ({ ...g, settings: { ...g.settings, pinned_shares: ids } }));
++                }}
++              />
              </SettingForm>
              <SettingForm title={t("group.initialStorageQuota")} lgWidth={5}>
                <FormControl fullWidth>
@@ -746,59 +839,238 @@ index 2be4da1..0000000
 -
 -export default MultipleNodeSelectionInput;
 diff --git a/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx b/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
-index ad85832..f28af27 100644
+index ad85832..80dc4b4 100644
 --- a/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
 +++ b/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
-@@ -7,12 +7,9 @@ import { useAppDispatch } from "../../../../redux/hooks";
- import FacebookCircularProgress from "../../../Common/CircularProgress";
- import { DenseSelect, SquareChip } from "../../../Common/StyledComponents";
- import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
+@@ -1,102 +1,138 @@
+-import { Box, FormControl, SelectChangeEvent, Typography } from "@mui/material";
+-import { useEffect, useState } from "react";
++import { Alert, Box, Button, Checkbox, FormControlLabel, Link, Skeleton, Stack, Typography } from "@mui/material";
++import React, { useEffect, useState } from "react";
+ import { useTranslation } from "react-i18next";
++import { Link as RouterLink } from "react-router-dom";
+ import { getStoragePolicyList } from "../../../../api/api";
+ import { StoragePolicy } from "../../../../api/dashboard";
+ import { useAppDispatch } from "../../../../redux/hooks";
+-import FacebookCircularProgress from "../../../Common/CircularProgress";
+-import { DenseSelect, SquareChip } from "../../../Common/StyledComponents";
+-import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
 -export interface PolicySelectionInputProps {
 -  value: number;
 -  onChange: (value: number) => void;
 -}
-+type PolicySelectionInputProps = { multiple?: false; value:number; onChange:(value:number)=>void } | { multiple:true; value:number[]; onChange:(value:number[])=>void };
++import { SquareChip } from "../../../Common/StyledComponents";
  
 -const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) => {
-+const PolicySelectionInput = (props: PolicySelectionInputProps) => {
++interface Props {
++  primary: number;
++  extra: number[];
++  onChange: (primary: number, extra: number[]) => void;
++}
++export default function PolicySelectionInput({ primary, extra, onChange }: Props) {
    const { t } = useTranslation("dashboard");
    const dispatch = useAppDispatch();
-   const [policies, setPolicies] = useState<StoragePolicy[]>([]);
-@@ -23,7 +20,8 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
-     const {
-       target: { value },
-     } = event;
+-  const [policies, setPolicies] = useState<StoragePolicy[]>([]);
+-  const [loading, setLoading] = useState(false);
+-  const [policyMap, setPolicyMap] = useState<Record<number, StoragePolicy>>({});
+-
+-  const handleChange = (event: SelectChangeEvent<unknown>) => {
+-    const {
+-      target: { value },
+-    } = event;
 -    onChange(value as number);
-+    if (props.multiple) props.onChange((Array.isArray(value) ? value : String(value).split(",")).map(Number));
-+    else props.onChange(Number(value));
-   };
- 
+-  };
+-
++  const [policies, setPolicies] = useState<StoragePolicy[]>();
++  const [failed, setFailed] = useState(false);
++  const [attempt, setAttempt] = useState(0);
++  const selected = new Set([primary, ...extra].filter((id) => id > 0));
    useEffect(() => {
-@@ -49,8 +47,9 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
+-    setLoading(true);
+-    dispatch(getStoragePolicyList({ page: 1, page_size: 1000, order_by: "id", order_direction: "asc" }))
+-      .then((res) => {
+-        setPolicies(res.policies);
+-        setPolicyMap(
+-          res.policies.reduce(
+-            (acc, policy) => {
+-              acc[policy.id] = policy;
+-              return acc;
+-            },
+-            {} as Record<number, StoragePolicy>,
+-          ),
++    let current = true;
++    const load = async () => {
++      setFailed(false);
++      setPolicies(undefined);
++      const found: StoragePolicy[] = [];
++      for (let page = 1; current; page++) {
++        const res = await dispatch(
++          getStoragePolicyList({ page, page_size: 100, order_by: "id", order_direction: "asc" }),
+         );
+-      })
+-      .finally(() => {
+-        setLoading(false);
+-      });
+-  }, []);
+-
++        found.push(...res.policies);
++        if (
++          res.policies.length < res.pagination.page_size ||
++          !res.policies.length ||
++          found.length >= (res.pagination.total_items ?? Infinity)
++        )
++          break;
++      }
++      if (current) setPolicies(found);
++    };
++    load().catch(() => {
++      if (current) setFailed(true);
++    });
++    return () => {
++      current = false;
++    };
++  }, [attempt, dispatch]);
++  const change = (id: number, checked: boolean) => {
++    if (checked) selected.add(id);
++    else selected.delete(id);
++    const first = primary || id;
++    onChange(
++      first,
++      [...selected].filter((item) => item !== first),
++    );
++  };
    return (
-     <FormControl fullWidth>
-       <DenseSelect
+-    <FormControl fullWidth>
+-      <DenseSelect
 -        value={value}
 -        required
-+        value={props.value}
-+        multiple={!!props.multiple}
-+        required={!props.multiple}
-         onChange={handleChange}
-         sx={{
-           minHeight: 39,
-@@ -66,10 +65,10 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
-             },
-           },
-         }}
+-        onChange={handleChange}
+-        sx={{
+-          minHeight: 39,
+-        }}
+-        disabled={loading}
+-        MenuProps={{
+-          PaperProps: { sx: { maxWidth: 230 } },
+-          MenuListProps: {
+-            sx: {
+-              "& .MuiMenuItem-root": {
+-                whiteSpace: "normal",
+-              },
+-            },
+-          },
+-        }}
 -        renderValue={(selected: number) => (
-+        renderValue={(selected: unknown) => (
-           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-             {!loading ? (
+-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+-            {!loading ? (
 -              <SquareChip size="small" key={selected} label={policyMap[selected]?.name} />
-+              (Array.isArray(selected) ? selected : [selected]).map((id) => <SquareChip size="small" key={Number(id)} label={policyMap[Number(id)]?.name} />)
-             ) : (
-               <FacebookCircularProgress size={20} sx={{ mt: "1px" }} />
-             )}
+-            ) : (
+-              <FacebookCircularProgress size={20} sx={{ mt: "1px" }} />
+-            )}
+-          </Box>
+-        )}
+-      >
+-        {policies.length > 0 &&
+-          policies.map((policy) => (
+-            <SquareMenuItem key={policy.id} value={policy.id}>
+-              <Box
+-                sx={{
+-                  display: "flex",
+-                  flexDirection: "column",
+-                }}
++    <Stack spacing={1} role="group" aria-label={t("group.policyAssignment")}>
++      <Typography color="text.secondary" variant="body2">
++        {t("group.policyAssignmentHelp")}
++      </Typography>
++      {failed ? (
++        <Alert
++          severity="error"
++          action={
++            <Button size="small" onClick={() => setAttempt((v) => v + 1)}>
++              {t("group.retryPolicies")}
++            </Button>
++          }
++        >
++          {t("group.policyLoadFailed")}
++        </Alert>
++      ) : !policies ? (
++        <Skeleton height={48} />
++      ) : (
++        <>
++          <Stack
++            divider={<Box sx={{ borderTop: 1, borderColor: "divider" }} />}
++            sx={{ border: 1, borderColor: "divider", borderRadius: 1, maxHeight: 260, overflowY: "auto" }}
++          >
++            {policies.map((p) => (
++              <Stack
++                key={p.id}
++                direction="row"
++                alignItems="center"
++                justifyContent="space-between"
++                sx={{ px: 1, py: 0.25, gap: 1 }}
+               >
+-                <Typography variant={"body2"} fontWeight={600}>
+-                  {policy.name}
+-                </Typography>
+-                <Typography variant={"caption"} color={"textSecondary"}>
+-                  {t(`policy.${policy.type}`)}
+-                </Typography>
+-              </Box>
+-            </SquareMenuItem>
+-          ))}
+-      </DenseSelect>
+-    </FormControl>
++                <FormControlLabel
++                  sx={{ m: 0, minWidth: 0, overflowWrap: "anywhere" }}
++                  control={
++                    <Checkbox
++                      size="small"
++                      checked={selected.has(p.id)}
++                      disabled={p.id === primary || (!selected.has(p.id) && selected.size >= 65)}
++                      onChange={(e) => change(p.id, e.target.checked)}
++                    />
++                  }
++                  label={p.name}
++                />
++                {p.id === primary ? (
++                  <SquareChip color="primary" variant="outlined" size="small" label={t("group.defaultPolicyBadge")} />
++                ) : (
++                  selected.has(p.id) && (
++                    <Button
++                      size="small"
++                      sx={{ flexShrink: 0 }}
++                      onClick={() =>
++                        onChange(
++                          p.id,
++                          [...selected].filter((id) => id !== p.id),
++                        )
++                      }
++                    >
++                      {t("group.makeDefaultPolicy")}
++                    </Button>
++                  )
++                )}
++              </Stack>
++            ))}
++          </Stack>
++          <Typography variant="caption" color="text.secondary" role="status">
++            {t("group.selectedPolicyCount", { count: selected.size })}
++          </Typography>
++          {policies.length < 2 && (
++            <Typography variant="body2" color="text.secondary">
++              {t("group.onlyOnePolicy")}{" "}
++              <Link component={RouterLink} to="/admin/policy">
++                {t("nav.storagePolicy")}
++              </Link>
++            </Typography>
++          )}
++        </>
++      )}
++    </Stack>
+   );
+-};
+-
+-export default PolicySelectionInput;
++}
 diff --git a/src/component/Admin/Group/EditGroup/ShareSection.tsx b/src/component/Admin/Group/EditGroup/ShareSection.tsx
 index 840cd5f..520bbd6 100644
 --- a/src/component/Admin/Group/EditGroup/ShareSection.tsx
@@ -925,6 +1197,35 @@ index 6ac3d51..c18332d 100644
                  </Stack>
                </Collapse>
              </Collapse>
+diff --git a/src/component/Admin/Group/GroupRow.tsx b/src/component/Admin/Group/GroupRow.tsx
+index be51218..0acf546 100644
+--- a/src/component/Admin/Group/GroupRow.tsx
++++ b/src/component/Admin/Group/GroupRow.tsx
+@@ -1,5 +1,5 @@
+ import { Box, IconButton, Link, Skeleton, TableRow, Tooltip } from "@mui/material";
+-import { useMemo, useState } from "react";
++import React, { useMemo, useState } from "react";
+ import { useTranslation } from "react-i18next";
+ import { Link as RouterLink, useNavigate } from "react-router-dom";
+ import { deleteGroup, getGroupDetail } from "../../../api/api";
+@@ -146,6 +146,17 @@ const GroupRow = ({ group, loading, onDelete }: GroupRowProps) => {
+               size="small"
+             />
+           )}
++          {!!group?.settings?.extra_policies?.some((id) => id !== group.edges.storage_policies?.id) && (
++            <SquareChip
++              size="small"
++              variant="outlined"
++              onClick={onRowClick}
++              label={t("group.additionalPolicyCount", {
++                count: new Set(group.settings.extra_policies.filter((id) => id !== group.edges.storage_policies?.id))
++                  .size,
++              })}
++            />
++          )}
+         </Box>
+       </NoWrapTableCell>
+       <NoWrapTableCell>
 diff --git a/src/component/Admin/Home/Home.tsx b/src/component/Admin/Home/Home.tsx
 index f9ae8cc..d07971b 100644
 --- a/src/component/Admin/Home/Home.tsx
@@ -2502,23 +2803,117 @@ index 286c1ba..a3e8ece 100644
          <Grid2 container spacing={3}>
            {target && (
 diff --git a/src/component/FileManager/Sidebar/BasicInfo.tsx b/src/component/FileManager/Sidebar/BasicInfo.tsx
-index 8f7e67f..476d9f1 100644
+index 8f7e67f..b2e826f 100644
 --- a/src/component/FileManager/Sidebar/BasicInfo.tsx
 +++ b/src/component/FileManager/Sidebar/BasicInfo.tsx
-@@ -1,3 +1,5 @@
+@@ -1,6 +1,7 @@
 +import FolderPolicy from "../../Community/FolderPolicy";
-+import ActivityFeed from "../../Community/ActivityFeed";
  import { Box, Link, Skeleton, Tooltip, Typography } from "@mui/material";
  import dayjs from "dayjs";
- import { useCallback, useEffect, useMemo, useState } from "react";
-@@ -259,6 +261,7 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
-       <Typography sx={{ pt: 1 }} color="textPrimary" fontWeight={500} variant={"subtitle1"}>
-         {t("application:fileManager.basicInfo")}
-       </Typography>
-+        {target.owned && targetCrUri.fs() === "my" && <><ActivityFeed key={target.id} file={target.id} />{target.type===FileType.folder && !isSymbolicLink && <FolderPolicy key={target.path} uri={target.path} initial={target.extended_info?.storage_policy?.id} />}</>}
-       <InfoRow title={t("fileManager.type")} content={fileType} />
-       <InfoRow
-         title={t("fileManager.parentFolder")}
+-import { useCallback, useEffect, useMemo, useState } from "react";
++import React, { useCallback, useEffect, useMemo, useState } from "react";
+ import { useTranslation } from "react-i18next";
+ import { getFileInfo, sendPatchViewSync } from "../../../api/api.ts";
+ import {
+@@ -155,17 +156,6 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
+     [t],
+   );
+ 
+-  const storagePolicy = useMemo(() => {
+-    if (target.extended_info) {
+-      if (!target.extended_info.storage_policy) {
+-        return t("fileManager.unset");
+-      }
+-
+-      return target.extended_info.storage_policy.name;
+-    }
+-    return <Skeleton variant={"text"} width={75} />;
+-  }, [target.extended_info, t]);
+-
+   const targetCrUri = useMemo(() => {
+     return new CrUri(target.path);
+   }, [target]);
+@@ -301,78 +291,9 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
+           }
+         />
+       )}
+-      <InfoRow
+-        title={t("application:fileManager.createdAt")}
+-        content={<TimeBadge variant={"body2"} datetime={target.created_at} />}
+-      />
+-      <InfoRow
+-        title={t("application:fileManager.modifiedAt")}
+-        content={<TimeBadge variant={"body2"} datetime={target.updated_at} />}
+-      />
+-      {target.type == FileType.folder && !isSymbolicLink && (
+-        <>
+-          {!folderSummary && (
+-            <InfoRow
+-              title={t("fileManager.size")}
+-              content={
+-                folderSummary === undefined ? (
+-                  <Skeleton variant={"text"} width={75} />
+-                ) : (
+-                  <Link href={"#"} onClick={getFolderSummary} underline={"hover"}>
+-                    {t("fileManager.calculate")}
+-                  </Link>
+-                )
+-              }
+-            />
+-          )}
+-          {folderSummary && (
+-            <>
+-              <InfoRow title={t("fileManager.size")} content={folderSize} />
+-              <InfoRow title={t("fileManager.descendant")} content={folderChildren} />
+-              <InfoRow
+-                title={t("application:fileManager.statisticAt")}
+-                content={<TimeBadge variant={"body2"} datetime={folderSummary.calculated_at} />}
+-              />
+-            </>
+-          )}
+-        </>
+-      )}
+-      {target.type == FileType.file && (
+-        <>
+-          <InfoRow title={t("fileManager.size")} content={displaySize(target.size)} />
+-          <InfoRow
+-            title={t("application:fileManager.storageUsed")}
+-            content={
+-              target.extended_info ? (
+-                displaySize(target.extended_info.storage_used)
+-              ) : (
+-                <Skeleton variant={"text"} width={75} />
+-              )
+-            }
+-          />
+-          {showEncryptionStatus && encryptionStatus && (
+-            <InfoRow title={t("application:fileManager.encryption")} content={encryptionStatus} />
+-          )}
+-          {ftsEnabled && (
+-            <InfoRow
+-              title={t("application:fileManager.ftsStatus")}
+-              content={
+-                target.metadata && target.metadata[Metadata.full_text_index]
+-                  ? t("application:fileManager.ftsIndexed")
+-                  : t("application:fileManager.ftsNotIndexed")
+-              }
+-            />
+-          )}
+-        </>
++      {target.owned && targetCrUri.fs() === "my" && target.type === FileType.folder && !isSymbolicLink && (
++        <FolderPolicy key={target.path} target={target} />
+       )}
+-      <InfoRow
+-        title={t("application:fileManager.createdAt")}
+-        content={<TimeBadge variant={"body2"} datetime={target.created_at} />}
+-      />
+-      <InfoRow
+-        title={t("application:fileManager.modifiedAt")}
+-        content={<TimeBadge variant={"body2"} datetime={target.updated_at} />}
+-      />
+       {target.type == FileType.folder && viewSyncEnabled && target.owned && !restoreParent && !isSymbolicLink && (
+         <InfoRow
+           title={t("application:fileManager.viewSetting")}
 diff --git a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx b/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
 index 210250e..85f8791 100644
 --- a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
@@ -2531,6 +2926,284 @@ index 210250e..85f8791 100644
  
  export interface CustomPropsCardProps {
    prop: CustomPropsItem;
+diff --git a/src/component/FileManager/Sidebar/Details.tsx b/src/component/FileManager/Sidebar/Details.tsx
+index 1d1df2d..54faf0a 100644
+--- a/src/component/FileManager/Sidebar/Details.tsx
++++ b/src/component/FileManager/Sidebar/Details.tsx
+@@ -1,9 +1,11 @@
+-import { Box, Stack, Typography } from "@mui/material";
+-import { useEffect, useState } from "react";
++import { Box, Stack } from "@mui/material";
++import React, { useEffect, useState } from "react";
+ import { FileResponse, FileType, Metadata } from "../../../api/explorer.ts";
+ import { useAppDispatch } from "../../../redux/hooks.ts";
+ import { loadFileThumb } from "../../../redux/thunks/file.ts";
+ import { FileManagerIndex } from "../FileManager.tsx";
++import ActivityFeed from "../../Community/ActivityFeed";
++import CrUri, { Filesystem } from "../../../util/uri";
+ import BasicInfo from "./BasicInfo.tsx";
+ import CustomProps from "./CustomProps/CustomProps.tsx";
+ import Data from "./Data.tsx";
+@@ -18,17 +20,6 @@ export interface DetailsProps {
+   targetDisplayOptions?: DisplayOption;
+ }
+ 
+-const InfoBlock = ({ title, children }: { title: string; children: React.ReactNode }) => {
+-  return (
+-    <Box>
+-      <Typography variant={"body2"}>{title}</Typography>
+-      <Typography variant={"body2"} color={"text.secondary"}>
+-        {children}
+-      </Typography>
+-    </Box>
+-  );
+-};
+-
+ const Details = ({ target, inPhotoViewer, setTarget, targetDisplayOptions }: DetailsProps) => {
+   const dispatch = useAppDispatch();
+   const [thumbSrc, setThumbSrc] = useState<string | null>(null);
+@@ -58,6 +49,9 @@ const Details = ({ target, inPhotoViewer, setTarget, targetDisplayOptions }: Det
+       )}
+       <MediaInfo target={target} />
+       <CustomProps file={target} setTarget={setTarget} targetDisplayOptions={targetDisplayOptions} />
++      {target.owned && new CrUri(target.path).fs() === Filesystem.my && (
++        <ActivityFeed key={target.id} file={target.id} />
++      )}
+       <BasicInfo target={target} />
+       <Tags target={target} />
+       <Data target={target} />
+diff --git a/src/component/FileManager/Sidebar/Sidebar.tsx b/src/component/FileManager/Sidebar/Sidebar.tsx
+index f3c19f2..19bac75 100644
+--- a/src/component/FileManager/Sidebar/Sidebar.tsx
++++ b/src/component/FileManager/Sidebar/Sidebar.tsx
+@@ -1,5 +1,5 @@
+ import { Box, Collapse } from "@mui/material";
+-import { useCallback, useEffect, useState } from "react";
++import React, { useEffect, useState } from "react";
+ import { getFileInfo } from "../../../api/api.ts";
+ import { FileResponse } from "../../../api/explorer.ts";
+ import { useAppDispatch, useAppSelector } from "../../../redux/hooks.ts";
+@@ -17,31 +17,24 @@ const Sidebar = ({ inPhotoViewer }: SideBarProps) => {
+   // null: not valid, undefined: not loaded, FileResponse: loaded
+   const [target, setTarget] = useState<FileResponse | undefined | null>(undefined);
+ 
+-  const loadExtendedInfo = useCallback(
+-    (path: string) => {
+-      dispatch(
+-        getFileInfo({
+-          uri: path,
+-          extended: true,
+-        }),
+-      ).then((res) => {
+-        setTarget((r) => ({ ...res, capability: r?.capability }));
+-      });
+-    },
+-    [target, dispatch, setTarget],
+-  );
+-
+   useEffect(() => {
+-    if (sidebarTarget && sidebarOpen) {
+-      if (typeof sidebarTarget === "string") {
+-      } else {
+-        setTarget(sidebarTarget);
+-        loadExtendedInfo(sidebarTarget.path);
+-      }
+-    } else {
++    if (!sidebarOpen || !sidebarTarget || typeof sidebarTarget === "string") {
+       setTarget(null);
++      return;
+     }
+-  }, [sidebarTarget, setTarget]);
++    let current = true;
++    setTarget(sidebarTarget);
++    dispatch(getFileInfo({ uri: sidebarTarget.path, extended: true }))
++      .then((res) => {
++        if (current) setTarget({ ...res, capability: sidebarTarget.capability });
++      })
++      .catch(() => {
++        /* request handler reports failures */
++      });
++    return () => {
++      current = false;
++    };
++  }, [dispatch, sidebarOpen, sidebarTarget]);
+ 
+   return (
+     <Box
+diff --git a/src/component/FileManager/TopBar/MoreActionMenu.tsx b/src/component/FileManager/TopBar/MoreActionMenu.tsx
+index 11d0586..6679728 100644
+--- a/src/component/FileManager/TopBar/MoreActionMenu.tsx
++++ b/src/component/FileManager/TopBar/MoreActionMenu.tsx
+@@ -1,6 +1,8 @@
+ import { ListItemIcon, ListItemText, MenuProps, Typography, useMediaQuery, useTheme } from "@mui/material";
+-import { usePopupState } from "material-ui-popup-state/hooks";
+-import { useCallback, useContext } from "react";
++import StorageOutlined from "@mui/icons-material/StorageOutlined";
++import { FileResponse } from "../../../api/explorer";
++import { canSetFolderPolicy, FolderPolicyDialog } from "../../Community/FolderPolicy";
++import React, { useCallback, useContext, useState } from "react";
+ import { useTranslation } from "react-i18next";
+ import { clearSelected } from "../../../redux/fileManagerSlice.ts";
+ import { useAppDispatch, useAppSelector } from "../../../redux/hooks.ts";
+@@ -27,10 +29,13 @@ const MoreActionMenu = ({ onClose, ...rest }: MenuProps) => {
+   const theme = useTheme();
+   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+ 
+-  const mountPopupState = usePopupState({
+-    variant: "popover",
+-    popupId: "mount",
++  const folder = useAppSelector((state) => {
++    const fm = state.fileManager[fmIndex];
++    return !fm.loading && !fm.showError && !fm.search_params && !fm.list?.single_file_view
++      ? fm.list?.parent
++      : undefined;
+   });
++  const [editing, setEditing] = useState<FileResponse>();
+ 
+   const onPinClicked = useCallback(() => {
+     dispatch(pinCurrentView(fmIndex));
+@@ -63,70 +68,86 @@ const MoreActionMenu = ({ onClose, ...rest }: MenuProps) => {
+   }, [dispatch, onClose, fmIndex]);
+ 
+   return (
+-    <SquareMenu
+-      MenuListProps={{
+-        dense: true,
+-      }}
+-      anchorOrigin={{
+-        vertical: "bottom",
+-        horizontal: "right",
+-      }}
+-      transformOrigin={{
+-        vertical: "top",
+-        horizontal: "right",
+-      }}
+-      onClose={onClose}
+-      {...rest}
+-    >
+-      {isMobile && (
+-        <>
+-          <SquareMenuItem onClick={onRefreshClicked}>
++    <>
++      <SquareMenu
++        MenuListProps={{
++          dense: true,
++        }}
++        anchorOrigin={{
++          vertical: "bottom",
++          horizontal: "right",
++        }}
++        transformOrigin={{
++          vertical: "top",
++          horizontal: "right",
++        }}
++        onClose={onClose}
++        {...rest}
++      >
++        {isMobile && (
++          <>
++            <SquareMenuItem onClick={onRefreshClicked}>
++              <ListItemIcon>
++                <ArrowSync fontSize="small" />
++              </ListItemIcon>
++              <ListItemText>{t("application:fileManager.refresh")}</ListItemText>
++            </SquareMenuItem>
++          </>
++        )}
++        {isLogin && (
++          <SquareMenuItem onClick={onPinClicked}>
+             <ListItemIcon>
+-              <ArrowSync fontSize="small" />
++              <PinOutlined fontSize="small" />
+             </ListItemIcon>
+-            <ListItemText>{t("application:fileManager.refresh")}</ListItemText>
++            <ListItemText>{t("application:fileManager.pin")}</ListItemText>
+           </SquareMenuItem>
+-        </>
+-      )}
+-      {isLogin && (
+-        <SquareMenuItem onClick={onPinClicked}>
++        )}
++        {isLogin && fs === Filesystem.my && canSetFolderPolicy(folder) && (
++          <SquareMenuItem
++            onClick={() => {
++              onClose?.({}, "escapeKeyDown");
++              setEditing(folder);
++            }}
++          >
++            <ListItemIcon>
++              <StorageOutlined fontSize="small" />
++            </ListItemIcon>
++            <ListItemText>{t("parity.folderPolicy")}</ListItemText>
++          </SquareMenuItem>
++        )}
++        {isLogin && fs == Filesystem.share && (
++          <SquareMenuItem onClick={onCreateShortcutClicked}>
++            <ListItemIcon>
++              <FolderLink fontSize="small" />
++            </ListItemIcon>
++            <ListItemText>{t("application:fileManager.saveShortcut")}</ListItemText>
++          </SquareMenuItem>
++        )}
++        {isLogin && <DenseDivider />}
++        <SquareMenuItem onClick={onSelectAllClicked}>
++          <ListItemIcon>
++            <BorderAll fontSize="small" />
++          </ListItemIcon>
++          <ListItemText>{t("application:fileManager.selectAll")}</ListItemText>
++          <Typography variant="body2" color="text.secondary">
++            <KeyIndicator>{isMacbook ? "⌘" : "Ctrl"}</KeyIndicator>+<KeyIndicator>A</KeyIndicator>
++          </Typography>
++        </SquareMenuItem>
++        <SquareMenuItem onClick={onSelectNoneClicked}>
+           <ListItemIcon>
+-            <PinOutlined fontSize="small" />
++            <Border fontSize="small" />
+           </ListItemIcon>
+-          <ListItemText>{t("application:fileManager.pin")}</ListItemText>
++          <ListItemText>{t("application:fileManager.selectNone")}</ListItemText>
+         </SquareMenuItem>
+-      )}
+-      {isLogin && fs == Filesystem.share && (
+-        <SquareMenuItem onClick={onCreateShortcutClicked}>
++        <SquareMenuItem onClick={onInverseSelectionClicked}>
+           <ListItemIcon>
+-            <FolderLink fontSize="small" />
++            <BorderInside fontSize="small" />
+           </ListItemIcon>
+-          <ListItemText>{t("application:fileManager.saveShortcut")}</ListItemText>
++          <ListItemText>{t("application:fileManager.invertSelection")}</ListItemText>
+         </SquareMenuItem>
+-      )}
+-      {isLogin && <DenseDivider />}
+-      <SquareMenuItem onClick={onSelectAllClicked}>
+-        <ListItemIcon>
+-          <BorderAll fontSize="small" />
+-        </ListItemIcon>
+-        <ListItemText>{t("application:fileManager.selectAll")}</ListItemText>
+-        <Typography variant="body2" color="text.secondary">
+-          <KeyIndicator>{isMacbook ? "⌘" : "Ctrl"}</KeyIndicator>+<KeyIndicator>A</KeyIndicator>
+-        </Typography>
+-      </SquareMenuItem>
+-      <SquareMenuItem onClick={onSelectNoneClicked}>
+-        <ListItemIcon>
+-          <Border fontSize="small" />
+-        </ListItemIcon>
+-        <ListItemText>{t("application:fileManager.selectNone")}</ListItemText>
+-      </SquareMenuItem>
+-      <SquareMenuItem onClick={onInverseSelectionClicked}>
+-        <ListItemIcon>
+-          <BorderInside fontSize="small" />
+-        </ListItemIcon>
+-        <ListItemText>{t("application:fileManager.invertSelection")}</ListItemText>
+-      </SquareMenuItem>
+-    </SquareMenu>
++      </SquareMenu>
++      {editing && <FolderPolicyDialog key={editing.id} target={editing} onClose={() => setEditing(undefined)} />}
++    </>
+   );
+ };
+ 
 diff --git a/src/component/FileManager/TopBar/ShareInfoPopover.tsx b/src/component/FileManager/TopBar/ShareInfoPopover.tsx
 index 4a32cc7..39338b6 100644
 --- a/src/component/FileManager/TopBar/ShareInfoPopover.tsx
@@ -2548,6 +3221,50 @@ index 4a32cc7..39338b6 100644
          <Box
            sx={{
              px: 1.5,
+diff --git a/src/component/FileManager/TopBar/TopActions.tsx b/src/component/FileManager/TopBar/TopActions.tsx
+index 3f2ddaa..9020ac0 100644
+--- a/src/component/FileManager/TopBar/TopActions.tsx
++++ b/src/component/FileManager/TopBar/TopActions.tsx
+@@ -1,7 +1,7 @@
+ import { Button, ButtonGroup, styled, useMediaQuery, useTheme } from "@mui/material";
+ import { bindPopover } from "material-ui-popup-state";
+ import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
+-import { useContext } from "react";
++import React, { useContext } from "react";
+ import { useTranslation } from "react-i18next";
+ import { useAppSelector } from "../../../redux/hooks.ts";
+ import ArrowSort from "../../Icons/ArrowSort.tsx";
+@@ -66,7 +66,7 @@ const TopActions = () => {
+           </ActionButton>
+         )}
+         {isMobile && (
+-          <ActionButton {...bindTrigger(morePopupState)}>
++          <ActionButton aria-label={t("application:fileManager.moreActions")} {...bindTrigger(morePopupState)}>
+             <MoreHorizontal fontSize={"small"} />
+           </ActionButton>
+         )}
+diff --git a/src/component/FileManager/TopBar/TopActionsSecondary.tsx b/src/component/FileManager/TopBar/TopActionsSecondary.tsx
+index acb67c5..098859d 100644
+--- a/src/component/FileManager/TopBar/TopActionsSecondary.tsx
++++ b/src/component/FileManager/TopBar/TopActionsSecondary.tsx
+@@ -3,7 +3,7 @@ import { ActionButton, ActionButtonGroup } from "./TopActions.tsx";
+ import ArrowSync from "../../Icons/ArrowSync.tsx";
+ import { styled, Tooltip } from "@mui/material";
+ import { useTranslation } from "react-i18next";
+-import { useContext, useState } from "react";
++import React, { useContext, useState } from "react";
+ import MoreHorizontal from "../../Icons/MoreHorizontal.tsx";
+ import { refreshFileList } from "../../../redux/thunks/filemanager.ts";
+ import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
+@@ -52,7 +52,7 @@ const TopActionsSecondary = () => {
+           </ActionButton>
+         </Tooltip>
+         {fmIndex == FileManagerIndex.main && (
+-          <ActionButton {...bindTrigger(morePopupState)}>
++          <ActionButton aria-label={t("application:fileManager.moreActions")} {...bindTrigger(morePopupState)}>
+             <MoreHorizontal fontSize={"small"} />
+           </ActionButton>
+         )}
 diff --git a/src/component/Frame/NavBar/PageNavigation.tsx b/src/component/Frame/NavBar/PageNavigation.tsx
 index 00be5cc..8d191ea 100644
 --- a/src/component/Frame/NavBar/PageNavigation.tsx
