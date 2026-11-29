@@ -2,7 +2,8 @@ package cache
 
 import (
 	"errors"
-	"fmt"
+	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
+	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
 	"github.com/gomodule/redigo/redis"
 	"github.com/rafaeljusto/redigomock"
 	"github.com/stretchr/testify/assert"
@@ -13,7 +14,7 @@ import (
 func TestNewRedisStore(t *testing.T) {
 	asserts := assert.New(t)
 
-	store := NewRedisStore(10, "tcp", "", "", "0")
+	store := NewRedisStore(logging.NewConsoleLogger(logging.LevelError), 10, &conf.Redis{Network: "tcp", DB: "bad-index"})
 	asserts.NotNil(store)
 
 	conn, err := store.pool.Dial()
@@ -23,10 +24,7 @@ func TestNewRedisStore(t *testing.T) {
 	testConn := redigomock.NewConn()
 	cmd := testConn.Command("PING").Expect("PONG")
 	err = store.pool.TestOnBorrow(testConn, time.Now())
-	if testConn.Stats(cmd) != 1 {
-		fmt.Println("Command was not used")
-		return
-	}
+	asserts.Equal(1, testConn.Stats(cmd))
 	asserts.NoError(err)
 }
 
@@ -44,10 +42,7 @@ func TestRedisStore_Set(t *testing.T) {
 		cmd := conn.Command("SET", "test", redigomock.NewAnyData()).ExpectStringSlice("OK")
 		err := store.Set("test", "test val", -1)
 		asserts.NoError(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 带有TTL
@@ -56,10 +51,7 @@ func TestRedisStore_Set(t *testing.T) {
 		cmd := conn.Command("SETEX", "test", 10, redigomock.NewAnyData()).ExpectStringSlice("OK")
 		err := store.Set("test", "test val", 10)
 		asserts.NoError(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 序列化出错
@@ -79,10 +71,7 @@ func TestRedisStore_Set(t *testing.T) {
 		cmd := conn.Command("SET", "test", redigomock.NewAnyData()).ExpectError(errors.New("error"))
 		err := store.Set("test", "test val", -1)
 		asserts.Error(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 	// 获取连接失败
 	{
@@ -110,10 +99,7 @@ func TestRedisStore_Get(t *testing.T) {
 		expectVal, _ := serializer("test val")
 		cmd := conn.Command("GET", "test").Expect(expectVal)
 		val, ok := store.Get("test")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.True(ok)
 		asserts.Equal("test val", val.(string))
 	}
@@ -123,10 +109,7 @@ func TestRedisStore_Get(t *testing.T) {
 		conn.Clear()
 		cmd := conn.Command("GET", "test").Expect(nil)
 		val, ok := store.Get("test")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.False(ok)
 		asserts.Nil(val)
 	}
@@ -135,10 +118,7 @@ func TestRedisStore_Get(t *testing.T) {
 		conn.Clear()
 		cmd := conn.Command("GET", "test").Expect([]byte{0x20})
 		val, ok := store.Get("test")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.False(ok)
 		asserts.Nil(val)
 	}
@@ -171,10 +151,7 @@ func TestRedisStore_Gets(t *testing.T) {
 		cmd := conn.Command("MGET", "test_1", "test_2").ExpectSlice(
 			value1, value2)
 		res, missed := store.Gets([]string{"1", "2"}, "test_")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.Len(missed, 0)
 		asserts.Len(res, 2)
 		asserts.Equal("1", res["1"].(string))
@@ -188,10 +165,7 @@ func TestRedisStore_Gets(t *testing.T) {
 		cmd := conn.Command("MGET", "test_1", "test_2").ExpectSlice(
 			nil, value2)
 		res, missed := store.Gets([]string{"1", "2"}, "test_")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.Len(missed, 1)
 		asserts.Len(res, 1)
 		asserts.Equal("1", missed[0])
@@ -203,10 +177,7 @@ func TestRedisStore_Gets(t *testing.T) {
 		conn.Clear()
 		cmd := conn.Command("MGET", "test_1", "test_2").ExpectError(errors.New("error"))
 		res, missed := store.Gets([]string{"1", "2"}, "test_")
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 		asserts.Len(missed, 2)
 		asserts.Len(res, 0)
 	}
@@ -238,10 +209,7 @@ func TestRedisStore_Sets(t *testing.T) {
 		cmd := conn.Command("MSET", redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData()).ExpectSlice("OK")
 		err := store.Sets(map[string]interface{}{"1": "1", "2": "2"}, "test_")
 		asserts.NoError(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 序列化失败
@@ -261,10 +229,7 @@ func TestRedisStore_Sets(t *testing.T) {
 		cmd := conn.Command("MSET", redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData()).ExpectError(errors.New("error"))
 		err := store.Sets(map[string]interface{}{"1": "1", "2": "2"}, "test_")
 		asserts.Error(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 连接失败
@@ -291,24 +256,18 @@ func TestRedisStore_Delete(t *testing.T) {
 	// 正常
 	{
 		cmd := conn.Command("DEL", redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData()).ExpectSlice("OK")
-		err := store.Delete([]string{"1", "2", "3", "4"}, "test_")
+		err := store.Delete("test_", "1", "2", "3", "4")
 		asserts.NoError(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 命令执行失败
 	{
 		conn.Clear()
 		cmd := conn.Command("DEL", redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData(), redigomock.NewAnyData()).ExpectError(errors.New("error"))
-		err := store.Delete([]string{"1", "2", "3", "4"}, "test_")
+		err := store.Delete("test_", "1", "2", "3", "4")
 		asserts.Error(err)
-		if conn.Stats(cmd) != 1 {
-			fmt.Println("Command was not used")
-			return
-		}
+		asserts.Equal(1, conn.Stats(cmd))
 	}
 
 	// 连接失败
@@ -318,7 +277,7 @@ func TestRedisStore_Delete(t *testing.T) {
 			Dial:    func() (redis.Conn, error) { return nil, errors.New("error") },
 			MaxIdle: 10,
 		}
-		err := store.Delete([]string{"1", "2", "3", "4"}, "test_")
+		err := store.Delete("test_", "1", "2", "3", "4")
 		asserts.Error(err)
 	}
 }

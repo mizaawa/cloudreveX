@@ -33,6 +33,9 @@ type registrationTestSettings struct {
 	groupID    int
 }
 
+func (s *registrationTestSettings) RegistrationEmailAllowed(ctx context.Context, email string) bool {
+	return setting.AllowsEmail(email, "", "blocked.test")
+}
 func (s *registrationTestSettings) EmailActivationEnabled(context.Context) bool { return s.activation }
 func (s *registrationTestSettings) DefaultGroup(context.Context) int            { return s.groupID }
 func (*registrationTestSettings) SiteURL(context.Context) *url.URL {

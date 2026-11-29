@@ -34,6 +34,9 @@ func (service *UserRegisterService) Register(c *gin.Context) serializer.Response
 	dep := dependency.FromContext(c)
 	settings := dep.SettingProvider()
 
+	if !settings.RegistrationEmailAllowed(c, service.UserName) {
+		return serializer.ErrWithDetails(c, serializer.CodeEmailProviderBaned, "This email domain is not accepted for registration", nil)
+	}
 	isEmailRequired := settings.EmailActivationEnabled(c)
 	args := &inventory.NewUserArgs{
 		Email:         strings.ToLower(service.UserName),
@@ -46,6 +49,15 @@ func (service *UserRegisterService) Register(c *gin.Context) serializer.Response
 		args.Status = user.StatusInactive
 	}
 
+	// Resolve settings and lazy dependencies before starting the transaction. SQLite may
+	// have a single connection, so a settings cache miss must not query outside this tx.
+	defaults := strings.TrimSpace(settings.SiteBasic(c).DefaultShares)
+	var defaultFiles inventory.FileClient
+	var encoder hashid.Encoder
+	if defaults != "" {
+		defaultFiles = dep.FileClient()
+		encoder = dep.HashIDEncoder()
+	}
 	userClient := dep.UserClient()
 	uc, tx, _, err := inventory.WithTx(c, userClient)
 	if err != nil {
@@ -75,6 +87,13 @@ func (service *UserRegisterService) Register(c *gin.Context) serializer.Response
 		return serializer.DBErr(c, "Failed to insert user row", err)
 	}
 
+	if !isReRegistration && defaults != "" {
+		fc := defaultFiles.SetClient(uc.GetClient()).(inventory.FileClient)
+		if err := seedDefaultShares(c, fc, encoder, expectedUser.ID, defaults); err != nil {
+			_ = inventory.Rollback(tx)
+			return serializer.DBErr(c, "Failed to initialize shared shortcuts", err)
+		}
+	}
 	if err := inventory.Commit(tx); err != nil {
 		return serializer.DBErr(c, "Failed to commit user row", err)
 	}

@@ -71,6 +71,7 @@ func init() {
 
 type (
 	DownloadWorkflowService struct {
+		NodeID  int      `json:"node_id,omitempty" binding:"min=0"`
 		Src     []string `json:"src"`
 		SrcFile string   `json:"src_file"`
 		Dst     string   `json:"dst" binding:"required"`
@@ -81,6 +82,9 @@ type (
 func (service *DownloadWorkflowService) CreateDownloadTask(c *gin.Context) ([]*TaskResponse, error) {
 	dep := dependency.FromContext(c)
 	user := inventory.UserFromContext(c)
+	if err := checkSelectedNode(c, dep, service.NodeID, types.NodeCapabilityRemoteDownload); err != nil {
+		return nil, err
+	}
 	hasher := dep.HashIDEncoder()
 	m := manager.NewFileManager(dep, user)
 	defer m.Recycle()
@@ -137,7 +141,7 @@ func (service *DownloadWorkflowService) CreateDownloadTask(c *gin.Context) ([]*T
 			continue
 		}
 
-		t, err := workflows.NewRemoteDownloadTask(c, src, service.SrcFile, service.Dst)
+		t, err := workflows.NewRemoteDownloadTask(c, src, service.SrcFile, service.Dst, service.NodeID)
 		if err != nil {
 			ae.Add(src, err)
 			continue
@@ -151,7 +155,7 @@ func (service *DownloadWorkflowService) CreateDownloadTask(c *gin.Context) ([]*T
 	}
 
 	if service.SrcFile != "" {
-		t, err := workflows.NewRemoteDownloadTask(c, "", service.SrcFile, service.Dst)
+		t, err := workflows.NewRemoteDownloadTask(c, "", service.SrcFile, service.Dst, service.NodeID)
 		if err != nil {
 			ae.Add(service.SrcFile, err)
 		}
@@ -170,6 +174,7 @@ func (service *DownloadWorkflowService) CreateDownloadTask(c *gin.Context) ([]*T
 
 type (
 	ArchiveWorkflowService struct {
+		NodeID   int      `json:"node_id,omitempty" binding:"min=0"`
 		Src      []string `json:"src" binding:"required"`
 		Dst      string   `json:"dst" binding:"required"`
 		Encoding string   `json:"encoding"`
@@ -182,6 +187,9 @@ type (
 func (service *ArchiveWorkflowService) CreateExtractTask(c *gin.Context) (*TaskResponse, error) {
 	dep := dependency.FromContext(c)
 	user := inventory.UserFromContext(c)
+	if err := checkSelectedNode(c, dep, service.NodeID, types.NodeCapabilityExtractArchive); err != nil {
+		return nil, err
+	}
 	hasher := dep.HashIDEncoder()
 	m := manager.NewFileManager(dep, user)
 	defer m.Recycle()
@@ -205,7 +213,7 @@ func (service *ArchiveWorkflowService) CreateExtractTask(c *gin.Context) (*TaskR
 	}
 
 	// Create task
-	t, err := workflows.NewExtractArchiveTask(c, service.Src[0], service.Dst, service.Encoding, service.Password, service.FileMask)
+	t, err := workflows.NewExtractArchiveTask(c, service.Src[0], service.Dst, service.Encoding, service.Password, service.FileMask, service.NodeID)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeCreateTaskError, "Failed to create task", err)
 	}
@@ -221,6 +229,9 @@ func (service *ArchiveWorkflowService) CreateExtractTask(c *gin.Context) (*TaskR
 func (service *ArchiveWorkflowService) CreateCompressTask(c *gin.Context) (*TaskResponse, error) {
 	dep := dependency.FromContext(c)
 	user := inventory.UserFromContext(c)
+	if err := checkSelectedNode(c, dep, service.NodeID, types.NodeCapabilityCreateArchive); err != nil {
+		return nil, err
+	}
 	hasher := dep.HashIDEncoder()
 	m := manager.NewFileManager(dep, user)
 	defer m.Recycle()
@@ -249,7 +260,7 @@ func (service *ArchiveWorkflowService) CreateCompressTask(c *gin.Context) (*Task
 	m.OnUploadFailed(c, session)
 
 	// Create task
-	t, err := workflows.NewCreateArchiveTask(c, service.Src, service.Dst)
+	t, err := workflows.NewCreateArchiveTask(c, service.Src, service.Dst, service.NodeID)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeCreateTaskError, "Failed to create task", err)
 	}

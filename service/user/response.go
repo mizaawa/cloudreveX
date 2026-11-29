@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"fmt"
+	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
@@ -121,6 +122,7 @@ type User struct {
 }
 
 type Group struct {
+	AllowedNodes        []int               `json:"allowed_nodes,omitempty"`
 	ID                  string              `json:"id"`
 	Name                string              `json:"name"`
 	Permission          *boolset.BooleanSet `json:"permission,omitempty"`
@@ -161,6 +163,20 @@ func BuildWebAuthnList(credentials []webauthn.Credential) []WebAuthnCredentials 
 
 // BuildUser 序列化用户
 func BuildUser(user *ent.User, idEncoder hashid.Encoder) User {
+	pins := append([]types.PinedFile(nil), user.Settings.Pined...)
+	if g := user.Edges.Group; g != nil && g.Settings != nil {
+		seen := map[string]bool{}
+		for _, p := range pins {
+			seen[p.Uri] = true
+		}
+		for _, id := range g.Settings.PinnedShares {
+			u := fs.NewShareUri(id, "")
+			if !seen[u] {
+				pins = append(pins, types.PinedFile{Uri: u, Name: id})
+				seen[u] = true
+			}
+		}
+	}
 	return User{
 		ID:                  hashid.EncodeUserID(idEncoder, user.ID),
 		Email:               user.Email,
@@ -171,7 +187,7 @@ func BuildUser(user *ent.User, idEncoder hashid.Encoder) User {
 		PreferredTheme:      user.Settings.PreferredTheme,
 		Anonymous:           user.ID == 0,
 		Group:               BuildGroup(user.Edges.Group, idEncoder),
-		Pined:               user.Settings.Pined,
+		Pined:               pins,
 		Language:            user.Settings.Language,
 		DisableViewSync:     user.Settings.DisableViewSync,
 		ShareLinksInProfile: user.Settings.ShareLinksInProfile,
@@ -211,6 +227,7 @@ func BuildGroup(group *ent.Group, idEncoder hashid.Encoder) *Group {
 		ID:                  hashid.EncodeGroupID(idEncoder, group.ID),
 		Name:                group.Name,
 		Permission:          group.Permissions,
+		AllowedNodes:        group.Settings.AllowedNodes,
 		DirectLinkBatchSize: group.Settings.SourceBatchSize,
 		TrashRetention:      group.Settings.TrashRetention,
 	}

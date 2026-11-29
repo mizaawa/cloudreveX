@@ -6,8 +6,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
+	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
+	"github.com/golang-jwt/jwt/v5"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
@@ -74,6 +78,15 @@ func TestConsentDenialValidatesRedirectWithoutIssuingGrant(t *testing.T) {
 	client := &oauthTestClient{app: &ent.OAuthClient{RedirectUris: []string{"http://127.0.0.1/callback"}}}
 	kv := &oauthTestCache{}
 	c := oauthTestContext(client, kv)
+	// Exercise the same verified first-party token path as the router.
+	encoder, err := hashid.New("consent-test")
+	require.NoError(t, err)
+	secret := []byte("test-key")
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, auth.Claims{TokenType: auth.TokenTypeAccess, RegisteredClaims: jwt.RegisteredClaims{Subject: hashid.EncodeUserID(encoder, 1), ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).SignedString(secret)
+	require.NoError(t, err)
+	c.Request.Header.Set(auth.AuthorizationHeader, auth.TokenHeaderPrefix+token)
+	_, err = auth.NewTokenAuth(encoder, nil, secret, nil, logging.NewConsoleLogger(logging.LevelError), nil, nil).VerifyAndRetrieveUser(c)
+	require.NoError(t, err)
 	s := GrantService{ClientID: "client", RedirectURI: "http://127.0.0.1:49152/callback", State: "state", Deny: true}
 	response, err := s.Get(c)
 	require.NoError(t, err)

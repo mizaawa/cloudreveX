@@ -28,6 +28,10 @@ type (
 
 	// GroupSetting 用户组其他配置
 	GroupSetting struct {
+		ExtraPolicies []int    `json:"extra_policies,omitempty"`
+		PinnedShares  []string `json:"pinned_shares,omitempty"`
+		AllowedNodes  []int    `json:"allowed_nodes,omitempty"`
+
 		CompressSize          int64                  `json:"compress_size,omitempty"` // 可压缩大小
 		DecompressSize        int64                  `json:"decompress_size,omitempty"`
 		RemoteDownloadOptions map[string]interface{} `json:"remote_download_options,omitempty"` // 离线下载用户组配置
@@ -40,6 +44,7 @@ type (
 
 	// PolicySetting 非公有的存储策略属性
 	PolicySetting struct {
+		Members []WeightedPolicy `json:"members,omitempty"`
 		// Upyun访问Token
 		Token string `json:"token"`
 		// 允许的文件扩展名
@@ -299,16 +304,17 @@ const (
 )
 
 const (
-	PolicyTypeLocal  = "local"
-	PolicyTypeQiniu  = "qiniu"
-	PolicyTypeUpyun  = "upyun"
-	PolicyTypeOss    = "oss"
-	PolicyTypeCos    = "cos"
-	PolicyTypeS3     = "s3"
-	PolicyTypeKs3    = "ks3"
-	PolicyTypeOd     = "onedrive"
-	PolicyTypeRemote = "remote"
-	PolicyTypeObs    = "obs"
+	PolicyTypeBalance = "load_balance"
+	PolicyTypeLocal   = "local"
+	PolicyTypeQiniu   = "qiniu"
+	PolicyTypeUpyun   = "upyun"
+	PolicyTypeOss     = "oss"
+	PolicyTypeCos     = "cos"
+	PolicyTypeS3      = "s3"
+	PolicyTypeKs3     = "ks3"
+	PolicyTypeOd      = "onedrive"
+	PolicyTypeRemote  = "remote"
+	PolicyTypeObs     = "obs"
 )
 
 const (

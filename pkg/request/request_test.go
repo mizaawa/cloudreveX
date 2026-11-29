@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/cloudreve/Cloudreve/v4/pkg/auth"
-	"github.com/cloudreve/Cloudreve/v4/pkg/cache"
+
 	"github.com/stretchr/testify/assert"
 	testMock "github.com/stretchr/testify/mock"
 	"io"
@@ -19,7 +19,7 @@ type ClientMock struct {
 	testMock.Mock
 }
 
-func (m ClientMock) Request(method, target string, body io.Reader, opts ...Option) *Response {
+func (m *ClientMock) Request(method, target string, body io.Reader, opts ...Option) *Response {
 	args := m.Called(method, target, body, opts)
 	return args.Get(0).(*Response)
 }
@@ -54,7 +54,7 @@ func TestWithContext(t *testing.T) {
 
 func TestHTTPClient_Request(t *testing.T) {
 	asserts := assert.New(t)
-	client := NewClientDeprecated(WithSlaveMeta("test"))
+	client := NewClientDeprecated(WithSlaveMeta(1))
 
 	// 正常
 	{
@@ -74,10 +74,10 @@ func TestHTTPClient_Request(t *testing.T) {
 	{
 		resp := client.Request(
 			"GET",
-			"http://cloudreveisnotexist.com",
+			"http://127.0.0.1:1",
 			strings.NewReader(""),
 			WithContentLength(0),
-			WithEndpoint("http://cloudreveisnotexist.com"),
+			WithEndpoint("http://127.0.0.1:1"),
 			WithTimeout(time.Duration(1)*time.Microsecond),
 			WithCredential(auth.HMACAuth{SecretKey: []byte("123")}, 10),
 			WithContext(context.Background()),
@@ -230,9 +230,10 @@ func TestNopRSCloser_SetFirstFakeChunk(t *testing.T) {
 
 func TestBlackHole(t *testing.T) {
 	a := assert.New(t)
-	cache.Set("setting_reset_after_upload_failed", "true", 0)
+	body := strings.NewReader("TestBlackHole")
 	a.NotPanics(func() {
-		BlackHole(strings.NewReader("TestBlackHole"))
+		BlackHole(body)
+		a.Zero(body.Len())
 	})
 }
 

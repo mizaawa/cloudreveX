@@ -5,6 +5,8 @@ package runtime
 import (
 	"time"
 
+	"github.com/cloudreve/Cloudreve/v4/ent/abusereport"
+	"github.com/cloudreve/Cloudreve/v4/ent/activity"
 	"github.com/cloudreve/Cloudreve/v4/ent/davaccount"
 	"github.com/cloudreve/Cloudreve/v4/ent/directlink"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
@@ -29,6 +31,112 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	abusereportMixin := schema.AbuseReport{}.Mixin()
+	abusereportMixinHooks0 := abusereportMixin[0].Hooks()
+	abusereport.Hooks[0] = abusereportMixinHooks0[0]
+	abusereportMixinInters0 := abusereportMixin[0].Interceptors()
+	abusereport.Interceptors[0] = abusereportMixinInters0[0]
+	abusereportMixinFields0 := abusereportMixin[0].Fields()
+	_ = abusereportMixinFields0
+	abusereportFields := schema.AbuseReport{}.Fields()
+	_ = abusereportFields
+	// abusereportDescCreatedAt is the schema descriptor for created_at field.
+	abusereportDescCreatedAt := abusereportMixinFields0[0].Descriptor()
+	// abusereport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	abusereport.DefaultCreatedAt = abusereportDescCreatedAt.Default.(func() time.Time)
+	// abusereportDescUpdatedAt is the schema descriptor for updated_at field.
+	abusereportDescUpdatedAt := abusereportMixinFields0[1].Descriptor()
+	// abusereport.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	abusereport.DefaultUpdatedAt = abusereportDescUpdatedAt.Default.(func() time.Time)
+	// abusereport.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	abusereport.UpdateDefaultUpdatedAt = abusereportDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// abusereportDescTargetID is the schema descriptor for target_id field.
+	abusereportDescTargetID := abusereportFields[1].Descriptor()
+	// abusereport.TargetIDValidator is a validator for the "target_id" field. It is called by the builders before save.
+	abusereport.TargetIDValidator = abusereportDescTargetID.Validators[0].(func(int) error)
+	// abusereportDescReporterID is the schema descriptor for reporter_id field.
+	abusereportDescReporterID := abusereportFields[2].Descriptor()
+	// abusereport.ReporterIDValidator is a validator for the "reporter_id" field. It is called by the builders before save.
+	abusereport.ReporterIDValidator = abusereportDescReporterID.Validators[0].(func(int) error)
+	// abusereportDescReason is the schema descriptor for reason field.
+	abusereportDescReason := abusereportFields[3].Descriptor()
+	// abusereport.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	abusereport.ReasonValidator = func() func(string) error {
+		validators := abusereportDescReason.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(reason string) error {
+			for _, fn := range fns {
+				if err := fn(reason); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// abusereportDescResolution is the schema descriptor for resolution field.
+	abusereportDescResolution := abusereportFields[6].Descriptor()
+	// abusereport.ResolutionValidator is a validator for the "resolution" field. It is called by the builders before save.
+	abusereport.ResolutionValidator = abusereportDescResolution.Validators[0].(func(string) error)
+	activityMixin := schema.Activity{}.Mixin()
+	activityMixinHooks0 := activityMixin[0].Hooks()
+	activity.Hooks[0] = activityMixinHooks0[0]
+	activityMixinInters0 := activityMixin[0].Interceptors()
+	activity.Interceptors[0] = activityMixinInters0[0]
+	activityMixinFields0 := activityMixin[0].Fields()
+	_ = activityMixinFields0
+	activityFields := schema.Activity{}.Fields()
+	_ = activityFields
+	// activityDescCreatedAt is the schema descriptor for created_at field.
+	activityDescCreatedAt := activityMixinFields0[0].Descriptor()
+	// activity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activity.DefaultCreatedAt = activityDescCreatedAt.Default.(func() time.Time)
+	// activityDescUpdatedAt is the schema descriptor for updated_at field.
+	activityDescUpdatedAt := activityMixinFields0[1].Descriptor()
+	// activity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	activity.DefaultUpdatedAt = activityDescUpdatedAt.Default.(func() time.Time)
+	// activity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	activity.UpdateDefaultUpdatedAt = activityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// activityDescAction is the schema descriptor for action field.
+	activityDescAction := activityFields[0].Descriptor()
+	// activity.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	activity.ActionValidator = func() func(string) error {
+		validators := activityDescAction.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(action string) error {
+			for _, fn := range fns {
+				if err := fn(action); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityDescActorID is the schema descriptor for actor_id field.
+	activityDescActorID := activityFields[1].Descriptor()
+	// activity.DefaultActorID holds the default value on creation for the actor_id field.
+	activity.DefaultActorID = activityDescActorID.Default.(int)
+	// activityDescOwnerID is the schema descriptor for owner_id field.
+	activityDescOwnerID := activityFields[2].Descriptor()
+	// activity.DefaultOwnerID holds the default value on creation for the owner_id field.
+	activity.DefaultOwnerID = activityDescOwnerID.Default.(int)
+	// activityDescAddress is the schema descriptor for address field.
+	activityDescAddress := activityFields[4].Descriptor()
+	// activity.AddressValidator is a validator for the "address" field. It is called by the builders before save.
+	activity.AddressValidator = activityDescAddress.Validators[0].(func(string) error)
+	// activityDescAgent is the schema descriptor for agent field.
+	activityDescAgent := activityFields[5].Descriptor()
+	// activity.AgentValidator is a validator for the "agent" field. It is called by the builders before save.
+	activity.AgentValidator = activityDescAgent.Validators[0].(func(string) error)
+	// activityDescArchived is the schema descriptor for archived field.
+	activityDescArchived := activityFields[6].Descriptor()
+	// activity.DefaultArchived holds the default value on creation for the archived field.
+	activity.DefaultArchived = activityDescArchived.Default.(bool)
 	davaccountMixin := schema.DavAccount{}.Mixin()
 	davaccountMixinHooks0 := davaccountMixin[0].Hooks()
 	davaccount.Hooks[0] = davaccountMixinHooks0[0]

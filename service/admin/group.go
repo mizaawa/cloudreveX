@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"strconv"
 
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
@@ -165,6 +166,9 @@ func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 		return nil, serializer.NewError(serializer.CodeParamErr, "Initial admin group have to be admin", nil)
 	}
 
+	if err := validateGroupOptions(c, dep, s.Group); err != nil {
+		return nil, err
+	}
 	group, err := groupClient.Upsert(c, s.Group)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to update group", err)
@@ -182,6 +186,9 @@ func (s *UpsertGroupService) Create(c *gin.Context) (*GetGroupResponse, error) {
 		return nil, serializer.NewError(serializer.CodeParamErr, "ID must be 0", nil)
 	}
 
+	if err := validateGroupOptions(c, dep, s.Group); err != nil {
+		return nil, err
+	}
 	group, err := groupClient.Upsert(c, s.Group)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to create group", err)
@@ -189,4 +196,37 @@ func (s *UpsertGroupService) Create(c *gin.Context) (*GetGroupResponse, error) {
 
 	service := &SingleGroupService{ID: group.ID}
 	return service.Get(c)
+}
+
+func validateGroupOptions(c *gin.Context, d dependency.Dep, g *ent.Group) error {
+	if g.Settings == nil {
+		g.Settings = &types.GroupSetting{}
+		return nil
+	}
+	fail := func(s string) error { return serializer.NewError(serializer.CodeParamErr, s, nil) }
+	if len(g.Settings.ExtraPolicies) > 64 || len(g.Settings.AllowedNodes) > 64 || len(g.Settings.PinnedShares) > 64 {
+		return fail("Too many group options")
+	}
+	for _, id := range g.Settings.ExtraPolicies {
+		if id < 1 {
+			return fail("Invalid policy")
+		}
+		if _, e := d.DBClient().StoragePolicy.Get(c, id); e != nil {
+			return fail("Unknown storage policy")
+		}
+	}
+	for _, id := range g.Settings.AllowedNodes {
+		if id < 1 {
+			return fail("Invalid node")
+		}
+		if _, e := d.DBClient().Node.Get(c, id); e != nil {
+			return fail("Unknown node")
+		}
+	}
+	for _, key := range g.Settings.PinnedShares {
+		if _, e := d.HashIDEncoder().Decode(key, hashid.ShareID); e != nil {
+			return fail("Invalid pinned share ID")
+		}
+	}
+	return nil
 }

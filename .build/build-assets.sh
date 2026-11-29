@@ -19,6 +19,7 @@ else
   exit 1
 fi
 
+cp -R ../.build/overlay/. .
 rm -rf build
 yarn install --frozen-lockfile --non-interactive --network-timeout 1000000
 CLOUDREVEX_FRONTEND_VERSION="$version" yarn run build

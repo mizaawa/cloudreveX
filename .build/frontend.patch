@@ -1,3 +1,251 @@
+diff --git a/public/locales/en-US/application.json b/public/locales/en-US/application.json
+index a4ba147..40a8f1f 100644
+--- a/public/locales/en-US/application.json
++++ b/public/locales/en-US/application.json
+@@ -1,4 +1,40 @@
+ {
++  "parity": {
++    "report": "Report abuse",
++    "reason": "Reason for reporting",
++    "receipt": "Report #{{id}} received",
++    "close": "Close",
++    "submit": "Submit report",
++    "archived": "Show archived",
++    "refresh": "Refresh records",
++    "loadFailed": "Could not load records",
++    "empty": "No records",
++    "actor": "Actor #{{id}}",
++    "archive": "Archive",
++    "confirmDelete": "Confirm deletion",
++    "delete": "Delete",
++    "more": "More records",
++    "fileActivity": "File activity",
++    "audit": "Audit log",
++    "myActivity": "My activity",
++    "status": "Report status",
++    "open": "Open",
++    "resolved": "Resolved",
++    "dismissed": "Dismissed",
++    "resolution": "Review notes",
++    "reports": "Abuse reports",
++    "folderPolicy": "Folder storage policy",
++    "inherit": "Inherit from parent",
++    "save": "Save policy",
++    "saved": "Saved",
++
++    "node":"Execution node", "auto":"Automatic",
++  "addAccount": "Add account",
++  "switchTo": "Switch to {{email}}",
++  "announcement": "Site announcement",
++  "dismiss": "Dismiss",
++  "accountMenu": "Account menu"
++},
+   "login": {
+     "lastStep": "Last step",
+     "siginToYourAccount": "Sign in to your account",
+diff --git a/public/locales/en-US/dashboard.json b/public/locales/en-US/dashboard.json
+index b802853..3c51abf 100644
+--- a/public/locales/en-US/dashboard.json
++++ b/public/locales/en-US/dashboard.json
+@@ -1,4 +1,10 @@
+ {
++  "parity": {
++    "nodeIds":"Comma-separated node IDs that members may select. Leave empty for automatic assignment only.",
++  "email_allow": "Allowed registration domains",
++  "email_deny": "Denied registration domains",
++  "domainsHelp": "Use exact DNS names separated by commas or new lines. A denial overrides an allowance. An empty allow list permits all other domains."
++},
+   "errors": {
+     "40036": "Default storage policy cannot be deleted.",
+     "40037": "Some file blob(s) are using this policy, please delete those file blobs first.",
+@@ -158,6 +164,9 @@
+     "retryDelayDes": "Initial delay time (seconds) for task retries."
+   },
+   "settings": {
++    "defaultShares": "Default share IDs",
++    "defaultSharesHelp": "Separate IDs with commas. New users receive shortcuts to active public shares.",
++
+     "headlessFooter": "Landing page footer",
+     "headlessFooterDes": "Custom HTML content displayed at the bottom of the login, sign up and callback result pages.",
+     "headlessBottom": "Landing page bottom",
+@@ -854,6 +863,10 @@
+     "unknownProduct": "Unknown Product"
+   },
+   "policy": {
++    "poolWeight": "Weight: {{name}}",
++    "poolWeightHelp": "0 excludes this backend.",
++    "createPool": "Create storage pool",
++
+     "acceleratedDomainUpload": "Use transfer acceleration domain for upload",
+     "acceleratedDomainUploadDes": "When enabled, the <0>transfer acceleration domain</0> of Qiniu will be used when uploading files.",
+     "compare": "Compare",
+@@ -1218,6 +1231,9 @@
+     "refresh": "Refresh"
+   },
+   "group": {
++    "extraPolicies": "Additional storage policies",
++    "pinnedShares": "Pinned share IDs (comma separated)",
++
+     "countUser": "Count",
+     "anonymous": "Anonymous user group",
+     "sysGroup": "System user group",
+diff --git a/public/locales/zh-CN/application.json b/public/locales/zh-CN/application.json
+index 9264f67..d5a5ff8 100644
+--- a/public/locales/zh-CN/application.json
++++ b/public/locales/zh-CN/application.json
+@@ -1,4 +1,40 @@
+ {
++  "parity": {
++    "report": "举报滥用",
++    "reason": "举报原因",
++    "receipt": "举报 #{{id}} 已收到",
++    "close": "关闭",
++    "submit": "提交举报",
++    "archived": "查看已归档",
++    "refresh": "刷新记录",
++    "loadFailed": "未能读取记录",
++    "empty": "暂无记录",
++    "actor": "操作者 #{{id}}",
++    "archive": "归档",
++    "confirmDelete": "确认删除",
++    "delete": "删除",
++    "more": "更多记录",
++    "fileActivity": "文件活动",
++    "audit": "审计日志",
++    "myActivity": "我的活动",
++    "status": "举报状态",
++    "open": "待处理",
++    "resolved": "已处理",
++    "dismissed": "已驳回",
++    "resolution": "处理说明",
++    "reports": "滥用举报队列",
++    "folderPolicy": "目录存储策略",
++    "inherit": "继承父目录",
++    "save": "保存策略",
++    "saved": "已保存",
++
++    "node":"执行节点", "auto":"自动",
++  "addAccount": "添加账号",
++  "switchTo": "切换至 {{email}}",
++  "announcement": "站点公告",
++  "dismiss": "知道了",
++  "accountMenu": "账号菜单"
++},
+   "login": {
+     "lastStep": "最后一步",
+     "siginToYourAccount": "登录你的账号",
+diff --git a/public/locales/zh-CN/dashboard.json b/public/locales/zh-CN/dashboard.json
+index 8e8a18c..78dc6ad 100644
+--- a/public/locales/zh-CN/dashboard.json
++++ b/public/locales/zh-CN/dashboard.json
+@@ -1,4 +1,10 @@
+ {
++  "parity": {
++    "nodeIds":"允许用户选择的节点编号，以逗号分隔；留空时只允许自动分配。",
++  "email_allow": "注册域名白名单",
++  "email_deny": "注册域名黑名单",
++  "domainsHelp": "填写完整域名，用逗号或换行分隔。黑名单优先，白名单留空表示允许其他域名。"
++},
+   "errors": {
+     "40036": "默认存储策略无法删除",
+     "40037": "有文件 Blob 仍在使用此存储策略，请先删除这些文件 Blob",
+@@ -158,6 +164,9 @@
+     "retryDelayDes": "任务重试的初始延迟时间 (秒)。"
+   },
+   "settings": {
++    "defaultShares": "新用户默认分享 ID",
++    "defaultSharesHelp": "用逗号分隔。新用户会获得有效公开分享的快捷方式。",
++
+     "headlessFooter": "登录会话页面底部",
+     "headlessFooterDes": "用户登录、注册、回调结果等页面底部展示的自定义 HTML 内容。",
+     "headlessBottom": "登录会话页面主体底部",
+@@ -854,6 +863,10 @@
+     "unknownProduct": "未知产品"
+   },
+   "policy": {
++    "poolWeight": "权重：{{name}}",
++    "poolWeightHelp": "0 表示不参与分配。",
++    "createPool": "创建负载均衡策略",
++
+     "acceleratedDomainUpload": "使用传输加速域名上传",
+     "acceleratedDomainUploadDes": "开启后，上传文件时会使用七牛的 <0>传输加速域名</0>。",
+     "compare": "对比存储策略",
+@@ -1218,6 +1231,9 @@
+     "refresh": "刷新"
+   },
+   "group": {
++    "extraPolicies": "额外可选存储策略",
++    "pinnedShares": "固定到侧栏的分享 ID（逗号分隔）",
++
+     "countUser": "统计",
+     "anonymous": "未登录访客用户组",
+     "sysGroup": "系统用户组",
+diff --git a/src/api/dashboard.ts b/src/api/dashboard.ts
+index e90303e..bb09859 100644
+--- a/src/api/dashboard.ts
++++ b/src/api/dashboard.ts
+@@ -53,6 +53,9 @@ export interface GroupEnt extends CommonMixin {
+ }
+ 
+ export interface GroupSetting {
++  allowed_nodes?: number[];
++  extra_policies?: number[];
++  pinned_shares?: string[];
+   compress_size?: number;
+   decompress_size?: number;
+   remote_download_options?: Record<string, any>;
+@@ -212,6 +215,7 @@ export enum NodeStatus {
+ }
+ 
+ export interface PolicySetting {
++  members?: {id:number; weight:number}[];
+   token?: string;
+   file_type?: string[];
+   is_file_type_deny_list?: boolean;
+diff --git a/src/api/site.ts b/src/api/site.ts
+index c5fcae9..e003ed7 100644
+--- a/src/api/site.ts
++++ b/src/api/site.ts
+@@ -12,6 +12,7 @@ export enum CaptchaType {
+ 
+ export interface SiteConfig {
+   instance_id?: string;
++  announcement?: string;
+   title?: string;
+   login_captcha?: boolean;
+   reg_captcha?: boolean;
+diff --git a/src/api/user.ts b/src/api/user.ts
+index ab337f4..8866c08 100644
+--- a/src/api/user.ts
++++ b/src/api/user.ts
+@@ -26,6 +26,7 @@ export interface User {
+   share_links_in_profile?: ShareLinksInProfileLevel;
+ }
+ export interface Group {
++  allowed_nodes?: number[];
+   id: string;
+   name: string;
+   permission?: string;
+diff --git a/src/api/workflow.ts b/src/api/workflow.ts
+index 351cb92..d31b551 100644
+--- a/src/api/workflow.ts
++++ b/src/api/workflow.ts
+@@ -1,6 +1,7 @@
+ import { PaginationResults } from "./explorer.ts";
+ 
+ export interface ArchiveWorkflowService {
++  node_id?: number;
+   src: string[];
+   dst: string;
+   encoding?: string;
+@@ -98,6 +99,7 @@ export interface RelocateWorkflowService {
+ }
+ 
+ export interface DownloadWorkflowService {
++  node_id?: number;
+   src?: string[];
+   src_file?: string;
+   dst: string;
 diff --git a/src/component/Admin/Common/ProDialog.tsx b/src/component/Admin/Common/ProDialog.tsx
 deleted file mode 100644
 index f9333ec..0000000
@@ -242,7 +490,7 @@ index ec67324..badfa6f 100644
    [CustomPropsType.link]: {
      title: "customProps.link",
 diff --git a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
-index e760653..c9f8b93 100644
+index e760653..8961f9d 100644
 --- a/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
 +++ b/src/component/Admin/Group/EditGroup/BasicInfoSection.tsx
 @@ -7,7 +7,7 @@ import Boolset from "../../../../util/boolset";
@@ -254,13 +502,19 @@ index e760653..c9f8b93 100644
  import { NoMarginHelperText, SettingSection, SettingSectionContent } from "../../Settings/Settings";
  import { AnonymousGroupID } from "../GroupRow";
  import { GroupSettingContext } from "./GroupSettingWrapper";
-@@ -81,9 +81,6 @@ const BasicInfoSection = () => {
+@@ -81,9 +81,12 @@ const BasicInfoSection = () => {
              <SettingForm title={t("group.availablePolicies")} lgWidth={5}>
                <PolicySelectionInput value={values.edges.storage_policies?.id ?? 0} onChange={onPolicyChange} />
                <NoMarginHelperText>{t("group.availablePoliciesDes")}</NoMarginHelperText>
 -              <NoMarginHelperText>
 -                <ProChip size="small" label="Pro" sx={{ ml: 0 }} /> {t("group.availablePolicyDesPro")}
 -              </NoMarginHelperText>
++            </SettingForm>
++            <SettingForm title={t("group.extraPolicies")} lgWidth={5}>
++              <PolicySelectionInput multiple value={values.settings?.extra_policies ?? []} onChange={(ids) => setGroup((g: GroupEnt) => ({...g,settings:{...g.settings,extra_policies:ids}}))} />
++            </SettingForm>
++            <SettingForm title={t("group.pinnedShares")} lgWidth={5}>
++              <DenseFilledTextField fullWidth defaultValue={(values.settings?.pinned_shares ?? []).join(", ")} onBlur={(e) => { const ids=Array.from(new Set(e.target.value.split(/[\s,]+/).filter(Boolean))); setGroup((g:GroupEnt)=>({...g, settings:{...g.settings,pinned_shares:ids}})); }} />
              </SettingForm>
              <SettingForm title={t("group.initialStorageQuota")} lgWidth={5}>
                <FormControl fullWidth>
@@ -313,7 +567,7 @@ index b848f8e..0000000
 -
 -export default DefaultPinnedSection;
 diff --git a/src/component/Admin/Group/EditGroup/FileManagementSection.tsx b/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
-index d0a5574..bd2797e 100644
+index d0a5574..b209a31 100644
 --- a/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
 +++ b/src/component/Admin/Group/EditGroup/FileManagementSection.tsx
 @@ -1,5 +1,4 @@
@@ -343,7 +597,7 @@ index d0a5574..bd2797e 100644
    const theme = useTheme();
  
    const [editedConfig, setEditedConfig] = useState("");
-@@ -154,14 +150,8 @@ const FileManagementSection = () => {
+@@ -154,18 +150,18 @@ const FileManagementSection = () => {
      [setGroup],
    );
  
@@ -358,7 +612,17 @@ index d0a5574..bd2797e 100644
        <Typography variant="h6" gutterBottom>
          {t("group.fileManagement")}
        </Typography>
-@@ -195,20 +185,6 @@ const FileManagementSection = () => {
+       <SettingSectionContent>
++        <SettingForm lgWidth={5} title={t("group.allowedNodes")}>
++          <DenseFilledTextField fullWidth defaultValue={(values.settings?.allowed_nodes ?? []).join(", ")}
++            inputProps={{"aria-label": t("group.allowedNodes"), pattern:"[0-9, ]*"}}
++            onBlur={(e) => { const nodes = [...new Set(e.target.value.split(",").map((v) => Number(v.trim())).filter((id) => Number.isSafeInteger(id) && id > 0))]; setGroup((g: GroupEnt) => ({...g, settings:{...g.settings, allowed_nodes:nodes}})); }} />
++          <NoMarginHelperText>{t("parity.nodeIds")}</NoMarginHelperText>
++        </SettingForm>
+         {values?.id != AnonymousGroupID && (
+           <>
+             <SettingForm lgWidth={5}>
+@@ -195,20 +191,6 @@ const FileManagementSection = () => {
                  </FormControl>
                </SettingForm>
              </Collapse>
@@ -379,7 +643,7 @@ index d0a5574..bd2797e 100644
              <SettingForm lgWidth={5}>
                <FormControl fullWidth>
                  <FormControlLabel
-@@ -323,26 +299,6 @@ const FileManagementSection = () => {
+@@ -323,26 +305,6 @@ const FileManagementSection = () => {
                  <NoMarginHelperText>{t("group.advanceDeleteDes")}</NoMarginHelperText>
                </FormControl>
              </SettingForm>
@@ -481,6 +745,60 @@ index 2be4da1..0000000
 -};
 -
 -export default MultipleNodeSelectionInput;
+diff --git a/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx b/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
+index ad85832..f28af27 100644
+--- a/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
++++ b/src/component/Admin/Group/EditGroup/PolicySelectionInput.tsx
+@@ -7,12 +7,9 @@ import { useAppDispatch } from "../../../../redux/hooks";
+ import FacebookCircularProgress from "../../../Common/CircularProgress";
+ import { DenseSelect, SquareChip } from "../../../Common/StyledComponents";
+ import { SquareMenuItem } from "../../../FileManager/ContextMenu/ContextMenu";
+-export interface PolicySelectionInputProps {
+-  value: number;
+-  onChange: (value: number) => void;
+-}
++type PolicySelectionInputProps = { multiple?: false; value:number; onChange:(value:number)=>void } | { multiple:true; value:number[]; onChange:(value:number[])=>void };
+ 
+-const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) => {
++const PolicySelectionInput = (props: PolicySelectionInputProps) => {
+   const { t } = useTranslation("dashboard");
+   const dispatch = useAppDispatch();
+   const [policies, setPolicies] = useState<StoragePolicy[]>([]);
+@@ -23,7 +20,8 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
+     const {
+       target: { value },
+     } = event;
+-    onChange(value as number);
++    if (props.multiple) props.onChange((Array.isArray(value) ? value : String(value).split(",")).map(Number));
++    else props.onChange(Number(value));
+   };
+ 
+   useEffect(() => {
+@@ -49,8 +47,9 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
+   return (
+     <FormControl fullWidth>
+       <DenseSelect
+-        value={value}
+-        required
++        value={props.value}
++        multiple={!!props.multiple}
++        required={!props.multiple}
+         onChange={handleChange}
+         sx={{
+           minHeight: 39,
+@@ -66,10 +65,10 @@ const PolicySelectionInput = ({ value, onChange }: PolicySelectionInputProps) =>
+             },
+           },
+         }}
+-        renderValue={(selected: number) => (
++        renderValue={(selected: unknown) => (
+           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+             {!loading ? (
+-              <SquareChip size="small" key={selected} label={policyMap[selected]?.name} />
++              (Array.isArray(selected) ? selected : [selected]).map((id) => <SquareChip size="small" key={Number(id)} label={policyMap[Number(id)]?.name} />)
+             ) : (
+               <FacebookCircularProgress size={20} sx={{ mt: "1px" }} />
+             )}
 diff --git a/src/component/Admin/Group/EditGroup/ShareSection.tsx b/src/component/Admin/Group/EditGroup/ShareSection.tsx
 index 840cd5f..520bbd6 100644
 --- a/src/component/Admin/Group/EditGroup/ShareSection.tsx
@@ -608,10 +926,16 @@ index 6ac3d51..c18332d 100644
                </Collapse>
              </Collapse>
 diff --git a/src/component/Admin/Home/Home.tsx b/src/component/Admin/Home/Home.tsx
-index f9ae8cc..79c3889 100644
+index f9ae8cc..d07971b 100644
 --- a/src/component/Admin/Home/Home.tsx
 +++ b/src/component/Admin/Home/Home.tsx
-@@ -29,7 +29,7 @@ import { getDashboardSummary } from "../../../api/api.ts";
+@@ -1,3 +1,5 @@
++import ModerationQueue from "../../Community/ModerationQueue";
++import ActivityFeed from "../../Community/ActivityFeed";
+ import Giscus from "@giscus/react";
+ import { GitHub } from "@mui/icons-material";
+ import {
+@@ -29,7 +31,7 @@ import { getDashboardSummary } from "../../../api/api.ts";
  import { HomepageSummary } from "../../../api/dashboard.ts";
  import { useAppDispatch } from "../../../redux/hooks.ts";
  import FacebookCircularProgress from "../../Common/CircularProgress.tsx";
@@ -620,7 +944,7 @@ index f9ae8cc..79c3889 100644
  import TimeBadge from "../../Common/TimeBadge.tsx";
  import Book from "../../Icons/Book.tsx";
  import BoxMultipleFilled from "../../Icons/BoxMultipleFilled.tsx";
-@@ -39,11 +39,9 @@ import HomeIcon from "../../Icons/Home.tsx";
+@@ -39,11 +41,9 @@ import HomeIcon from "../../Icons/Home.tsx";
  import OpenFilled from "../../Icons/OpenFilled.tsx";
  import PeopleFilled from "../../Icons/PeopleFilled.tsx";
  import ShareFilled from "../../Icons/ShareFilled.tsx";
@@ -632,7 +956,7 @@ index f9ae8cc..79c3889 100644
  import SiteUrlWarning from "./SiteUrlWarning.tsx";
  import CommentMultiple from "../../Icons/CommentMultiple.tsx";
  
-@@ -64,7 +62,6 @@ const Home = () => {
+@@ -64,7 +64,6 @@ const Home = () => {
    const [summary, setSummary] = useState<HomepageSummary | undefined>();
    const [chartLoading, setChartLoading] = useState(false);
    const [siteUrlWarning, setSiteUrlWarning] = useState(false);
@@ -640,7 +964,7 @@ index f9ae8cc..79c3889 100644
    useEffect(() => {
      loadSummary(false);
    }, []);
-@@ -90,7 +87,6 @@ const Home = () => {
+@@ -90,13 +89,13 @@ const Home = () => {
  
    return (
      <PageContainer>
@@ -648,7 +972,14 @@ index f9ae8cc..79c3889 100644
        <SiteUrlWarning
          open={siteUrlWarning}
          onClose={() => setSiteUrlWarning(false)}
-@@ -313,9 +309,6 @@ const Home = () => {
+         existingUrls={summary?.site_urls ?? []}
+       />
+       <Container maxWidth="xl">
++        <ModerationQueue /><ActivityFeed admin />
+         <PageHeader title={t("nav.summary")} />
+         <Grid container spacing={3}>
+           <Grid alignContent={"stretch"} item xs={12} md={8} lg={9}>
+@@ -313,9 +312,6 @@ const Home = () => {
                  <Box sx={{ ml: 2 }}>
                    <Typography variant={"h5"} fontWeight={600}>
                      Cloudreve
@@ -658,7 +989,7 @@ index f9ae8cc..79c3889 100644
                    </Typography>
                    <Typography variant={"subtitle2"} color={"text.secondary"}>
                      {summary ? summary.version.version : <Skeleton variant={"text"} width={70} />}
-@@ -383,14 +376,6 @@ const Home = () => {
+@@ -383,14 +379,6 @@ const Home = () => {
                      <OpenFilled />
                    </StyledListItemIcon>
                  </ListItemButton>
@@ -970,7 +1301,7 @@ index 5326c6d..0000000
 -
 -export default Events;
 diff --git a/src/component/Admin/Settings/Settings.tsx b/src/component/Admin/Settings/Settings.tsx
-index e95bfb5..0a5cc26 100644
+index e95bfb5..a798471 100644
 --- a/src/component/Admin/Settings/Settings.tsx
 +++ b/src/component/Admin/Settings/Settings.tsx
 @@ -8,26 +8,22 @@ import ResponsiveTabs, { Tab } from "../../Common/ResponsiveTabs.tsx";
@@ -1048,7 +1379,25 @@ index e95bfb5..0a5cc26 100644
          {
            label: t("nav.server"),
            value: SettingsPageTab.Server,
-@@ -275,11 +261,6 @@ const Settings = () => {
+@@ -162,6 +148,8 @@ const Settings = () => {
+                 <SettingsWrapper
+                   settings={[
+                     "siteName",
++                    "site_announcement",
++                    "default_share_ids",
+                     "siteDes",
+                     "siteURL",
+                     "siteScript",
+@@ -183,6 +171,8 @@ const Settings = () => {
+                 <SettingsWrapper
+                   settings={[
+                     "register_enabled",
++                    "registration_email_allow",
++                    "registration_email_deny",
+                     "email_active",
+                     "default_group",
+                     "authn_enabled",
+@@ -275,11 +265,6 @@ const Settings = () => {
                    <Media />
                  </SettingsWrapper>
                )}
@@ -1060,7 +1409,7 @@ index e95bfb5..0a5cc26 100644
                {tab === SettingsPageTab.Email && (
                  <SettingsWrapper
                    settings={[
-@@ -318,11 +299,6 @@ const Settings = () => {
+@@ -318,11 +303,6 @@ const Settings = () => {
                    <Appearance />
                  </SettingsWrapper>
                )}
@@ -1073,10 +1422,10 @@ index e95bfb5..0a5cc26 100644
                  <SettingsWrapper
                    settings={[
 diff --git a/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx b/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
-index 2d69b72..1ab92fb 100644
+index 2d69b72..f5be1e5 100644
 --- a/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
 +++ b/src/component/Admin/Settings/SiteInformation/SiteInformation.tsx
-@@ -64,12 +64,6 @@ const SiteInformation = () => {
+@@ -64,11 +64,13 @@ const SiteInformation = () => {
                  <NoMarginHelperText>{t("settings.customFooterHTMLDes")}</NoMarginHelperText>
                </FormControl>
              </SettingForm>
@@ -1085,11 +1434,17 @@ index 2d69b72..1ab92fb 100644
 -                <DenseFilledTextField inputProps={{ readOnly: true }} fullWidth multiline rows={4} />
 -                <NoMarginHelperText>{t("settings.announcementDes")}</NoMarginHelperText>
 -              </FormControl>
--            </SettingForm>
++            <SettingForm title={t("settings.defaultShares")} lgWidth={5}>
++              <DenseFilledTextField fullWidth inputProps={{"aria-label": t("settings.defaultShares")}} value={values.default_share_ids ?? ""} onChange={e => setSettings({default_share_ids:e.target.value})} />
++              <NoMarginHelperText>{t("settings.defaultSharesHelp")}</NoMarginHelperText>
++            </SettingForm>
++            <SettingForm title={t("settings.announcement")} lgWidth={5}>
++              <DenseFilledTextField fullWidth multiline rows={4} inputProps={{ "aria-label": t("settings.announcement"), maxLength: 16384 }} value={values.site_announcement ?? ""} onChange={(e) => setSettings({ site_announcement: e.target.value })} />
++              <NoMarginHelperText>{t("settings.announcementDes")}</NoMarginHelperText>
+             </SettingForm>
              <SettingForm title={t("settings.tosUrl")} lgWidth={5}>
                <FormControl fullWidth>
-                 <DenseFilledTextField
-@@ -229,25 +223,6 @@ const SiteInformation = () => {
+@@ -229,25 +231,6 @@ const SiteInformation = () => {
                  <NoMarginHelperText>{t("vas.showAppPromotionDes")}</NoMarginHelperText>
                </FormControl>
              </SettingForm>
@@ -1174,7 +1529,7 @@ index 4492f18..62c59bc 100644
 -
 -export default SSOSettings;
 diff --git a/src/component/Admin/Settings/UserSession/UserSession.tsx b/src/component/Admin/Settings/UserSession/UserSession.tsx
-index bb264cc..b85aa10 100644
+index bb264cc..b028c71 100644
 --- a/src/component/Admin/Settings/UserSession/UserSession.tsx
 +++ b/src/component/Admin/Settings/UserSession/UserSession.tsx
 @@ -1,33 +1,18 @@
@@ -1215,7 +1570,21 @@ index bb264cc..b85aa10 100644
    return (
      <Box component={"form"} ref={formRef} onSubmit={(e) => e.preventDefault()}>
        <Stack spacing={5}>
-@@ -127,64 +112,6 @@ const UserSession = () => {
+@@ -36,6 +21,13 @@ const UserSession = () => {
+             {t("settings.accountManagement")}
+           </Typography>
+           <SettingSectionContent>
++            {(["allow", "deny"] as const).map((kind) => {
++              const key = `registration_email_${kind}`;
++              return <SettingForm key={key} lgWidth={5} title={t(`parity.email_${kind}`)}>
++                <DenseFilledTextField fullWidth multiline inputProps={{ "aria-label": t(`parity.email_${kind}`), maxLength: 16384 }} value={values[key] ?? ""} onChange={(e) => setSettings({[key]: e.target.value})} />
++                <NoMarginHelperText>{t("parity.domainsHelp")}</NoMarginHelperText>
++              </SettingForm>;
++            })}
+             <SettingForm lgWidth={5}>
+               <FormControl fullWidth>
+                 <FormControlLabel
+@@ -127,64 +119,6 @@ const UserSession = () => {
                  <NoMarginHelperText>{t("settings.defaultGroupDes")}</NoMarginHelperText>
                </FormControl>
              </SettingForm>
@@ -1760,6 +2129,28 @@ index be19599..0000000
 -};
 -
 -export default VAS;
+diff --git a/src/component/Admin/StoragePolicy/EditStoragePolicy/StoragePolicySettingWrapper.tsx b/src/component/Admin/StoragePolicy/EditStoragePolicy/StoragePolicySettingWrapper.tsx
+index abc032f..c8c5a89 100644
+--- a/src/component/Admin/StoragePolicy/EditStoragePolicy/StoragePolicySettingWrapper.tsx
++++ b/src/component/Admin/StoragePolicy/EditStoragePolicy/StoragePolicySettingWrapper.tsx
+@@ -17,6 +17,8 @@ export interface StoragePolicySettingWrapperProps {
+   onPolicyChange: (policy: StoragePolicy) => void;
+ }
+ 
++import {PoolEditor} from "../../../Community/PoolEditor";
++
+ export interface StoragePolicySettingContextProps {
+   values: StoragePolicy;
+   setPolicy: (f: (p: StoragePolicy) => StoragePolicy) => void;
+@@ -123,7 +125,7 @@ const StoragePolicySettingWrapper = ({ policyID, children, onPolicyChange }: Sto
+             )}
+             {!loading && (
+               <Box>
+-                {children}
++                {modifiedValues.type === PolicyType.load_balance ? <PoolEditor policy={modifiedValues} onChange={setModifiedValues}/> : children}
+                 <SavingFloat
+                   in={showSaveButton}
+                   disabled={modifiedValues?.settings?.od_driver === SharePointDriverPending}
 diff --git a/src/component/Admin/StoragePolicy/SelectProvider.tsx b/src/component/Admin/StoragePolicy/SelectProvider.tsx
 index d339985..7ac5a20 100644
 --- a/src/component/Admin/StoragePolicy/SelectProvider.tsx
@@ -1836,10 +2227,10 @@ index d339985..7ac5a20 100644
        </DialogContent>
        <DialogActions sx={{ justifyContent: "flex-start", p: 2, px: 3 }}>
 diff --git a/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx b/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
-index 653455a..e5fff52 100644
+index 653455a..84f9116 100644
 --- a/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
 +++ b/src/component/Admin/StoragePolicy/StoragePolicySetting.tsx
-@@ -61,7 +61,6 @@ export interface PolicyProps {
+@@ -61,11 +61,12 @@ export interface PolicyProps {
    credentialDes?: React.ReactNode;
    corsExposedHeaders?: string[];
    endpointNotEnforcePrefix?: boolean;
@@ -1847,8 +2238,17 @@ index 653455a..e5fff52 100644
    regionCode?: string;
    regionCodeDes?: React.ReactNode;
  }
-@@ -78,7 +77,6 @@ export const PolicyPropsMap: Record<PolicyType, PolicyProps> = {
+ 
++import {PoolWizard} from "../../Community/PoolEditor";
++
+ export const PolicyPropsMap: Record<PolicyType, PolicyProps> = {
+   [PolicyType.local]: {
+     name: "policy.local",
+@@ -76,9 +77,9 @@ export const PolicyPropsMap: Record<PolicyType, PolicyProps> = {
+   },
+   [PolicyType.load_balance]: {
      name: "policy.load_balance",
++    wizard: PoolWizard,
      img: "/static/img/lb.svg",
      wizardSize: "sm",
 -    pro: true,
@@ -1957,6 +2357,168 @@ index a5eff88..289e57f 100644
              <SettingForm title={t("user.createdAt")} noContainer lgWidth={6}>
                <DenseFilledTextField
                  fullWidth
+diff --git a/src/component/FileManager/Dialogs/CreateArchive.tsx b/src/component/FileManager/Dialogs/CreateArchive.tsx
+index 6227ea0..481ab0c 100644
+--- a/src/component/FileManager/Dialogs/CreateArchive.tsx
++++ b/src/component/FileManager/Dialogs/CreateArchive.tsx
+@@ -21,6 +21,8 @@ const CreateArchive = () => {
+ 
+   const theme = useTheme();
+   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
++  const availableNodes = useAppSelector((s) => s.siteConfig.basic.config.user?.group?.allowed_nodes);
++  const [node, setNode] = useState(0);
+   const [loading, setLoading] = useState(false);
+   const [fileName, setFileName] = useState("archive.zip");
+   const [path, setPath] = useState("");
+@@ -31,6 +33,7 @@ const CreateArchive = () => {
+ 
+   useEffect(() => {
+     if (open) {
++      setNode(0);
+       setPath(current ?? "");
+     }
+   }, [open]);
+@@ -48,6 +51,7 @@ const CreateArchive = () => {
+     const dst = new CrUri(path);
+     dispatch(
+       sendCreateArchive({
++        node_id: node || undefined,
+         src: targets?.map((t) => getFileLinkedUri(t)),
+         dst: dst.join(fileName).toString(),
+       }),
+@@ -63,7 +67,7 @@ const CreateArchive = () => {
+       .finally(() => {
+         setLoading(false);
+       });
+-  }, [targets, fileName, path]);
++  }, [node, targets, fileName, path]);
+ 
+   return (
+     <DraggableDialog
+@@ -81,6 +85,9 @@ const CreateArchive = () => {
+         disableRestoreFocus: true,
+       }}
+     >
++      {!!availableNodes?.length && <label>{t("application:parity.node")} <select value={node} onChange={(e) => setNode(Number(e.target.value))}>
++        <option value={0}>{t("application:parity.auto")}</option>{availableNodes.map((id) => <option key={id} value={id}>#{id}</option>)}
++      </select></label>}
+       <DialogContent sx={{ pt: 1 }}>
+         <Stack spacing={3}>
+           <OutlineIconTextField
+diff --git a/src/component/FileManager/Dialogs/CreateRemoteDownload.tsx b/src/component/FileManager/Dialogs/CreateRemoteDownload.tsx
+index a8a9c10..3d21de3 100644
+--- a/src/component/FileManager/Dialogs/CreateRemoteDownload.tsx
++++ b/src/component/FileManager/Dialogs/CreateRemoteDownload.tsx
+@@ -23,6 +23,8 @@ const CreateRemoteDownload = () => {
+ 
+   const theme = useTheme();
+   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
++  const availableNodes = useAppSelector((s) => s.siteConfig.basic.config.user?.group?.allowed_nodes);
++  const [node, setNode] = useState(0);
+   const [loading, setLoading] = useState(false);
+   const [path, setPath] = useState("");
+   const [url, setUrl] = useState("");
+@@ -33,6 +35,7 @@ const CreateRemoteDownload = () => {
+ 
+   useEffect(() => {
+     if (open) {
++      setNode(0);
+       const initialPath = new CrUri(current ?? defaultPath);
+       const fs = initialPath.fs();
+       setPath(fs == Filesystem.shared_with_me || fs == Filesystem.trash ? defaultPath : initialPath.toString());
+@@ -52,6 +55,7 @@ const CreateRemoteDownload = () => {
+     setLoading(true);
+     dispatch(
+       sendCreateRemoteDownload({
++        node_id: node || undefined,
+         src_file: target ? getFileLinkedUri(target) : undefined,
+         dst: path,
+         src: url ? url.split("\n") : undefined,
+@@ -68,7 +72,7 @@ const CreateRemoteDownload = () => {
+       .finally(() => {
+         setLoading(false);
+       });
+-  }, [target, url, path]);
++  }, [node, target, url, path]);
+ 
+   return (
+     <DraggableDialog
+@@ -86,6 +90,9 @@ const CreateRemoteDownload = () => {
+         disableRestoreFocus: true,
+       }}
+     >
++      {!!availableNodes?.length && <label>{t("application:parity.node")} <select value={node} onChange={(e) => setNode(Number(e.target.value))}>
++        <option value={0}>{t("application:parity.auto")}</option>{availableNodes.map((id) => <option key={id} value={id}>#{id}</option>)}
++      </select></label>}
+       <DialogContent sx={{ pt: 1 }}>
+         <Stack spacing={3}>
+           <Stack spacing={3} direction={isMobile ? "column" : "row"}>
+diff --git a/src/component/FileManager/Dialogs/ExtractArchive.tsx b/src/component/FileManager/Dialogs/ExtractArchive.tsx
+index 286c1ba..a3e8ece 100644
+--- a/src/component/FileManager/Dialogs/ExtractArchive.tsx
++++ b/src/component/FileManager/Dialogs/ExtractArchive.tsx
+@@ -21,6 +21,8 @@ const ExtractArchive = () => {
+ 
+   const theme = useTheme();
+   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
++  const availableNodes = useAppSelector((s) => s.siteConfig.basic.config.user?.group?.allowed_nodes);
++  const [node, setNode] = useState(0);
+   const [loading, setLoading] = useState(false);
+   const [path, setPath] = useState("");
+   const [encoding, setEncoding] = useState(defaultEncodingValue);
+@@ -49,6 +51,7 @@ const ExtractArchive = () => {
+ 
+   useEffect(() => {
+     if (open) {
++      setNode(0);
+       setPath(current ?? "");
+     }
+   }, [open]);
+@@ -65,6 +68,7 @@ const ExtractArchive = () => {
+     setLoading(true);
+     dispatch(
+       sendExtractArchive({
++        node_id: node || undefined,
+         src: [getFileLinkedUri(target)],
+         dst: path,
+         encoding: showEncodingOption && encoding != defaultEncodingValue ? encoding : undefined,
+@@ -83,7 +87,7 @@ const ExtractArchive = () => {
+       .finally(() => {
+         setLoading(false);
+       });
+-  }, [target, encoding, path, showPasswordOption, showEncodingOption, password, mask]);
++  }, [node, target, encoding, path, showPasswordOption, showEncodingOption, password, mask]);
+ 
+   return (
+     <DraggableDialog
+@@ -100,6 +104,9 @@ const ExtractArchive = () => {
+         disableRestoreFocus: true,
+       }}
+     >
++      {!!availableNodes?.length && <label>{t("application:parity.node")} <select value={node} onChange={(e) => setNode(Number(e.target.value))}>
++        <option value={0}>{t("application:parity.auto")}</option>{availableNodes.map((id) => <option key={id} value={id}>#{id}</option>)}
++      </select></label>}
+       <DialogContent sx={{ pt: 1 }}>
+         <Grid2 container spacing={3}>
+           {target && (
+diff --git a/src/component/FileManager/Sidebar/BasicInfo.tsx b/src/component/FileManager/Sidebar/BasicInfo.tsx
+index 8f7e67f..476d9f1 100644
+--- a/src/component/FileManager/Sidebar/BasicInfo.tsx
++++ b/src/component/FileManager/Sidebar/BasicInfo.tsx
+@@ -1,3 +1,5 @@
++import FolderPolicy from "../../Community/FolderPolicy";
++import ActivityFeed from "../../Community/ActivityFeed";
+ import { Box, Link, Skeleton, Tooltip, Typography } from "@mui/material";
+ import dayjs from "dayjs";
+ import { useCallback, useEffect, useMemo, useState } from "react";
+@@ -259,6 +261,7 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
+       <Typography sx={{ pt: 1 }} color="textPrimary" fontWeight={500} variant={"subtitle1"}>
+         {t("application:fileManager.basicInfo")}
+       </Typography>
++        {target.owned && targetCrUri.fs() === "my" && <><ActivityFeed key={target.id} file={target.id} />{target.type===FileType.folder && !isSymbolicLink && <FolderPolicy key={target.path} uri={target.path} initial={target.extended_info?.storage_policy?.id} />}</>}
+       <InfoRow title={t("fileManager.type")} content={fileType} />
+       <InfoRow
+         title={t("fileManager.parentFolder")}
 diff --git a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx b/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
 index 210250e..85f8791 100644
 --- a/src/component/FileManager/Sidebar/CustomProps/CustomPropsItem.tsx
@@ -1969,6 +2531,23 @@ index 210250e..85f8791 100644
  
  export interface CustomPropsCardProps {
    prop: CustomPropsItem;
+diff --git a/src/component/FileManager/TopBar/ShareInfoPopover.tsx b/src/component/FileManager/TopBar/ShareInfoPopover.tsx
+index 4a32cc7..39338b6 100644
+--- a/src/component/FileManager/TopBar/ShareInfoPopover.tsx
++++ b/src/component/FileManager/TopBar/ShareInfoPopover.tsx
+@@ -1,3 +1,4 @@
++import ReportButton from "../../Community/ReportButton";
+ import { Box, Divider, PopoverProps, Stack, styled, Typography } from "@mui/material";
+ import HoverPopover from "material-ui-popup-state/HoverPopover";
+ import { useCallback } from "react";
+@@ -99,6 +100,7 @@ const ShareInfoPopover = ({ displayName, shareInfo, ...rest }: ShareInfoPopoverP
+           )}
+         </Stack>
+         <Divider />
++        <ReportButton kind="share" target={shareInfo.id} />
+         <Box
+           sx={{
+             px: 1.5,
 diff --git a/src/component/Frame/NavBar/PageNavigation.tsx b/src/component/Frame/NavBar/PageNavigation.tsx
 index 00be5cc..8d191ea 100644
 --- a/src/component/Frame/NavBar/PageNavigation.tsx
@@ -2097,6 +2676,102 @@ index 00be5cc..8d191ea 100644
    const appPromotionEnabled = useAppSelector((state) => state.siteConfig.basic.config.app_promotion);
    const user = SessionManager.currentLoginOrNull();
    const isAdmin = useMemo(() => {
+diff --git a/src/component/Frame/NavBar/UserAction.tsx b/src/component/Frame/NavBar/UserAction.tsx
+index ab79422..c8684eb 100644
+--- a/src/component/Frame/NavBar/UserAction.tsx
++++ b/src/component/Frame/NavBar/UserAction.tsx
+@@ -1,6 +1,7 @@
+ import {
+   Box,
+   Divider,
++  Button, Dialog, DialogActions, DialogContent, DialogTitle,
+   IconButton,
+   ListItemIcon,
+   ListItemText,
+@@ -18,7 +19,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
+ import { useTranslation } from "react-i18next";
+ import { useNavigate } from "react-router-dom";
+ import { GroupPermission } from "../../../api/user.ts";
+-import { useAppDispatch } from "../../../redux/hooks.ts";
++import { useAppDispatch, useAppSelector } from "../../../redux/hooks.ts";
+ import { signout } from "../../../redux/thunks/session.ts";
+ import SessionManager, { Session } from "../../../session";
+ import { GroupBS } from "../../../session/utils.ts";
+@@ -114,6 +115,12 @@ const UserPopover = ({ open, onClose, ...rest }: PopoverProps) => {
+       </Box>
+       <Divider />
+       <MenuList dense sx={{ mx: 0.5 }}>
++        {SessionManager.activeAccounts().filter((entry) => entry.id !== user.id).map((entry) => (
++          <SquareMenuItem key={entry.id} onClick={() => SessionManager.switchAccount(entry.id)}>
++            <ListItemText>{t("parity.switchTo", { email: entry.email })}</ListItemText>
++          </SquareMenuItem>
++        ))}
++        <SquareMenuItem onClick={() => SessionManager.switchAccount()}><ListItemText>{t("parity.addAccount")}</ListItemText></SquareMenuItem>
+         {isAdmin && (
+           <SquareMenuItem onClick={openDashboard}>
+             <ListItemIcon>
+@@ -149,6 +156,9 @@ const UserPopover = ({ open, onClose, ...rest }: PopoverProps) => {
+ 
+ const UserAction = () => {
+   const navigate = useNavigate();
++  const { t } = useTranslation();
++  const basic = useAppSelector((state) => state.siteConfig.basic.config);
++  const [dismissed, setDismissed] = useState<string>();
+   const [current, setCurrent] = useState<Session>();
+   const popupState = usePopupState({ variant: "popover", popupId: "user" });
+   useEffect(() => {
+@@ -159,9 +169,16 @@ const UserAction = () => {
+       }
+     } catch (e) {}
+   }, []);
++  const seenKey = `cloudrevex:announcement:${basic.instance_id ?? ""}:${current?.user.id ?? ""}`;
++  const notice = current && basic.user?.id === current.user.id ? basic.announcement : undefined;
++  const closeNotice = () => { if (notice) { localStorage.setItem(seenKey, notice); setDismissed(notice); } };
+   return (
+     <>
+-      <IconButton size={current ? "large" : undefined} {...(current ? bindTrigger(popupState) : {})}>
++      <Dialog open={!!notice && notice !== dismissed && notice !== localStorage.getItem(seenKey)} onClose={closeNotice} aria-labelledby="site-notice-title">
++        <DialogTitle id="site-notice-title">{t("parity.announcement")}</DialogTitle><DialogContent sx={{ whiteSpace:"pre-wrap", overflowWrap:"anywhere" }}>{notice}</DialogContent>
++        <DialogActions><Button onClick={closeNotice}>{t("parity.dismiss")}</Button></DialogActions>
++      </Dialog>
++      <IconButton aria-label={t("parity.accountMenu")} size={current ? "large" : undefined} {...(current ? bindTrigger(popupState) : {})}>
+         {!current && <Person onClick={() => navigate("/session")} />}
+         {current && <UserAvatar sx={{ width: 30, height: 30 }} user={current.user} />}
+       </IconButton>
+diff --git a/src/component/Pages/Profile/Profile.tsx b/src/component/Pages/Profile/Profile.tsx
+index bcf75bd..d957da5 100644
+--- a/src/component/Pages/Profile/Profile.tsx
++++ b/src/component/Pages/Profile/Profile.tsx
+@@ -1,3 +1,4 @@
++import ReportButton from "../../Community/ReportButton";
+ import * as React from "react";
+ import { useCallback, useEffect, useState } from "react";
+ import { Box, Container, FormControl, Grid, ListItemText, SelectChangeEvent } from "@mui/material";
+@@ -106,6 +107,7 @@ const Profile = () => {
+           }}
+         >
+           {user && <UserProfile user={user} open={true} displayOnly />}
++        {id && <ReportButton kind="user" target={id} />}
+         </Box>
+ 
+         <PageHeader
+diff --git a/src/component/Pages/Setting/Setting.tsx b/src/component/Pages/Setting/Setting.tsx
+index d387073..68c0cbb 100644
+--- a/src/component/Pages/Setting/Setting.tsx
++++ b/src/component/Pages/Setting/Setting.tsx
+@@ -1,3 +1,4 @@
++import ActivityFeed from "../../Community/ActivityFeed";
+ import { PersonOutline } from "@mui/icons-material";
+ import { Box, Container } from "@mui/material";
+ import { useQueryState } from "nuqs";
+@@ -71,6 +72,7 @@ const Setting = () => {
+     <PageContainer>
+       <Container maxWidth="lg">
+         <PageHeader title={t("application:navbar.setting")} />
++        <ActivityFeed />
+         <ResponsiveTabs
+           value={tab ?? SettingPageTab.Profile}
+           onChange={(_e, newValue) => setTab(newValue)}
 diff --git a/src/component/Pages/Setting/SettingForm.tsx b/src/component/Pages/Setting/SettingForm.tsx
 index 29106fe..18724f9 100644
 --- a/src/component/Pages/Setting/SettingForm.tsx
@@ -2168,6 +2843,87 @@ index 29106fe..18724f9 100644
      </>
    );
    if (noContainer) {
+diff --git a/src/component/Uploader/core/index.ts b/src/component/Uploader/core/index.ts
+index 3d3021e..944d8a5 100644
+--- a/src/component/Uploader/core/index.ts
++++ b/src/component/Uploader/core/index.ts
+@@ -1,3 +1,5 @@
++import {store} from "../../../redux/store";
++import {send} from "../../../api/request";
+ import { PolicyType, StoragePolicy } from "../../../api/explorer.ts";
+ import { defaultPath } from "../../../hooks/useNavigation.tsx";
+ import { UnknownPolicyError, UploaderError, UploaderErrorName } from "./errors";
+@@ -230,7 +232,7 @@ export default class UploadManager {
+     }
+   };
+ 
+-  private addFiles = (
++  private addFiles = async (
+     ev: Event | File[],
+     dst: string,
+     resolve: (value: Base[] | PromiseLike<Base[]>) => void,
+@@ -251,10 +253,17 @@ export default class UploadManager {
+     if (files.length > 0) {
+       let uploaders: Base[] = [];
+       try {
++        const logical=this.policy;
++        if (!logical) throw new Error("No destination storage policy");
++        const members=logical.type===PolicyType.load_balance ? await store.dispatch(send<{policy:StoragePolicy;weight:number}[]>(`/file/policy-options/${encodeURIComponent(logical.id)}`)) : [];
++        const total=members.reduce((n,m)=>n+m.weight,0);
++        if(logical.type===PolicyType.load_balance && !total) throw new Error("No active pool member");
+         uploaders = files.map((file): Base => {
++          let policy=logical, draw=Math.random()*total;
++          for(const m of members){if(draw<m.weight){policy=m.policy;break}draw-=m.weight}
+           return this.dispatchUploader({
+             type: TaskType.file,
+-            policy: this.policy as StoragePolicy,
++            policy,
+             dst: getDirectoryUploadDst(dst, file),
+             file: file,
+             size: file.size,
+diff --git a/src/session/index.ts b/src/session/index.ts
+index 2d68e9c..2b85108 100644
+--- a/src/session/index.ts
++++ b/src/session/index.ts
+@@ -199,6 +199,7 @@ export class Manager {
+   public upsert = (session: LoginResponse) => {
+     const settings = this.state.sessions[session.user.id] ? this.state.sessions[session.user.id].settings : {};
+     this.state.sessions[session.user.id] = { ...session, settings };
++    if (this.state.current !== session.user.id) this.clearUserCaches();
+     this.state.current = session.user.id;
+     this.syncToStore();
+   };
+@@ -213,6 +214,22 @@ export class Manager {
+     }
+   };
+ 
++  public activeAccounts() {
++    return Object.values(this.state.sessions).filter((s) => !s.signedOut && dayjs(s.token.refresh_expires).isAfter(dayjs())).map((s) => s.user);
++  }
++
++  private clearUserCaches() {
++    Object.keys(localStorage).filter((key) => key.startsWith("siteConfigCache_")).forEach((key) => localStorage.removeItem(key));
++  }
++
++  public switchAccount(uid?: string) {
++    if (uid && !this.activeAccounts().some((u) => u.id === uid)) return;
++    this.state.current = uid;
++    this.clearUserCaches();
++    this.syncToStore();
++    window.location.assign(uid ? "/home" : "/session");
++  }
++
+   public getAccessToken = async (): Promise<string> => {
+     const user = this.currentLogin();
+     if (!user) {
+@@ -249,6 +266,7 @@ export class Manager {
+   }
+ 
+   public signOutCurrent = () => {
++    this.clearUserCaches();
+     const current = this.state.current;
+     this.state.current = undefined;
+     if (current && this.state.sessions[current]) {
 diff --git a/vite.config.ts b/vite.config.ts
 index b10d820..f0da0cd 100644
 --- a/vite.config.ts

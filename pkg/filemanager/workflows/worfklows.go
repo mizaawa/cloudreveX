@@ -20,7 +20,8 @@ const (
 )
 
 type NodeState struct {
-	NodeID int `json:"node_id"`
+	FixedNode bool `json:"fixed_node,omitempty"`
+	NodeID    int  `json:"node_id"`
 
 	progress queue.Progresses
 }
@@ -37,6 +38,9 @@ func allocateNode(ctx context.Context, dep dependency.Dep, state *NodeState, cap
 		return nil, fmt.Errorf("failed to get node: %w", err)
 	}
 
+	if state.FixedNode && state.NodeID != node.ID() {
+		return nil, fmt.Errorf("selected node %d is unavailable", state.NodeID)
+	}
 	state.NodeID = node.ID()
 	return node, nil
 }

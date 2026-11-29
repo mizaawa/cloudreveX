@@ -127,6 +127,10 @@ func (f *DBFS) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts ..
 	)
 	if req.ImportFrom == nil {
 		policy, err = f.getPreferredPolicy(ctx, ancestor)
+		if err == nil {
+			sc, _ := inventory.InheritTx(ctx, f.storagePolicyClient)
+			policy, err = inventory.ResolveWritePolicy(ctx, sc, policy, req.Props.PreferredStoragePolicy)
+		}
 	} else {
 		policy, err = f.storagePolicyClient.GetPolicyByID(ctx, req.Props.PreferredStoragePolicy)
 	}

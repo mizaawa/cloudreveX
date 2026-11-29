@@ -24,6 +24,7 @@ type (
 		PWA(ctx context.Context) *PWASetting
 		// RegisterEnabled returns true if public sign-up is enabled.
 		RegisterEnabled(ctx context.Context) bool
+		RegistrationEmailAllowed(ctx context.Context, email string) bool
 		// AuthnEnabled returns true if Webauthn is enabled.
 		AuthnEnabled(ctx context.Context) bool
 		// RegCaptchaEnabled returns true if registration captcha is enabled.
@@ -859,6 +860,9 @@ func (s *settingProvider) AuthnEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "authn_enabled", false)
 }
 
+func (s *settingProvider) RegistrationEmailAllowed(ctx context.Context, email string) bool {
+	return AllowsEmail(email, s.getString(ctx, "registration_email_allow", ""), s.getString(ctx, "registration_email_deny", ""))
+}
 func (s *settingProvider) RegisterEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "register_enabled", false)
 }
@@ -869,11 +873,13 @@ func (s *settingProvider) ExposeUserEmail(ctx context.Context) bool {
 
 func (s *settingProvider) SiteBasic(ctx context.Context) *SiteBasic {
 	return &SiteBasic{
-		Name:        s.getString(ctx, "siteName", ""),
-		Title:       s.getString(ctx, "siteTitle", ""),
-		ID:          s.getString(ctx, "siteID", ""),
-		Description: s.getString(ctx, "siteDes", ""),
-		Script:      s.getString(ctx, "siteScript", ""),
+		DefaultShares: s.getString(ctx, "default_share_ids", ""),
+		Announcement:  s.getString(ctx, "site_announcement", ""),
+		Name:          s.getString(ctx, "siteName", ""),
+		Title:         s.getString(ctx, "siteTitle", ""),
+		ID:            s.getString(ctx, "siteID", ""),
+		Description:   s.getString(ctx, "siteDes", ""),
+		Script:        s.getString(ctx, "siteScript", ""),
 	}
 }
 

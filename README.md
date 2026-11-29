@@ -24,7 +24,7 @@
 
 CloudreveX is a fork of [Cloudreve](https://github.com/cloudreve/Cloudreve). The implemented community features in this repository are available without a paid license. Account permissions, storage quotas, and administrator settings still apply.
 
-Some upstream Pro entries were promotional placeholders rather than working features in this source tree. This fork does not include implementations of payments, audit logs, external SSO, or abuse reports; removing a paid prompt does not implement those services. Third-party storage and external services may have their own fees.
+This development branch includes independently implemented extensions for account switching, announcements, registration filters, activity, moderation, node selection and storage policies. Payments, external SSO and collaborative ACLs are not implemented. See the [feature and verification matrix](docs/pro-parity.zh-CN.md).
 
 ## :sparkles: Features
 

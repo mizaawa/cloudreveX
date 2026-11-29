@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -47,6 +48,7 @@ func NewDatabaseFS(u *ent.User, fileClient inventory.FileClient, shareClient inv
 	storagePolicyClient inventory.StoragePolicyClient, hasher hashid.Encoder, userClient inventory.UserClient,
 	cache, stateKv cache.Driver, directLinkClient inventory.DirectLinkClient, encryptorFactory encrypt.CryptorFactory, eventHub eventhub.EventHub) fs.FileSystem {
 	return &DBFS{
+		recordActivity:      true,
 		user:                u,
 		navigators:          make(map[string]Navigator),
 		fileClient:          fileClient,
@@ -66,6 +68,7 @@ func NewDatabaseFS(u *ent.User, fileClient inventory.FileClient, shareClient inv
 }
 
 type DBFS struct {
+	recordActivity      bool
 	user                *ent.User
 	navigators          map[string]Navigator
 	fileClient          inventory.FileClient
@@ -609,6 +612,11 @@ func (f *DBFS) createFile(ctx context.Context, parent *File, name string, fileTy
 			return nil, err
 		}
 
+		sc, _ := inventory.InheritTx(ctx, f.storagePolicyClient)
+		policy, err = inventory.ResolveWritePolicy(ctx, sc, policy, 0)
+		if err != nil {
+			return nil, err
+		}
 		createFileArgs.StoragePolicyID = policy.ID
 	}
 
@@ -678,6 +686,22 @@ func (f *DBFS) getPreferredPolicy(ctx context.Context, file *File) (*ent.Storage
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get available storage policies", err)
 	}
 
+	for _, folder := range file.AncestorsChain() {
+		if folder.Type() != types.FileTypeFolder || folder.Model.StoragePolicyFiles <= 0 {
+			continue
+		}
+		id := folder.Model.StoragePolicyFiles
+		if id == groupPolicy.ID {
+			return groupPolicy, nil
+		}
+		if ownerGroup.Settings != nil && slices.Contains(ownerGroup.Settings.ExtraPolicies, id) {
+			p, e := sc.GetPolicyByID(ctx, id)
+			if e != nil {
+				return nil, e
+			}
+			return p, nil
+		}
+	}
 	return groupPolicy, nil
 }
 

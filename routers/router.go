@@ -873,10 +873,19 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 		auth := v4.Group("")
 		auth.Use(middleware.LoginRequired())
 		{
+			auth.GET("file/policy-options/:id", middleware.RequiredScopes(types.ScopeFilesRead), controllers.PoolOptions)
+			auth.GET("file/policy-options", middleware.RequiredScopes(types.ScopeFilesRead), controllers.GroupStoragePolicies)
+			auth.PUT("file/mount", middleware.RequiredScopes(types.ScopeFilesWrite), controllers.MountStoragePolicy)
+			auth.POST("abuse", middleware.RequiredScopes(types.ScopeUserInfoWrite), controllers.ReportAbuse)
+			auth.GET("activity", middleware.RequiredScopes(types.ScopeUserInfoRead), controllers.ActivityFeed(false))
 			// 管理
 			admin := auth.Group("admin", middleware.IsAdmin())
-			admin.Use(middleware.RequiredScopes(types.ScopeAdminRead))
+			admin.Use(middleware.RequiredScopes(types.ScopeAdminRead), middleware.AuditAdminMutation)
 			{
+				admin.GET("abuse", controllers.ModerationQueue)
+				admin.PATCH("abuse/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.ReviewAbuse)
+				admin.GET("activity", controllers.ActivityFeed(true))
+				admin.PATCH("activity", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.ChangeActivity)
 				admin.GET("summary",
 					controllers.FromQuery[adminsvc.SummaryService](adminsvc.SummaryParamCtx{}),
 					controllers.AdminSummary,

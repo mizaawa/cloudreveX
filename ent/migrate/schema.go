@@ -8,6 +8,75 @@ import (
 )
 
 var (
+	// AbuseReportsColumns holds the columns for the "abuse_reports" table.
+	AbuseReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "target_kind", Type: field.TypeEnum, Enums: []string{"user", "share"}},
+		{Name: "target_id", Type: field.TypeInt},
+		{Name: "reporter_id", Type: field.TypeInt},
+		{Name: "reason", Type: field.TypeString, Size: 2000},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"open", "resolved", "dismissed"}, Default: "open"},
+		{Name: "reviewer_id", Type: field.TypeInt, Nullable: true},
+		{Name: "resolution", Type: field.TypeString, Nullable: true, Size: 2000},
+	}
+	// AbuseReportsTable holds the schema information for the "abuse_reports" table.
+	AbuseReportsTable = &schema.Table{
+		Name:       "abuse_reports",
+		Columns:    AbuseReportsColumns,
+		PrimaryKey: []*schema.Column{AbuseReportsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "abusereport_status_id",
+				Unique:  false,
+				Columns: []*schema.Column{AbuseReportsColumns[8], AbuseReportsColumns[0]},
+			},
+			{
+				Name:    "abusereport_reporter_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AbuseReportsColumns[6], AbuseReportsColumns[1]},
+			},
+		},
+	}
+	// ActivitiesColumns holds the columns for the "activities" table.
+	ActivitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "action", Type: field.TypeString, Size: 64},
+		{Name: "actor_id", Type: field.TypeInt, Default: 0},
+		{Name: "owner_id", Type: field.TypeInt, Default: 0},
+		{Name: "file_id", Type: field.TypeInt, Nullable: true},
+		{Name: "address", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "agent", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "archived", Type: field.TypeBool, Default: false},
+	}
+	// ActivitiesTable holds the schema information for the "activities" table.
+	ActivitiesTable = &schema.Table{
+		Name:       "activities",
+		Columns:    ActivitiesColumns,
+		PrimaryKey: []*schema.Column{ActivitiesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activity_actor_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivitiesColumns[5], ActivitiesColumns[0]},
+			},
+			{
+				Name:    "activity_owner_id_file_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivitiesColumns[6], ActivitiesColumns[7], ActivitiesColumns[0]},
+			},
+			{
+				Name:    "activity_archived_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivitiesColumns[10], ActivitiesColumns[0]},
+			},
+		},
+	}
 	// DavAccountsColumns holds the columns for the "dav_accounts" table.
 	DavAccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -528,6 +597,8 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AbuseReportsTable,
+		ActivitiesTable,
 		DavAccountsTable,
 		DirectLinksTable,
 		EntitiesTable,

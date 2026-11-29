@@ -14,11 +14,13 @@ type PWASetting struct {
 }
 
 type SiteBasic struct {
-	Name        string
-	Title       string
-	ID          string
-	Description string
-	Script      string
+	DefaultShares string
+	Announcement  string
+	Name          string
+	Title         string
+	ID            string
+	Description   string
+	Script        string
 }
 
 type CaptchaType string

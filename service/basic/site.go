@@ -17,6 +17,7 @@ import (
 // SiteConfig 站点全局设置序列
 type SiteConfig struct {
 	// Basic Section
+	Announcement   string                  `json:"announcement,omitempty"`
 	InstanceID     string                  `json:"instance_id,omitempty"`
 	SiteName       string                  `json:"title,omitempty"`
 	Themes         string                  `json:"themes,omitempty"`
@@ -191,7 +192,12 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 	appSetting := settings.AppSetting(c)
 	customNavItems := settings.CustomNavItems(c)
 	customHTML := settings.CustomHTML(c)
+	var announcement string
+	if u != nil && !inventory.IsAnonymousUser(u) {
+		announcement = siteBasic.Announcement
+	}
 	return &SiteConfig{
+		Announcement:    announcement,
 		InstanceID:      siteBasic.ID,
 		SiteName:        siteBasic.Name,
 		Themes:          themes.Themes,

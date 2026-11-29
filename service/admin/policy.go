@@ -12,6 +12,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cluster/routes"
@@ -78,6 +79,19 @@ func (service *SingleStoragePolicyService) Delete(c *gin.Context) error {
 		return serializer.NewError(serializer.CodePolicyNotExist, "", err)
 	}
 
+	pools, e := dep.DBClient().StoragePolicy.Query().Where(storagepolicy.TypeEQ(types.PolicyTypeBalance)).All(ctx)
+	if e != nil {
+		return e
+	}
+	for _, pool := range pools {
+		if pool.Settings != nil {
+			for _, m := range pool.Settings.Members {
+				if m.ID == service.ID {
+					return serializer.NewError(serializer.CodeConflict, "Remove this policy from its storage pool first", nil)
+				}
+			}
+		}
+	}
 	// If policy is used by groups, return error
 	if len(policy.Edges.Groups) > 0 {
 		return serializer.NewError(serializer.CodePolicyUsedByGroups, strconv.Itoa(len(policy.Edges.Groups)), nil)
@@ -266,6 +280,9 @@ func (service *CreateStoragePolicyService) Create(c *gin.Context) (*GetStoragePo
 	}
 
 	service.Policy.ID = 0
+	if err := validatePool(c, dep, service.Policy); err != nil {
+		return nil, err
+	}
 	policy, err := storagePolicyClient.Upsert(c, service.Policy)
 	if err != nil {
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to create policy", err)
@@ -295,6 +312,16 @@ func (service *UpdateStoragePolicyService) Update(c *gin.Context) (*GetStoragePo
 	}
 
 	service.Policy.ID = idInt
+	old, e := dep.DBClient().StoragePolicy.Get(c, idInt)
+	if e != nil {
+		return nil, e
+	}
+	if (old.Type == types.PolicyTypeBalance) != (service.Policy.Type == types.PolicyTypeBalance) {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Create a new policy to change between pool and physical backend", nil)
+	}
+	if err := validatePool(c, dep, service.Policy); err != nil {
+		return nil, err
+	}
 
 	sc, tx, ctx, err := inventory.WithTx(c, storagePolicyClient)
 	if err != nil {
@@ -524,4 +551,31 @@ func (service *SingleStoragePolicyService) GetSharePointDriverRoot(c *gin.Contex
 	}
 
 	return fmt.Sprintf("sites/%s/drive", root), nil
+}
+
+func validatePool(ctx context.Context, d dependency.Dep, p *ent.StoragePolicy) error {
+	if p.Settings == nil {
+		p.Settings = &types.PolicySetting{}
+	}
+	if p.Type != types.PolicyTypeBalance {
+		if len(p.Settings.Members) > 0 {
+			return serializer.NewError(serializer.CodeParamErr, "Only storage pools can define members", nil)
+		}
+		return nil
+	}
+	if _, e := p.Settings.MemberWeight(); e != nil {
+		return serializer.NewError(serializer.CodeParamErr, e.Error(), nil)
+	}
+	ids := make([]int, 0, len(p.Settings.Members))
+	for _, m := range p.Settings.Members {
+		ids = append(ids, m.ID)
+	}
+	n, e := d.DBClient().StoragePolicy.Query().Where(storagepolicy.IDIn(ids...), storagepolicy.TypeNEQ(types.PolicyTypeBalance)).Count(ctx)
+	if e != nil {
+		return e
+	}
+	if n != len(ids) {
+		return serializer.NewError(serializer.CodeParamErr, "Pool members must be existing physical backends", nil)
+	}
+	return nil
 }

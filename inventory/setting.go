@@ -484,6 +484,10 @@ var mailTemplateContents = []MailTemplateContent{
 }
 
 var DefaultSettings = map[string]string{
+	"default_share_ids":                          "",
+	"registration_email_allow":                   "",
+	"registration_email_deny":                    "",
+	"site_announcement":                          "",
 	"siteURL":                                    `http://localhost:5212`,
 	"siteName":                                   `Cloudreve`,
 	"siteDes":                                    "Cloudreve",

@@ -2,6 +2,7 @@ package util
 
 import (
 	"github.com/stretchr/testify/assert"
+	"path/filepath"
 	"testing"
 )
 
@@ -12,22 +13,23 @@ func TestExists(t *testing.T) {
 }
 
 func TestCreatNestedFile(t *testing.T) {
+	root := t.TempDir()
 	asserts := assert.New(t)
 
 	// 父目录不存在
 	{
-		file, err := CreatNestedFile("test/nest.txt")
+		file, err := CreatNestedFile(filepath.Join(root, "sub", "nest.txt"))
 		asserts.NoError(err)
 		asserts.NoError(file.Close())
-		asserts.FileExists("test/nest.txt")
+		asserts.FileExists(filepath.Join(root, "sub", "nest.txt"))
 	}
 
 	// 父目录存在
 	{
-		file, err := CreatNestedFile("test/direct.txt")
+		file, err := CreatNestedFile(filepath.Join(root, "direct.txt"))
 		asserts.NoError(err)
 		asserts.NoError(file.Close())
-		asserts.FileExists("test/direct.txt")
+		asserts.FileExists(filepath.Join(root, "direct.txt"))
 	}
 }
 

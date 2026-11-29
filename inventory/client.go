@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	_ "github.com/cloudreve/Cloudreve/v4/ent/runtime"
+	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/inventory/debug"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cache"
 	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
@@ -40,6 +41,21 @@ func InitializeDBClient(l logging.Logger,
 		l.Info("Database schema is up to date.")
 	}
 
+	// Fork schema revision is independent of the upstream release string.
+	const forkRevision = "cloudrevex_schema_1"
+	applied, err := client.Setting.Query().Where(setting.NameEQ(forkRevision)).Exist(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !applied {
+		if err := client.Schema.Create(ctx); err != nil {
+			return nil, fmt.Errorf("upgrade CloudreveX schema: %w", err)
+		}
+		migrateDefaultSettings(l, client, ctx, kv)
+		if err := client.Setting.Create().SetName(forkRevision).SetValue("installed").OnConflictColumns(setting.FieldName).Ignore().Exec(ctx); err != nil {
+			return nil, err
+		}
+	}
 	//createMockData(client, ctx)
 	return client, nil
 }

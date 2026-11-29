@@ -1,0 +1,90 @@
+name: CloudreveX checks
+on: [push, pull_request]
+permissions: {contents: read}
+env: {VERSION: 4.19.1-cloudrevex.parity}
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: python3 .build/build_web.py "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with: {name: web, path: application/statics/assets.zip, if-no-files-found: error}
+  frontend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {check: [types, lint]}
+    defaults: {run: {working-directory: assets}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git apply ../.build/frontend.patch
+          cp -R ../.build/overlay/. .
+          corepack yarn@1.22.22 install --frozen-lockfile --non-interactive
+      - if: matrix.check == 'types'
+        run: ./node_modules/.bin/tsc --noEmit
+      - if: matrix.check == 'lint'
+        run: ./node_modules/.bin/eslint src --max-warnings 0
+  integration:
+    needs: assets
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, windows-latest]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: web, path: application/statics}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - shell: bash
+        run: go build -ldflags "-X github.com/cloudreve/Cloudreve/v4/application/constants.BackendVersion=$VERSION -X github.com/cloudreve/Cloudreve/v4/application/constants.LastCommit=$GITHUB_SHA" -o cloudrevex-test.exe .
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install playwright==1.60.0
+      - run: python -m playwright install --with-deps chromium
+      - shell: bash
+        run: python .build/parity_e2e.py cloudrevex-test.exe "$VERSION"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.build/smoke-test.ps1 -ExecutablePath ./cloudrevex-test.exe
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: 'acceptance-${{ matrix.os }}-${{ github.sha }}', path: tmp/parity-logs/acceptance.json}
+  upgrades:
+    needs: assets
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_DB: upgrade_test, POSTGRES_PASSWORD: ephemeral_ci}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+      mysql:
+        image: mysql:8.4
+        env: {MYSQL_DATABASE: upgrade_test, MYSQL_USER: test, MYSQL_PASSWORD: ephemeral_ci, MYSQL_RANDOM_ROOT_PASSWORD: 'yes'}
+        ports: ['3306:3306']
+        options: --health-cmd "mysqladmin ping" --health-interval 5s --health-timeout 5s --health-retries 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: web, path: application/statics}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - name: PostgreSQL upgrade
+        env: {CLOUDREVEX_TEST_DRIVER: postgres, CLOUDREVEX_TEST_DSN: 'postgres://postgres:ephemeral_ci@127.0.0.1:5432/upgrade_test?sslmode=disable'}
+        run: go test -count=1 -run '^TestForkSchemaUpgrade$' ./inventory
+      - name: MySQL upgrade
+        env: {CLOUDREVEX_TEST_DRIVER: mysql, CLOUDREVEX_TEST_DSN: 'test:ephemeral_ci@tcp(127.0.0.1:3306)/upgrade_test?parseTime=true'}
+        run: go test -count=1 -run '^TestForkSchemaUpgrade$' ./inventory

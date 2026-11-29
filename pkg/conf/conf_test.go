@@ -1,94 +1,30 @@
 package conf
 
 import (
-	"github.com/cloudreve/Cloudreve/v4/pkg/util"
-	"github.com/stretchr/testify/assert"
-	"io/ioutil"
+	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
+	"github.com/stretchr/testify/require"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
-// 测试Init日志路径错误
-func TestInitPanic(t *testing.T) {
-	asserts := assert.New(t)
-
-	// 日志路径不存在时
-	asserts.NotPanics(func() {
-		Init("not/exist/path")
-	})
-
-	asserts.True(util.Exists("conf.ini"))
-
-}
-
-// TestInitDelimiterNotFound 日志路径存在但 Key 格式错误时
-func TestInitDelimiterNotFound(t *testing.T) {
-	asserts := assert.New(t)
-	testCase := `[Database]
-Type = mysql
-User = root
-Password233root
-Host = 127.0.0.1:3306
-Name = v3
-TablePrefix = v3_`
-	err := ioutil.WriteFile("testConf.ini", []byte(testCase), 0644)
-	defer func() { err = os.Remove("testConf.ini") }()
-	if err != nil {
-		panic(err)
-	}
-	asserts.Panics(func() {
-		Init("testConf.ini")
-	})
-}
-
-// TestInitNoPanic 日志路径存在且合法时
-func TestInitNoPanic(t *testing.T) {
-	asserts := assert.New(t)
-	testCase := `
-[System]
-Listen = 3000
-HashIDSalt = 1
-
-[Database]
-Type = mysql
-User = root
-Password = root
-Host = 127.0.0.1:3306
-Name = v3
-TablePrefix = v3_`
-	err := ioutil.WriteFile("testConf.ini", []byte(testCase), 0644)
-	defer func() { err = os.Remove("testConf.ini") }()
-	if err != nil {
-		panic(err)
-	}
-	asserts.NotPanics(func() {
-		Init("testConf.ini")
-	})
-}
-
-func TestMapSection(t *testing.T) {
-	asserts := assert.New(t)
-
-	//正常情况
-	testCase := `
-[System]
-Listen = 3000
-HashIDSalt = 1
-
-[Database]
-Type = mysql
-User = root
-Password:root
-Host = 127.0.0.1:3306
-Name = v3
-TablePrefix = v3_`
-	err := ioutil.WriteFile("testConf.ini", []byte(testCase), 0644)
-	defer func() { err = os.Remove("testConf.ini") }()
-	if err != nil {
-		panic(err)
-	}
-	Init("testConf.ini")
-	err = mapSection("Database", DatabaseConfig)
-	asserts.NoError(err)
-
+func TestIniProvider(t *testing.T) {
+	logger := logging.NewConsoleLogger(logging.LevelError)
+	path := filepath.Join(t.TempDir(), "nested", "conf.ini")
+	defaults, err := NewIniConfigProvider(path, logger)
+	require.NoError(t, err)
+	require.FileExists(t, path)
+	require.Equal(t, MasterMode, defaults.System().Mode)
+	require.NoError(t, os.WriteFile(path, []byte("[Database]\nPassword233root\n"), 0600))
+	_, err = NewIniConfigProvider(path, logger)
+	require.Error(t, err)
+	require.NoError(t, os.WriteFile(path, []byte("[System]\nMode=invalid\n"), 0600))
+	_, err = NewIniConfigProvider(path, logger)
+	require.Error(t, err)
+	require.NoError(t, os.WriteFile(path, []byte("[System]\nListen=127.0.0.1:3000\n[Database]\nType=mysql\nName=example\n"), 0600))
+	cfg, err := NewIniConfigProvider(path, logger)
+	require.NoError(t, err)
+	require.Equal(t, "127.0.0.1:3000", cfg.System().Listen)
+	require.Equal(t, MySqlDB, cfg.Database().Type)
+	require.Equal(t, "example", cfg.Database().Name)
 }

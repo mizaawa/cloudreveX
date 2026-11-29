@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/inventory"
+	"github.com/cloudreve/Cloudreve/v4/pkg/activitylog"
 	"github.com/cloudreve/Cloudreve/v4/pkg/auth/requestinfo"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/eventhub"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
@@ -14,6 +15,18 @@ import (
 	"github.com/samber/lo"
 )
 
+func (f *DBFS) recordFileActivity(ctx context.Context, file *File, action string) {
+	if !f.recordActivity || file == nil || file.Model == nil {
+		return
+	}
+	actor := 0
+	if f.user != nil {
+		actor = f.user.ID
+	}
+	if err := activitylog.Record(ctx, f.fileClient.GetClient(), "file."+action, actor, file.Model.OwnerID, file.Model.ID); err != nil {
+		f.l.Warning("Unable to record file activity: %s", err)
+	}
+}
 func (f *DBFS) emitFileCreated(ctx context.Context, file *File) {
 	f.emitFileEvent(ctx, eventhub.EventTypeCreate, file)
 }
@@ -25,6 +38,7 @@ func (f *DBFS) emitFileModified(ctx context.Context, file *File) {
 func (f *DBFS) emitFileRenamed(ctx context.Context, file *File, newName string) {
 	file = snapshotEventFile(file)
 	f.emitAfterCommit(ctx, func(ctx context.Context) {
+		f.recordFileActivity(ctx, file, "rename")
 		subscribers := f.getEligibleSubscriber(ctx, file, true)
 		for _, subscriber := range subscribers {
 			from := subscriber.relativePath(file)
@@ -48,6 +62,7 @@ func (f *DBFS) emitFileDeleted(ctx context.Context, files ...*File) {
 func (f *DBFS) emitFileEvent(ctx context.Context, eventType eventhub.EventType, file *File) {
 	file = snapshotEventFile(file)
 	f.emitAfterCommit(ctx, func(ctx context.Context) {
+		f.recordFileActivity(ctx, file, string(eventType))
 		subscribers := f.getEligibleSubscriber(ctx, file, true)
 		for _, subscriber := range subscribers {
 			subscriber.Publish(eventhub.Event{
@@ -62,6 +77,7 @@ func (f *DBFS) emitFileEvent(ctx context.Context, eventType eventhub.EventType, 
 func (f *DBFS) emitFileMoved(ctx context.Context, src, dst *File) {
 	src, dst = snapshotEventFile(src), snapshotEventFile(dst)
 	f.emitAfterCommit(ctx, func(ctx context.Context) {
+		f.recordFileActivity(ctx, src, "move")
 		srcSubMap := lo.SliceToMap(f.getEligibleSubscriber(ctx, src, true), func(subscriber foundSubscriber) (string, *foundSubscriber) {
 			return subscriber.ID(), &subscriber
 		})

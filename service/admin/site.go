@@ -5,6 +5,7 @@ import (
 	"encoding/gob"
 	"encoding/json"
 	"fmt"
+	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"net/url"
 	"reflect"
 	"strings"
@@ -279,6 +280,27 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 	kv := dep.KV()
 	settingClient := dep.SettingClient()
 
+	for _, key := range []string{"registration_email_allow", "registration_email_deny"} {
+		if value, ok := s.Settings[key]; ok {
+			if _, err := setting.DomainList(value); err != nil {
+				return nil, serializer.NewError(serializer.CodeParamErr, "Invalid email domain list", err)
+			}
+		}
+	}
+	if raw, ok := s.Settings["default_share_ids"]; ok {
+		keys := strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' || r == '\n' || r == '\r' || r == '\t' })
+		if len(keys) > 64 {
+			return nil, serializer.NewError(serializer.CodeParamErr, "Too many default shares", nil)
+		}
+		for _, key := range keys {
+			if _, err := dep.HashIDEncoder().Decode(key, hashid.ShareID); err != nil {
+				return nil, serializer.NewError(serializer.CodeParamErr, "Invalid default share ID", nil)
+			}
+		}
+	}
+	if len(s.Settings["site_announcement"]) > 16384 {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Announcement is too long", nil)
+	}
 	// Preprocess settings
 	allPreprocessors := make(map[string]SettingPreProcessor)
 	allPostprocessors := make(map[string]SettingPostProcessor)

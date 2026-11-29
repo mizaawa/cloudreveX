@@ -1,0 +1,165 @@
+"""Loopback-only feature acceptance: run the supplied build, not an upstream image.
+
+A new directory and random test secrets are used on every run. The JSON report contains
+check names, the build hash and the failure stage, never tokens or passwords.
+"""
+import argparse
+import base64
+import io
+import zipfile
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import subprocess
+import tempfile
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlparse
+from urllib.request import Request, build_opener, ProxyHandler
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def run(exe, version, channel, output):
+    expect.set_options(timeout=25000)
+    exe = exe.resolve(strict=True)
+    output.mkdir(parents=True, exist_ok=True)
+    checks = []
+    result = {'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(), 'version': version, 'commit': os.environ.get('GITHUB_SHA'), 'checks': checks, 'passed': False}
+    network = build_opener(ProxyHandler({}))
+    def passed(name):
+        checks.append(name)
+        print('PASS', name, flush=True)
+    with tempfile.TemporaryDirectory(prefix='cloudrevex-parity-') as tmp:
+        root = Path(tmp)
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
+        base = 'http://127.0.0.1:' + str(port)
+        (root/'conf.ini').write_text(f'[System]\nMode=master\nListen=127.0.0.1:{port}\nSessionSecret={secrets.token_hex(32)}\n[Database]\nType=sqlite\nDBFile={root / "test.db"}\n', encoding='utf8')
+        env = {k:v for k,v in os.environ.items() if not k.startswith(('CR_SETTING_', 'CR_CONF_'))}
+        for k,v in {'siteURL':base,'register_enabled':'1','email_active':'0','reg_captcha':'0','login_captcha':'0','default_group':'2'}.items():
+            env['CR_SETTING_' + k] = v
+        with (root/'server.log').open('w') as log:
+            proc=subprocess.Popen([exe,'server','--use-working-dir','--conf',str(root/'conf.ini')],cwd=root,env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        def api(method, path, token=None, data=None, reject=False):
+            headers = {'Content-Type':'application/json'}
+            if token: headers['Authorization']='Bearer '+token
+            if isinstance(data,bytes): headers['Content-Type']='application/octet-stream'
+            elif data is not None: data=json.dumps(data).encode()
+            r=Request(base+'/api/v4'+path,data=data,headers=headers,method=method)
+            try:
+                with network.open(r,timeout=15) as resp: res=json.load(resp)
+            except HTTPError as exc:
+                if reject and exc.code in (401,403): return exc.code
+                raise
+            if reject:
+                assert res['code']!=0, f'{method} {path}: should have been rejected';return res['code']
+            if res['code'] != 0: raise AssertionError(f"{method} {path}: {res['code']} {res.get('msg','')}")
+            return res.get('data')
+        def account(email,pw):
+            api('POST','/user',data={'email':email,'password':pw,'language':'en-US'})
+            res=api('POST','/session/token',data={'email':email,'password':pw})
+            return res['user']['id'],res['token']['access_token']
+        try:
+            for _ in range(240):
+                if proc.poll() is not None: raise AssertionError('Server exited during startup')
+                try:
+                    backend=api('GET','/site/ping');break
+                except (URLError, TimeoutError): time.sleep(.25)
+            else: raise AssertionError('Server did not start')
+            with network.open(base+'/version.json') as resp: manifest=json.load(resp)
+            assert manifest['name']=='cloudreve-frontend' and backend==manifest['version']==version
+            passed('frontend and backend identity')
+            passwordA=secrets.token_urlsafe(24);passwordB=secrets.token_urlsafe(24)
+            owner='owner@example.net';member='member@example.net';uid,admin=account(owner,passwordA)
+            notice='Maintenance at 18:00 (acceptance fixture)'
+            folder='cloudreve://my/OwnerOnly'
+            api('POST','/file/create',admin,{'uri':folder,'type':'folder'})
+            share=api('PUT','/share',admin,{'uri':folder,'share_view':False})
+            share_id=urlparse(share).path.rstrip('/').split('/')[-1]
+            api('PATCH','/admin/settings',admin,{'settings':{'site_announcement':notice,'registration_email_allow':'example.net','registration_email_deny':'blocked.example.net','default_share_ids':share_id}})
+            api('POST','/user',data={'email':'user@blocked.example.net','password':passwordB},reject=True)
+            api('POST','/user',data={'email':'user@other.net','password':passwordB},reject=True)
+            mid,token=account(member,passwordB)
+            passed('registration allow and deny')
+            listing='/file?'+urlencode({'uri':'cloudreve://my/'})
+            names=[f['name'] for f in api('GET',listing,token)['files']]; assert 'Share-'+share_id in names and 'OwnerOnly' not in names
+            passed('default share shortcut in new account')
+            source=api('GET','/admin/policy/1',admin);source['id']=0;source['name']='Second local';source['edges']={}
+            policy=api('PUT','/admin/policy',admin,{'policy':source})['id']
+            group=api('GET','/admin/group/2',admin);group['settings']['extra_policies']=[policy];group['settings']['pinned_shares']=[share_id]
+            api('PUT','/admin/group/2',admin,{'group':group}); options=api('GET','/file/policy-options',token);assert {p['id'] for p in options}=={policy,1}
+            uri='cloudreve://my/MemberOnly';api('POST','/file/create',token,{'uri':uri,'type':'folder'});api('PUT','/file/mount',token,{'uri':uri,'policy':policy});api('POST','/file/create',token,{'uri':uri+'/child','type':'folder'})
+            payload=b'folder-policy-verification';session=api('PUT','/file/upload',token,{'uri':uri+'/child/probe.txt','size':len(payload),'mime_type':'text/plain','last_modified':int(time.time()*1000)})
+            assert session['storage_policy']['name']=='Second local';api('POST','/file/upload/'+session['session_id']+'/0',token,payload)
+            api('PUT','/file/mount',token,{'uri':uri,'policy':99999},reject=True);api('PUT','/file/mount',token,{'uri':uri,'policy':0})
+            listingChild=api('GET','/file?'+urlencode({'uri':uri+'/child'}),token);assert listingChild['storage_policy']['id']!=session['storage_policy']['id']
+            passed('group policy selection; directory inheritance, upload and unmount')
+            pool=api('PUT','/admin/policy',admin,{'policy':{'name':'Balanced','type':'load_balance','settings':{'members':[{'id':1,'weight':0},{'id':policy,'weight':7}]}}})['id']
+            adminGroup=api('GET','/admin/group/1',admin);adminGroup['settings']['extra_policies']=[policy,pool];adminGroup['settings']['allowed_nodes']=[1];api('PUT','/admin/group/1',admin,{'group':adminGroup})
+            api('PUT','/file/mount',admin,{'uri':folder,'policy':pool}); opts=api('GET','/file/policy-options',admin);pk=next(p['key'] for p in opts if p['id']==pool);members=api('GET','/file/policy-options/'+pk,admin)
+            assert len(members)==1 and members[0]['policy']['name']=='Second local' and members[0]['weight']==7
+            api('GET','/file/policy-options/'+pk,token,reject=True)
+            api('PUT','/file/upload',admin,{'uri':folder+'/inactive.txt','size':1,'policy_id':next(p['key'] for p in opts if p['id']==1)},reject=True)
+            passed('weighted pool resolution; zero-weight and unassigned members excluded')
+            dav=api('PUT','/devices/dav',admin,{'name':'Acceptance DAV','uri':'cloudreve://my/','proxy':True});hdr={'Authorization':'Basic '+base64.b64encode((owner+':'+dav['password']).encode()).decode()}
+            def dav_request(method,path,data=None):
+                with network.open(Request(base+'/dav/'+path,data=data,headers=hdr,method=method),timeout=20) as resp: return resp.read()
+            dav_request('PUT','OwnerOnly/dav.txt',payload);assert dav_request('GET','OwnerOnly/dav.txt')==payload
+            info=api('GET','/file/info?'+urlencode({'uri':folder+'/dav.txt','extended':'true'}),admin); assert info['extended_info']['entities'][0]['storage_policy']['name']=='Second local'
+            passed('WebDAV upload and download under an inherited weighted policy')
+            archive={'src':[folder+'/dav.txt'],'dst':'cloudreve://my/archive.zip','node_id':1}
+            api('POST','/workflow/archive',token,archive,reject=True);job=api('POST','/workflow/archive',admin,archive)
+            for _ in range(180):
+                jobs=api('GET','/workflow?category=general&page_size=10',admin)['tasks']; item=next((j for j in jobs if j['id']==job['id']),None)
+                if item and item['status']=='completed': break
+                if item and item['status'] in ('error','canceled'): raise AssertionError('archive task: '+str(item.get('error')))
+                time.sleep(.25)
+            else: raise AssertionError('archive task did not complete')
+            assert item['node']['type']=='master';z=zipfile.ZipFile(io.BytesIO(dav_request('GET','archive.zip'))); assert any(z.read(entry)==payload for entry in z.namelist() if entry.endswith('dav.txt'))
+            passed('chosen archive node, task completion and downloaded ZIP payload')
+            api('GET','/admin/abuse',token,reject=True);api('GET','/activity',reject=True);api('POST','/abuse',data={'kind':'user','target':uid,'reason':'x'},reject=True)
+            passed('moderator and signed-in access boundaries')
+            with sync_playwright() as pw:
+                browser=pw.chromium.launch(channel=channel);ctx=browser.new_context(locale='en-US', viewport={'width':1366,'height':900}, service_workers='block');page=ctx.new_page();page.set_default_timeout(20000)
+                # No external services, analytics or merchant traffic during acceptance.
+                ctx.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).hostname in ('127.0.0.1',None) else route.abort())
+                def login(address,pwd):
+                    page.locator('input[type=email]').fill(address);page.get_by_role('button',name='Next',exact=True).click()
+                    page.locator('input[type=password]').fill(pwd);page.get_by_role('button',name='Sign in',exact=True).click()
+                    expect(page.get_by_text(notice,exact=True)).to_be_visible();page.get_by_role('button',name='Dismiss',exact=True).click()
+                page.goto(base+'/session?phase=email');login(owner,passwordA)
+                expect(page.get_by_text('OwnerOnly',exact=True).first).to_be_visible();page.get_by_role('button',name='Account menu').click();page.get_by_text('Add account',exact=True).click();login(member,passwordB)
+                expect(page.get_by_text('MemberOnly',exact=True).first).to_be_visible();expect(page.get_by_text('OwnerOnly',exact=True)).to_have_count(0)
+                page.reload();expect(page.get_by_text('MemberOnly',exact=True).first).to_be_visible();expect(page.get_by_text(notice,exact=True)).to_have_count(0)
+                passed('browser login, announcement acknowledgement and account isolation')
+                page.goto(base+'/profile/'+uid);page.get_by_role('button',name='Report abuse').click();page.get_by_label('Reason for reporting').fill('Fixture: review this user');page.get_by_role('button',name='Submit report').click();expect(page.get_by_text(re.compile(r'Report #\d+ received'))).to_be_visible();page.get_by_role('button',name='Close',exact=True).click()
+                page.get_by_role('button',name='Account menu').click();page.get_by_text('Switch to '+owner,exact=True).click();expect(page.get_by_text('OwnerOnly',exact=True).first).to_be_visible()
+                passed('browser user complaint and switch back')
+                page.goto(base+'/admin/home');page.get_by_role('button',name='Abuse reports').click();row=page.locator('article').filter(has_text='Fixture: review this user');row.get_by_label('Review notes').fill('Accepted in test');row.get_by_role('button',name='Resolved',exact=True).click();expect(row).to_have_count(0)
+                reviewed=api('GET','/admin/abuse?status=resolved',admin);assert len(reviewed)==1 and reviewed[0]['resolution']=='Accepted in test'
+                receipt=api('POST','/abuse',token,{'kind':'share','target':share_id,'reason':'Share fixture'});api('PATCH',f"/admin/abuse/{receipt['id']}",admin,{'status':'dismissed','resolution':'Reviewed'})
+                passed('browser moderation persisted; share complaint and dismissal')
+                page.get_by_role('button',name='Audit log').click();expect(page.get_by_text('user.login',exact=False).first).to_be_visible();page.get_by_role('button',name='Archive',exact=True).first.click();page.get_by_label('Show archived').check();expect(page.get_by_role('button',name='Delete',exact=True).first).to_be_visible();page.get_by_role('button',name='Delete',exact=True).first.click();page.get_by_role('button',name='Confirm deletion',exact=True).click();expect(page.get_by_role('button',name='Confirm deletion',exact=True)).to_have_count(0)
+                assert not api('GET','/admin/activity?archived=true',admin);personal=api('GET','/activity',token);assert any(r['action']=='user.login' for r in personal) and all(not r.get('address') and not r.get('agent') for r in personal)
+                passed('browser audit archive/delete and personal feed redaction');ctx.close();browser.close()
+            result['passed']=True
+        finally:
+            # Capture only Go crash frames, never log raw HTTP requests or tokens.
+            if not result['passed']:
+                lines=(root/'server.log').read_text(encoding='utf8',errors='replace').splitlines()
+                result['server_exit']=proc.poll()
+                for n,line in enumerate(lines):
+                    if line.startswith(('fatal error:', 'panic:', 'unexpected fault address')):
+                        result['crash_frames']=[v.strip().split(' +0x')[0] for v in lines[n:n+120] if re.search(r'\.go:[0-9]+',v)][:28];break
+            proc.terminate()
+            try: proc.wait(timeout=10)
+            except subprocess.TimeoutExpired: proc.kill();proc.wait()
+            (output/'acceptance.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('executable',type=Path);p.add_argument('version');p.add_argument('--channel');p.add_argument('--output',type=Path,default=Path('tmp/parity-logs'));a=p.parse_args();run(a.executable,a.version,a.channel,a.output)
