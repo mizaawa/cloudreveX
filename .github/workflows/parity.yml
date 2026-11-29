@@ -39,7 +39,8 @@ jobs:
     needs: assets
     strategy:
       fail-fast: false
-      matrix: {os: [ubuntu-latest, windows-latest]}
+      # Playwright 1.60 provides Chromium dependencies for Ubuntu 24.04, not 26.04.
+      matrix: {os: [ubuntu-24.04, windows-latest]}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
