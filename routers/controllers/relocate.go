@@ -5,7 +5,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/workflows"
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
-	"github.com/cloudreve/Cloudreve/v4/service/explorer"
 	"github.com/gin-gonic/gin"
 )
 
@@ -37,5 +36,7 @@ func RelocateStorage(c *gin.Context) {
 		reply(c, nil, err)
 		return
 	}
-	reply(c, explorer.BuildTaskResponse(job, nil, d.HashIDEncoder()), nil)
+	// The worker may already be updating this job. Only return its stable ID;
+	// the task list is the authoritative source for status and progress.
+	reply(c, gin.H{"id": hashid.EncodeTaskID(d.HashIDEncoder(), job.ID())}, nil)
 }

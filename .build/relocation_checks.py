@@ -5,7 +5,7 @@ import sqlite3
 import time
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 
 def verify_relocation(api, root, net, admin, member, policy, member_key, passed):
@@ -69,22 +69,36 @@ def verify_relocation(api, root, net, admin, member, policy, member_key, passed)
     passed('encrypted destination and return migration retain plaintext bytes for every version')
     # Pause a synthetic origin after it sends headers. No time-based guesses about
     # whether the backend is still copying when the separate browser request arrives.
-    entered,release=threading.Event(),threading.Event(); payload=b'slow-origin fixture'
+    entered,release,expired=threading.Event(),threading.Event(),threading.Event(); payload=b'slow-origin fixture'
     class Origin(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
         def do_GET(self):
-            self.send_response(200);self.send_header('Content-Length',str(len(payload)));self.end_headers()
-            if not entered.is_set(): entered.set();release.wait(15)
+            if urlsplit(self.path).path != '/fixture.bin':
+                self.send_error(404); return
+            self.send_response(200); self.send_header('Content-Length',str(len(payload))); self.end_headers()
+            if not entered.is_set():
+                entered.set()
+                if not release.wait(90):
+                    expired.set(); return   # never let a timeout masquerade as non-blocking I/O
             self.wfile.write(payload)
     with ThreadingHTTPServer(('127.0.0.1',0),Origin) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             slow=new_policy('Test origin','slow',type='upyun',is_private=False,settings={'proxy_server':f'http://127.0.0.1:{server.server_port}/'}); slowfile=prefix+'/slow.bin';upload(slowfile,payload)
-            with closing(sqlite3.connect(root/'test.db')) as db: db.execute('update entities set storage_policy_entities=?,source=? where id=(select primary_entity from files where name=?)',(slow,'fixture.bin','slow.bin'));db.commit()
-            start_time=time.monotonic();job=start([slowfile],b);queue_ms=(time.monotonic()-start_time)*1000;assert entered.wait(6),'copy never reached controlled origin'
+            with closing(sqlite3.connect(root/'test.db')) as db:
+                changed=db.execute('update entities set storage_policy_entities=?,source=?,recycle_options=? where id=(select primary_entity from files where name=?)',(slow,'fixture.bin',json.dumps({'unlink_only':True}),'slow.bin'))
+                assert changed.rowcount==1
+                db.commit()
+            assert info(slowfile)['extended_info']['entities'][0]['storage_policy']['name']=='Test origin'
+            start_time=time.monotonic();job=start([slowfile],b);queue_ms=(time.monotonic()-start_time)*1000
+            if not entered.wait(45):
+                row=next(r for r in api('GET','/workflow?category=general&page_size=100',admin)['tasks'] if r['id']==job)
+                raise AssertionError(('copy never reached controlled origin',row['status'],row.get('error')))
             t=time.monotonic();lst=api('GET','/file?'+urlencode({'uri':prefix}),admin);browse_ms=(time.monotonic()-t)*1000
             assert 'slow.bin' in [i['name'] for i in lst['files']] and info(slowfile)['extended_info']['entities'][0]['storage_policy']['name']=='Test origin' and read(slowfile)==payload
             assert api('GET','/workflow/progress/'+job,admin)['relocate']['total']==1
+            make(prefix+'/created-while-copying')
+            assert not expired.is_set(), 'source timed out before foreground operations completed'
             release.set();wait(job);assert read(slowfile)==payload and info(slowfile)['extended_info']['entities'][0]['storage_policy']['id']==b
-            passed(f'blocked origin: queue {queue_ms:.0f} ms, list {browse_ms:.0f} ms, old bytes readable and task progress visible')
+            passed(f'blocked origin: queue {queue_ms:.0f} ms, list {browse_ms:.0f} ms, old bytes readable, folder creation and task progress succeeded')
         finally: release.set();server.shutdown()

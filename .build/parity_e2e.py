@@ -32,6 +32,7 @@ def run(exe, version, channel, output):
     checks = []
     result = {'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(), 'version': version, 'commit': None, 'checks': checks, 'passed': False}
     network = build_opener(ProxyHandler({}))
+    request_timeout = float(os.environ.get("CLOUDREVEX_TEST_HTTP_TIMEOUT", "30"))
     def passed(name):
         checks.append(name)
         print('PASS', name, flush=True)
@@ -53,7 +54,7 @@ def run(exe, version, channel, output):
             elif data is not None: data=json.dumps(data).encode()
             r=Request(base+'/api/v4'+path,data=data,headers=headers,method=method)
             try:
-                with network.open(r,timeout=15) as resp: res=json.load(resp)
+                with network.open(r,timeout=request_timeout) as resp: res=json.load(resp)
             except HTTPError as exc:
                 if reject and exc.code in (401,403): return exc.code
                 raise

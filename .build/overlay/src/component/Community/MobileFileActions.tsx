@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { IconButton, useMediaQuery, useTheme } from "@mui/material";
-import MoreHoriz from "@mui/icons-material/MoreHoriz";
+import MoreHorizontal from "../Icons/MoreHorizontal";
 import { useTranslation } from "react-i18next";
 import { FileResponse } from "../../api/explorer";
 import { useAppDispatch } from "../../redux/hooks";
@@ -20,13 +20,13 @@ export function MobileFileActions({ file, withinButton = false }: { file: FileRe
       role="button"
       tabIndex={0}
       size="small"
-      sx={{ flexShrink: 0, width: 40, height: 44, ml: "auto" }}
+      sx={{ flexShrink: 0, width: 44, height: 44, ml: "auto" }}
       aria-label={t("parity.itemActions", { name: file.name })}
       aria-haspopup="menu"
       onDoubleClick={(e: React.MouseEvent<HTMLElement>) => e.stopPropagation()}
       onClick={(e: React.MouseEvent<HTMLElement>) => dispatch(openFileContextMenu(index, file, true, e, "file", false))}
     >
-      <MoreHoriz fontSize="small" />
+      <MoreHorizontal fontSize="small" />
     </IconButton>
   );
 }

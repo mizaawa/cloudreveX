@@ -5,6 +5,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"hash"
+	"io"
+	"slices"
+	"time"
+
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
@@ -15,10 +20,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs/dbfs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/manager"
 	"github.com/gofrs/uuid"
-	"hash"
-	"io"
-	"slices"
-	"time"
 )
 
 // Only other migration workers wait here, not browser reads, uploads or edits.
@@ -115,14 +116,14 @@ func (t *RelocateTask) relocateFile(ctx context.Context, d dependency.Dep, u *en
 	// Acquire the application's normal file mutation lock only for the short publish step.
 	fresh := manager.NewFileManager(d, u)
 	defer fresh.Recycle()
-	if err := matches(ctx, fresh, u, it); err != nil {
-		return err
-	}
 	ls, err := fresh.Lock(ctx, time.Minute, u, true, fs.LockApp(fs.ApplicationRelocate), it.URI, "")
 	if err != nil {
 		return err
 	}
 	defer fresh.Unlock(context.WithoutCancel(ctx), ls.LastToken())
+	if err := matches(ctx, fresh, u, it); err != nil {
+		return err
+	}
 	if _, err := relocationUser(ctx, d, u.ID, s.Policy); err != nil {
 		return err
 	}
@@ -295,10 +296,15 @@ func publishVersion(ctx context.Context, tx *ent.Tx, f *ent.File, v stagedVersio
 		return 0, err
 	} else if n == 1 {
 		// Imports can represent the same physical key as distinct entity rows. Never
-        // let collection of this GC row delete an object still owned by another row.
-        alias, err := tx.Entity.Query().Where(entity.IDNEQ(old.ID),entity.SourceEQ(old.Source),entity.ReferenceCountGT(0)).Exist(ctx);if err!=nil{return 0,err}
-        gc := tx.Entity.UpdateOneID(stage.ID).SetSource(old.Source).SetStoragePolicyID(old.StoragePolicyEntities).SetReferenceCount(0)
-		if alias {gc.SetProps(&types.EntityProps{UnlinkOnly:true})} else if old.Props != nil {
+		// let collection of this GC row delete an object still owned by another row.
+		alias, err := tx.Entity.Query().Where(entity.IDNEQ(old.ID), entity.SourceEQ(old.Source), entity.ReferenceCountGT(0)).Exist(ctx)
+		if err != nil {
+			return 0, err
+		}
+		gc := tx.Entity.UpdateOneID(stage.ID).SetSource(old.Source).SetStoragePolicyID(old.StoragePolicyEntities).SetReferenceCount(0)
+		if alias {
+			gc.SetProps(&types.EntityProps{UnlinkOnly: true})
+		} else if old.Props != nil {
 			gc.SetProps(old.Props)
 		} else {
 			gc.ClearProps()

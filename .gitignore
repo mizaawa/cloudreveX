@@ -38,3 +38,5 @@ tmp/
 .devcontainer/
 cloudreve
 .DS_Store
+# Python acceptance helpers
+__pycache__/

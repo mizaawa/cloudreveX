@@ -1,5 +1,5 @@
 import CheckOutlined from "@mui/icons-material/CheckOutlined";
-import StorageOutlined from "@mui/icons-material/StorageOutlined";
+import StorageOutlined from "../Icons/StorageOutlined";
 import {
   Alert,
   Button,
@@ -113,7 +113,7 @@ function FolderSwitch({ target, effective }: { target: FileResponse; effective?:
           aria-haspopup="menu"
           aria-expanded={!!anchor}
           onClick={(e) => setAnchor(e.currentTarget)}
-          sx={{ minWidth: { xs: 44, sm: 40 }, px: { xs: 0, sm: 1.5 } }}
+          sx={{ minWidth: { xs: 44, sm: 40 }, minHeight: { xs: 44, sm: 0 }, px: { xs: 0, sm: 1.5 } }}
         >
           <StorageOutlined fontSize="small" />
         </ActionButton>
@@ -139,6 +139,7 @@ function FolderSwitch({ target, effective }: { target: FileResponse; effective?:
               key={p.id}
               aria-checked={p.key === effective}
               disabled={saving}
+              sx={{ minHeight: { xs: 44, sm: 32 } }}
               onClick={() => void change(p)}
               sx={{ minHeight: { xs: 44, sm: 36 } }}
             >
@@ -172,7 +173,7 @@ export function RelocateDialog({ targets, onClose }: { targets: FileResponse[]; 
         dst_policy_id: policy,
         bind_folders: hasFolder && bind,
       };
-      await dispatch(send<TaskResponse>("/workflow/relocate", { method: "POST", data }));
+      await dispatch(send<Pick<TaskResponse, "id">>("/workflow/relocate", { method: "POST", data }));
       enqueueSnackbar(t("parity.relocateQueued"), {
         variant: "success",
         action: (

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
- "time"
+	"time"
 
 	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
@@ -203,13 +203,26 @@ func (t *RelocateTask) abandon(ctx context.Context, db *ent.Client, s *relocateS
 	}
 	return err
 }
+
 // Cleanup can also run after a queue timeout. Read the authoritative journal;
 // a successful per-file transaction has already removed published IDs from it.
 func (t *RelocateTask) Cleanup(ctx context.Context) error {
-    cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second); defer cancel()
-    db := dependency.FromContext(ctx).DBClient(); row,err:=db.Task.Get(cleanup,t.ID());if err!=nil{return err}
-    var saved relocateState;if err=json.Unmarshal([]byte(row.PrivateState),&saved);err!=nil{return err}
-    if len(saved.Pending)==0{return nil};_,err=db.Entity.Update().Where(entity.IDIn(saved.Pending...),entity.ReferenceCountEQ(1),entity.Not(entity.HasFile())).SetReferenceCount(0).Save(cleanup);return err
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+	defer cancel()
+	db := dependency.FromContext(ctx).DBClient()
+	row, err := db.Task.Get(cleanup, t.ID())
+	if err != nil {
+		return err
+	}
+	var saved relocateState
+	if err = json.Unmarshal([]byte(row.PrivateState), &saved); err != nil {
+		return err
+	}
+	if len(saved.Pending) == 0 {
+		return nil
+	}
+	_, err = db.Entity.Update().Where(entity.IDIn(saved.Pending...), entity.ReferenceCountEQ(1), entity.Not(entity.HasFile())).SetReferenceCount(0).Save(cleanup)
+	return err
 }
 
 func (t *RelocateTask) Do(ctx context.Context) (task.Status, error) {
@@ -267,12 +280,19 @@ func bindRelocatedRoots(ctx context.Context, d dependency.Dep, u *ent.User, s *r
 	}
 	m := manager.NewFileManager(d, u)
 	defer m.Recycle()
+	parents := make(map[int]int)
 	for _, r := range s.Roots {
-		if r.Folder {
-			if err := matches(ctx, m, u, r); err != nil {
-				return err
-			}
+		if !r.Folder {
+			continue
 		}
+		if err := matches(ctx, m, u, r); err != nil {
+			return err
+		}
+		parent, err := m.Get(ctx, r.URI.DirUri())
+		if err != nil {
+			return err
+		}
+		parents[r.ID] = parent.ID()
 	}
 	tx, err := d.DBClient().Tx(ctx)
 	if err != nil {
@@ -283,7 +303,7 @@ func bindRelocatedRoots(ctx context.Context, d dependency.Dep, u *ent.User, s *r
 		if !r.Folder {
 			continue
 		}
-		q := tx.File.Update().Where(file.ID(r.ID), file.NameEQ(r.URI.Name()), file.OwnerIDEQ(u.ID), file.IsSymbolicEQ(false), file.TypeEQ(int(types.FileTypeFolder)))
+		q := tx.File.Update().Where(file.ID(r.ID), file.FileChildrenEQ(parents[r.ID]), file.NameEQ(r.URI.Name()), file.OwnerIDEQ(u.ID), file.IsSymbolicEQ(false), file.TypeEQ(int(types.FileTypeFolder)))
 		if r.Bound == 0 {
 			q.Where(file.Or(file.StoragePolicyFilesIsNil(), file.StoragePolicyFilesEQ(s.Policy)))
 		} else {
