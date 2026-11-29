@@ -164,6 +164,10 @@ def run(exe, version, channel, output):
                 passed('browser login, announcement acknowledgement and account isolation')
                 own_folder = page.get_by_text('MemberOnly',exact=True).last
                 own_folder.click(button='right');page.get_by_role('menuitem',name='View details').click()
+                details=page.get_by_role('tabpanel')
+                expect(details.get_by_text('Created at',exact=True)).to_have_count(1)
+                expect(details.get_by_text('Modified at',exact=True)).to_have_count(1)
+                expect(details.get_by_text('Size',exact=True)).to_be_visible()
                 timeline=page.get_by_role('region',name='File activity',exact=True)
                 expect(timeline.get_by_text('Created',exact=True)).to_be_visible()
                 timeline.get_by_role('button',name='File activity').click();expect(timeline.get_by_text('Created',exact=True)).not_to_be_visible()

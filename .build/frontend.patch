@@ -2803,7 +2803,7 @@ index 286c1ba..a3e8ece 100644
          <Grid2 container spacing={3}>
            {target && (
 diff --git a/src/component/FileManager/Sidebar/BasicInfo.tsx b/src/component/FileManager/Sidebar/BasicInfo.tsx
-index 8f7e67f..b2e826f 100644
+index 8f7e67f..79e9843 100644
 --- a/src/component/FileManager/Sidebar/BasicInfo.tsx
 +++ b/src/component/FileManager/Sidebar/BasicInfo.tsx
 @@ -1,6 +1,7 @@
@@ -2833,9 +2833,9 @@ index 8f7e67f..b2e826f 100644
    const targetCrUri = useMemo(() => {
      return new CrUri(target.path);
    }, [target]);
-@@ -301,78 +291,9 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
-           }
-         />
+@@ -365,14 +355,9 @@ const BasicInfo = ({ target }: BasicInfoProps) => {
+           )}
+         </>
        )}
 -      <InfoRow
 -        title={t("application:fileManager.createdAt")}
@@ -2845,72 +2845,9 @@ index 8f7e67f..b2e826f 100644
 -        title={t("application:fileManager.modifiedAt")}
 -        content={<TimeBadge variant={"body2"} datetime={target.updated_at} />}
 -      />
--      {target.type == FileType.folder && !isSymbolicLink && (
--        <>
--          {!folderSummary && (
--            <InfoRow
--              title={t("fileManager.size")}
--              content={
--                folderSummary === undefined ? (
--                  <Skeleton variant={"text"} width={75} />
--                ) : (
--                  <Link href={"#"} onClick={getFolderSummary} underline={"hover"}>
--                    {t("fileManager.calculate")}
--                  </Link>
--                )
--              }
--            />
--          )}
--          {folderSummary && (
--            <>
--              <InfoRow title={t("fileManager.size")} content={folderSize} />
--              <InfoRow title={t("fileManager.descendant")} content={folderChildren} />
--              <InfoRow
--                title={t("application:fileManager.statisticAt")}
--                content={<TimeBadge variant={"body2"} datetime={folderSummary.calculated_at} />}
--              />
--            </>
--          )}
--        </>
--      )}
--      {target.type == FileType.file && (
--        <>
--          <InfoRow title={t("fileManager.size")} content={displaySize(target.size)} />
--          <InfoRow
--            title={t("application:fileManager.storageUsed")}
--            content={
--              target.extended_info ? (
--                displaySize(target.extended_info.storage_used)
--              ) : (
--                <Skeleton variant={"text"} width={75} />
--              )
--            }
--          />
--          {showEncryptionStatus && encryptionStatus && (
--            <InfoRow title={t("application:fileManager.encryption")} content={encryptionStatus} />
--          )}
--          {ftsEnabled && (
--            <InfoRow
--              title={t("application:fileManager.ftsStatus")}
--              content={
--                target.metadata && target.metadata[Metadata.full_text_index]
--                  ? t("application:fileManager.ftsIndexed")
--                  : t("application:fileManager.ftsNotIndexed")
--              }
--            />
--          )}
--        </>
 +      {target.owned && targetCrUri.fs() === "my" && target.type === FileType.folder && !isSymbolicLink && (
 +        <FolderPolicy key={target.path} target={target} />
-       )}
--      <InfoRow
--        title={t("application:fileManager.createdAt")}
--        content={<TimeBadge variant={"body2"} datetime={target.created_at} />}
--      />
--      <InfoRow
--        title={t("application:fileManager.modifiedAt")}
--        content={<TimeBadge variant={"body2"} datetime={target.updated_at} />}
--      />
++      )}
        {target.type == FileType.folder && viewSyncEnabled && target.owned && !restoreParent && !isSymbolicLink && (
          <InfoRow
            title={t("application:fileManager.viewSetting")}
@@ -3031,7 +2968,7 @@ index f3c19f2..19bac75 100644
    return (
      <Box
 diff --git a/src/component/FileManager/TopBar/MoreActionMenu.tsx b/src/component/FileManager/TopBar/MoreActionMenu.tsx
-index 11d0586..6679728 100644
+index 11d0586..8ee282f 100644
 --- a/src/component/FileManager/TopBar/MoreActionMenu.tsx
 +++ b/src/component/FileManager/TopBar/MoreActionMenu.tsx
 @@ -1,6 +1,8 @@
@@ -3045,7 +2982,7 @@ index 11d0586..6679728 100644
  import { useTranslation } from "react-i18next";
  import { clearSelected } from "../../../redux/fileManagerSlice.ts";
  import { useAppDispatch, useAppSelector } from "../../../redux/hooks.ts";
-@@ -27,10 +29,13 @@ const MoreActionMenu = ({ onClose, ...rest }: MenuProps) => {
+@@ -27,106 +29,125 @@ const MoreActionMenu = ({ onClose, ...rest }: MenuProps) => {
    const theme = useTheme();
    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
  
@@ -3062,7 +2999,38 @@ index 11d0586..6679728 100644
  
    const onPinClicked = useCallback(() => {
      dispatch(pinCurrentView(fmIndex));
-@@ -63,70 +68,86 @@ const MoreActionMenu = ({ onClose, ...rest }: MenuProps) => {
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+   }, [dispatch, onClose, fmIndex]);
+ 
+   const onCreateShortcutClicked = useCallback(() => {
+     dispatch(createShareShortcut(fmIndex));
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+   }, [dispatch, onClose, fmIndex]);
+ 
+   const onSelectAllClicked = useCallback(() => {
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+     dispatch(selectAll(fmIndex));
+   }, [dispatch, onClose, fmIndex]);
+ 
+   const onSelectNoneClicked = useCallback(() => {
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+     dispatch(clearSelected({ index: fmIndex, value: undefined }));
+   }, [dispatch, onClose, fmIndex]);
+ 
+   const onInverseSelectionClicked = useCallback(() => {
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+     dispatch(inverseSelection(fmIndex));
+   }, [dispatch, onClose, fmIndex]);
+ 
+   const onRefreshClicked = useCallback(() => {
+-    onClose && onClose({}, "escapeKeyDown");
++    onClose?.({}, "escapeKeyDown");
+     dispatch(refreshFileList(fmIndex));
    }, [dispatch, onClose, fmIndex]);
  
    return (

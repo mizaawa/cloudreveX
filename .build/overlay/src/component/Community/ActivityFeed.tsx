@@ -176,7 +176,7 @@ function Entries({ admin }: { admin: boolean }) {
       {feed.rows.map((row) => (
         <Stack key={row.id} direction="row" flexWrap="wrap" alignItems="center" gap={1}>
           <Typography>
-            {new Date(row.created_at).toLocaleString()} 路{" "}
+            {new Date(row.created_at).toLocaleString()} {" · "}
             {admin ? row.action : t(`parity.${descriptions[row.action] ?? "eventOther"}`)}
           </Typography>
           {admin && (
