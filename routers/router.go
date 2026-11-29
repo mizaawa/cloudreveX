@@ -565,6 +565,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 				middleware.HashID(hashid.TaskID),
 				controllers.GetTaskPhaseProgress,
 			)
+			wf.POST("relocate", middleware.RequiredScopes(types.ScopeWorkflowWrite, types.ScopeFilesRead, types.ScopeFilesWrite), controllers.RelocateStorage)
 			// Create task to create an archive file
 			wf.POST("archive",
 				middleware.RequiredScopes(types.ScopeWorkflowWrite),

@@ -21,6 +21,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, build_opener, ProxyHandler
 
+from relocation_checks import verify_relocation
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -94,8 +95,9 @@ def run(exe, version, channel, output):
             listing='/file?'+urlencode({'uri':'cloudreve://my/'})
             names=[f['name'] for f in api('GET',listing,token)['files']]; assert 'Share-'+share_id in names and 'OwnerOnly' not in names
             passed('default share shortcut in new account')
-            source=api('GET','/admin/policy/1',admin);source['id']=0;source['name']='Second local';source['edges']={}
+            source=api('GET','/admin/policy/1',admin);source['id']=0;source['name']='Second local';source['edges']={};source['dir_name_rule']='second-local/{uid}/{path}'
             policy=api('PUT','/admin/policy',admin,{'policy':source})['id']
+            source['id']=policy;assert api('PUT','/admin/policy/'+str(policy),admin,{'policy':source})['dir_name_rule']==source['dir_name_rule']
             group=api('GET','/admin/group/2',admin);group['settings']['extra_policies']=[policy];group['settings']['pinned_shares']=[share_id]
             api('PUT','/admin/group/2',admin,{'group':group}); options=api('GET','/file/policy-options',token);assert {p['id'] for p in options}=={policy,1}
             uri='cloudreve://my/MemberOnly';api('POST','/file/create',token,{'uri':uri,'type':'folder'});api('PUT','/file/mount',token,{'uri':uri,'policy':policy});api('POST','/file/create',token,{'uri':uri+'/child','type':'folder'})
@@ -129,6 +131,7 @@ def run(exe, version, channel, output):
             passed('chosen archive node, task completion and downloaded ZIP payload')
             api('GET','/admin/abuse',token,reject=True);api('GET','/activity',reject=True);api('POST','/abuse',data={'kind':'user','target':uid,'reason':'x'},reject=True)
             passed('moderator and signed-in access boundaries')
+            verify_relocation(api, root, network, admin, token, policy, pk, passed)
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(channel=channel);ctx=browser.new_context(locale='en-US', viewport={'width':1366,'height':900}, service_workers='block');page=ctx.new_page();page.set_default_timeout(20000)
                 # No external services, analytics or merchant traffic during acceptance.
@@ -191,6 +194,33 @@ def run(exe, version, channel, output):
                 expect(dialog.get_by_role('radio',name='Inherit from parent')).to_be_checked()
                 dialog.get_by_role('button',name='Cancel').click()
                 passed('browser toolbar policy action, allowed choices and persisted inheritance')
+                quick=page.get_by_role('button',name='Switch folder storage policy',exact=True)
+                quick.click();policy_menu=page.get_by_role('menu',name='Switch folder storage policy',exact=True)
+                expect(policy_menu.get_by_role('menuitemradio',checked=True)).to_have_count(1)
+                expect(policy_menu.get_by_role('menuitemradio',name='Balanced',exact=True)).to_have_count(0)
+                policy_menu.get_by_role('menuitemradio',name='Second local',exact=True).click()
+                expect(policy_menu).to_have_count(0);page.reload();quick.click()
+                expect(policy_menu.get_by_role('menuitemradio',name='Second local')).to_have_attribute('aria-checked','true');page.keyboard.press('Escape')
+                page.get_by_text('child',exact=True).last.dblclick();quick.click()
+                expect(policy_menu.get_by_role('menuitemradio',name='Second local')).to_have_attribute('aria-checked','true');page.keyboard.press('Escape')
+                passed('desktop quick switch shows assigned policies, persists and marks inherited effective policy')
+                page.set_viewport_size({'width':390,'height':844})
+                item=page.get_by_role('button',name='Actions for probe.txt',exact=True);expect(item).to_be_in_viewport();item.click()
+                page.get_by_role('menuitem',name='Migrate storage policy',exact=True).click();mig=page.get_by_role('dialog',name='Migrate storage policy')
+                source_name=next(p['name'] for p in options if p['id']==1);mig.get_by_role('radio',name=source_name,exact=True).check()
+                with page.expect_response(lambda r: urlparse(r.url).path=='/api/v4/workflow/relocate' and r.request.method=='POST') as jr:
+                    mig.get_by_role('button',name='Start background migration',exact=True).click()
+                assert jr.value.json()['code']==0;expect(mig).to_have_count(0);expect(item).to_be_visible()
+                for _ in range(180):
+                    version=api('GET','/file/info?'+urlencode({'uri':uri+'/child/probe.txt','extended':'true'}),token)
+                    if version['extended_info']['entities'][0]['storage_policy']['name']==source_name: break
+                    time.sleep(.2)
+                else: raise AssertionError('mobile submission did not migrate stored bytes')
+                quick.click();policy_menu.get_by_role('menuitemradio',name=source_name,exact=True).click();expect(policy_menu).to_have_count(0);page.reload();quick.click()
+                expect(policy_menu.get_by_role('menuitemradio',name=source_name,exact=True)).to_have_attribute('aria-checked','true');page.keyboard.press('Escape')
+                page.goto(base);expect(page.get_by_text('MemberOnly',exact=True).last).to_be_visible();expect(quick).to_have_count(0)
+                page.set_viewport_size({'width':1366,'height':900});expect(quick).to_have_count(0)
+                passed('390px mobile tap actions and quick switch, real file migration and root toolbar hidden')
                 page.goto(base+'/profile/'+uid);page.get_by_role('button',name='Report abuse').click();page.get_by_label('Reason for reporting').fill('Fixture: review this user');page.get_by_role('button',name='Submit report').click();expect(page.get_by_text(re.compile(r'Report #\d+ received'))).to_be_visible();page.get_by_role('button',name='Close',exact=True).click()
                 page.get_by_role('button',name='Account menu').click();page.get_by_text('Switch to '+owner,exact=True).click();expect(page.get_by_text('OwnerOnly',exact=True).first).to_be_visible()
                 passed('browser user complaint and switch back')

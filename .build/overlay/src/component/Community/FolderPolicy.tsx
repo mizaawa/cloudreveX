@@ -28,7 +28,7 @@ import { refreshFileList } from "../../redux/thunks/filemanager";
 import CrUri, { Filesystem } from "../../util/uri";
 import { FmIndexContext } from "../FileManager/FmIndexContext";
 
-interface Option {
+export interface PolicyOption {
   id: number;
   key: string;
   name: string;
@@ -48,7 +48,7 @@ export function FolderPolicyDialog({ target, onClose }: { target: FileResponse; 
     { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const labelId = useId();
-  const [options, setOptions] = useState<Option[]>();
+  const [options, setOptions] = useState<PolicyOption[]>();
   const [initial, setInitial] = useState<number>(0),
     [value, setValue] = useState<number>(0);
   const [attempt, setAttempt] = useState(0),
@@ -60,7 +60,7 @@ export function FolderPolicyDialog({ target, onClose }: { target: FileResponse; 
     setFailed(false);
     setOptions(undefined);
     Promise.all([
-      dispatch(send<Option[]>("/file/policy-options")),
+      dispatch(send<PolicyOption[]>("/file/policy-options")),
       dispatch(getFileInfo({ uri: target.path, extended: true })),
     ])
       .then(([o, file]) => {

@@ -11,7 +11,6 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"github.com/cloudreve/Cloudreve/v4/service/explorer"
 	"github.com/gin-gonic/gin"
-	"slices"
 )
 
 func GroupStoragePolicies(c *gin.Context) {
@@ -54,7 +53,7 @@ func MountStoragePolicy(c *gin.Context) {
 	u := inventory.UserFromContext(c)
 	g := u.Edges.Group
 	id := *i.Policy
-	if g == nil || id != 0 && id != g.StoragePolicyID && (g.Settings == nil || !slices.Contains(g.Settings.ExtraPolicies, id)) {
+	if g == nil || id != 0 && !inventory.GroupAllowsStoragePolicy(g, id) {
 		invalid(c, "Storage policy is not available to this group")
 		return
 	}
@@ -99,7 +98,7 @@ func PoolOptions(c *gin.Context) {
 	d := dependency.FromContext(c)
 	g := inventory.UserFromContext(c).Edges.Group
 	id, e := d.HashIDEncoder().Decode(c.Param("id"), hashid.PolicyID)
-	if e != nil || g == nil || id != g.StoragePolicyID && (g.Settings == nil || !slices.Contains(g.Settings.ExtraPolicies, id)) {
+	if e != nil || !inventory.GroupAllowsStoragePolicy(g, id) {
 		invalid(c, "Unknown storage pool")
 		return
 	}

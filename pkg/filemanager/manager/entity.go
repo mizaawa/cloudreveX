@@ -161,7 +161,7 @@ func (m *manager) GetUrlForRedirectedDirectLink(ctx context.Context, dl *ent.Dir
 	)
 
 	// Try to read from cache.
-	cacheKey := entityUrlCacheKey(primaryEntity.ID(), int64(dl.Speed), dl.Name, o.IsDownload,
+	cacheKey := entityUrlCacheKey(primaryEntity, int64(dl.Speed), dl.Name, o.IsDownload,
 		m.settings.SiteURL(ctx).String())
 	if cached, ok := m.kv.Get(cacheKey); ok {
 		cachedItem := cached.(EntityUrlCache)
@@ -258,7 +258,7 @@ func (m *manager) GetEntityUrls(ctx context.Context, args []GetEntityUrlArgs, op
 		}
 
 		// Try to read from cache.
-		cacheKey := entityUrlCacheKey(target.ID(), o.DownloadSpeed, getEntityDisplayName(file, target), o.IsDownload,
+		cacheKey := entityUrlCacheKey(target, o.DownloadSpeed, getEntityDisplayName(file, target), o.IsDownload,
 			m.settings.SiteURL(ctx).String())
 		if cached, ok := m.kv.Get(cacheKey); ok && !o.NoCache {
 			cachedItem := cached.(EntityUrlCache)
@@ -402,9 +402,9 @@ func (l *manager) ImportPhysical(ctx context.Context, dst *fs.URI, policyId int,
 	return nil
 }
 
-func entityUrlCacheKey(id int, speed int64, displayName string, download bool, siteUrl string) string {
+func entityUrlCacheKey(e fs.Entity, speed int64, displayName string, download bool, siteUrl string) string {
 	hash := sha1.New()
-	hash.Write([]byte(fmt.Sprintf("%d_%d_%s_%t_%s", id,
+	hash.Write([]byte(fmt.Sprintf("%d_%d_%q_%d_%s_%t_%s", e.ID(), e.PolicyID(), e.Source(),
 		speed, displayName, download, siteUrl)))
 	hashRes := hex.EncodeToString(hash.Sum(nil))
 

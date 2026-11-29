@@ -809,6 +809,20 @@ func (f *DBFS) navigatorId(path *fs.URI) string {
 	}
 }
 
+// RelocationPath validates the physical policy just like a normal upload. Keep the
+// policy directory and extension, but never overwrite an existing key (including
+// older versions or objects when two policies share the same backend).
+func RelocationPath(policy *ent.StoragePolicy, req *fs.UploadRequest, user *ent.User, unique string) (string, error) {
+	if policy.Settings == nil {
+		return "", fmt.Errorf("unconfigured destination policy")
+	}
+	if err := validateNewFile(req.Props.Uri.Name(), req.Props.Size, policy); err != nil {
+		return "", err
+	}
+	base := generateSavePath(policy, req, user)
+	return path.Join(path.Dir(base), "relocate-"+unique+path.Ext(base)), nil
+}
+
 // generateSavePath generates the physical save path for the upload request.
 func generateSavePath(policy *ent.StoragePolicy, req *fs.UploadRequest, user *ent.User) string {
 	currentTime := time.Now()

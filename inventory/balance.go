@@ -6,7 +6,13 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"math/rand/v2"
+	"slices"
 )
+
+// GroupAllowsStoragePolicy excludes pool members unless separately assigned to the group.
+func GroupAllowsStoragePolicy(g *ent.Group, id int) bool {
+	return id > 0 && g != nil && (g.StoragePolicyID == id || g.Settings != nil && slices.Contains(g.Settings.ExtraPolicies, id))
+}
 
 // ResolveWritePolicy always returns a physical backend. The session pins the result;
 // resumed chunks and reads never draw again. A caller cannot nominate an unrelated backend.
