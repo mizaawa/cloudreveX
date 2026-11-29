@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Stack, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { getStoragePolicyList } from "../../api/api";

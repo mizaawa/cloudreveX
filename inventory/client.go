@@ -42,7 +42,7 @@ func InitializeDBClient(l logging.Logger,
 	}
 
 	// Fork schema revision is independent of the upstream release string.
-	const forkRevision = "cloudrevex_schema_1"
+	const forkRevision = "cloudrevex_schema_2"
 	applied, err := client.Setting.Query().Where(setting.NameEQ(forkRevision)).Exist(ctx)
 	if err != nil {
 		return nil, err

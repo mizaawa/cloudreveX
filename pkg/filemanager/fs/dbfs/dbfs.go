@@ -154,6 +154,9 @@ func (f *DBFS) List(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fi
 
 	// Validate pagination args
 	props := navigator.Capabilities(isSearching)
+	if n, ok := navigator.(*shareNavigator); ok {
+		props.Capability = n.caps(parent)
+	}
 	if pageSize > props.MaxPageSize {
 		pageSize = props.MaxPageSize
 	} else if pageSize == 0 {
@@ -239,8 +242,12 @@ func (f *DBFS) Capacity(ctx context.Context, u *ent.User) (*fs.Capacity, error) 
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get user's group", err)
 	}
 
-	res.Used = f.user.Storage
-	res.Total = requesterGroup.MaxStorage
+	res.Used = u.Storage
+	uc, _ := inventory.InheritTx(ctx, f.userClient)
+	res.Total, err = inventory.FulfilledCapacity(ctx, uc.GetClient(), u.ID, requesterGroup.MaxStorage)
+	if err != nil {
+		return nil, serializer.NewError(serializer.CodeDBError, "Failed to load active storage packs", err)
+	}
 	return res, nil
 }
 
@@ -409,6 +416,15 @@ func (f *DBFS) Get(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fil
 		return nil, fmt.Errorf("failed to get target file: %w", err)
 	}
 
+	if n, ok := navigator.(*shareNavigator); ok {
+		required := types.AccessRead
+		if m, ok := ctx.Value(shareSessionAccessKey{}).(uint8); ok {
+			required = m
+		}
+		if n.mask(target)&required == 0 {
+			return nil, ErrPermissionDenied
+		}
+	}
 	if o.notRoot && (target == nil || target.IsRootFolder()) {
 		return nil, fs.ErrNotSupportedAction.WithError(fmt.Errorf("cannot operate root file"))
 	}
@@ -766,7 +782,7 @@ func (f *DBFS) getNavigator(ctx context.Context, path *fs.URI, requiredCapabilit
 		}
 
 		// retrieve state if context hint is provided
-		if stateID, ok := ctx.Value(ContextHintCtxKey{}).(uuid.UUID); ok && stateID != uuid.Nil {
+		if stateID, ok := ctx.Value(ContextHintCtxKey{}).(uuid.UUID); pathFs != constants.FileSystemShare && ok && stateID != uuid.Nil {
 			cacheKey := NavigatorStateCachePrefix + stateID.String() + "_" + navigatorId
 			if stateRaw, ok := f.stateKv.Get(cacheKey); ok {
 				if err := n.RestoreState(stateRaw.(State)); err != nil {
@@ -786,6 +802,10 @@ func (f *DBFS) getNavigator(ctx context.Context, path *fs.URI, requiredCapabilit
 
 	// Check fs capabilities
 	capabilities := res.Capabilities(false).Capability
+	// These verbs are implemented for shares; the resolved object and ancestors are authorized at use.
+	if _, ok := res.(*shareNavigator); ok {
+		capabilities = shareCaps(types.AccessAll, false)
+	}
 	for _, capability := range requiredCapabilities {
 		if !capabilities.Enabled(int(capability)) {
 			return nil, fs.ErrNotSupportedAction.WithError(fmt.Errorf("action %v is not supported under current fs", capability))

@@ -201,7 +201,8 @@ type (
 	PolicyType string
 
 	FileProps struct {
-		View *ExplorerView `json:"view,omitempty"`
+		Access *AccessRules  `json:"access,omitempty"`
+		View   *ExplorerView `json:"view,omitempty"`
 	}
 
 	ExplorerView struct {
@@ -226,6 +227,8 @@ type (
 	}
 
 	ShareProps struct {
+		Price  int64        `json:"price,omitempty"`
+		Access *AccessRules `json:"access,omitempty"`
 		// Whether to share view setting from owner
 		ShareView bool `json:"share_view,omitempty"`
 		// Whether to automatically show readme file in share view

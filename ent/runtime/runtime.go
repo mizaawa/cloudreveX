@@ -18,10 +18,13 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/pointentry"
 	"github.com/cloudreve/Cloudreve/v4/ent/schema"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeorder"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeproduct"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
@@ -403,6 +406,29 @@ func init() {
 	passkey.DefaultUpdatedAt = passkeyDescUpdatedAt.Default.(func() time.Time)
 	// passkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	passkey.UpdateDefaultUpdatedAt = passkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	pointentryMixin := schema.PointEntry{}.Mixin()
+	pointentryMixinHooks0 := pointentryMixin[0].Hooks()
+	pointentry.Hooks[0] = pointentryMixinHooks0[0]
+	pointentryMixinInters0 := pointentryMixin[0].Interceptors()
+	pointentry.Interceptors[0] = pointentryMixinInters0[0]
+	pointentryMixinFields0 := pointentryMixin[0].Fields()
+	_ = pointentryMixinFields0
+	pointentryFields := schema.PointEntry{}.Fields()
+	_ = pointentryFields
+	// pointentryDescCreatedAt is the schema descriptor for created_at field.
+	pointentryDescCreatedAt := pointentryMixinFields0[0].Descriptor()
+	// pointentry.DefaultCreatedAt holds the default value on creation for the created_at field.
+	pointentry.DefaultCreatedAt = pointentryDescCreatedAt.Default.(func() time.Time)
+	// pointentryDescUpdatedAt is the schema descriptor for updated_at field.
+	pointentryDescUpdatedAt := pointentryMixinFields0[1].Descriptor()
+	// pointentry.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	pointentry.DefaultUpdatedAt = pointentryDescUpdatedAt.Default.(func() time.Time)
+	// pointentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	pointentry.UpdateDefaultUpdatedAt = pointentryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// pointentryDescReason is the schema descriptor for reason field.
+	pointentryDescReason := pointentryFields[3].Descriptor()
+	// pointentry.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	pointentry.ReasonValidator = pointentryDescReason.Validators[0].(func(string) error)
 	settingMixin := schema.Setting{}.Mixin()
 	settingMixinHooks0 := settingMixin[0].Hooks()
 	setting.Hooks[0] = settingMixinHooks0[0]
@@ -472,6 +498,110 @@ func init() {
 	storagepolicyDescSettings := storagepolicyFields[10].Descriptor()
 	// storagepolicy.DefaultSettings holds the default value on creation for the settings field.
 	storagepolicy.DefaultSettings = storagepolicyDescSettings.Default.(*types.PolicySetting)
+	storeorderMixin := schema.StoreOrder{}.Mixin()
+	storeorderMixinHooks0 := storeorderMixin[0].Hooks()
+	storeorder.Hooks[0] = storeorderMixinHooks0[0]
+	storeorderMixinInters0 := storeorderMixin[0].Interceptors()
+	storeorder.Interceptors[0] = storeorderMixinInters0[0]
+	storeorderMixinFields0 := storeorderMixin[0].Fields()
+	_ = storeorderMixinFields0
+	storeorderFields := schema.StoreOrder{}.Fields()
+	_ = storeorderFields
+	// storeorderDescCreatedAt is the schema descriptor for created_at field.
+	storeorderDescCreatedAt := storeorderMixinFields0[0].Descriptor()
+	// storeorder.DefaultCreatedAt holds the default value on creation for the created_at field.
+	storeorder.DefaultCreatedAt = storeorderDescCreatedAt.Default.(func() time.Time)
+	// storeorderDescUpdatedAt is the schema descriptor for updated_at field.
+	storeorderDescUpdatedAt := storeorderMixinFields0[1].Descriptor()
+	// storeorder.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	storeorder.DefaultUpdatedAt = storeorderDescUpdatedAt.Default.(func() time.Time)
+	// storeorder.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	storeorder.UpdateDefaultUpdatedAt = storeorderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// storeorderDescOrderKey is the schema descriptor for order_key field.
+	storeorderDescOrderKey := storeorderFields[0].Descriptor()
+	// storeorder.OrderKeyValidator is a validator for the "order_key" field. It is called by the builders before save.
+	storeorder.OrderKeyValidator = storeorderDescOrderKey.Validators[0].(func(string) error)
+	// storeorderDescProduct is the schema descriptor for product field.
+	storeorderDescProduct := storeorderFields[2].Descriptor()
+	// storeorder.DefaultProduct holds the default value on creation for the product field.
+	storeorder.DefaultProduct = storeorderDescProduct.Default.(int)
+	// storeorderDescShareID is the schema descriptor for share_id field.
+	storeorderDescShareID := storeorderFields[3].Descriptor()
+	// storeorder.DefaultShareID holds the default value on creation for the share_id field.
+	storeorder.DefaultShareID = storeorderDescShareID.Default.(int)
+	// storeorderDescSeller is the schema descriptor for seller field.
+	storeorderDescSeller := storeorderFields[4].Descriptor()
+	// storeorder.DefaultSeller holds the default value on creation for the seller field.
+	storeorder.DefaultSeller = storeorderDescSeller.Default.(int)
+	// storeorderDescLabel is the schema descriptor for label field.
+	storeorderDescLabel := storeorderFields[5].Descriptor()
+	// storeorder.LabelValidator is a validator for the "label" field. It is called by the builders before save.
+	storeorder.LabelValidator = storeorderDescLabel.Validators[0].(func(string) error)
+	// storeorderDescKind is the schema descriptor for kind field.
+	storeorderDescKind := storeorderFields[6].Descriptor()
+	// storeorder.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	storeorder.KindValidator = storeorderDescKind.Validators[0].(func(string) error)
+	// storeorderDescState is the schema descriptor for state field.
+	storeorderDescState := storeorderFields[7].Descriptor()
+	// storeorder.StateValidator is a validator for the "state" field. It is called by the builders before save.
+	storeorder.StateValidator = storeorderDescState.Validators[0].(func(string) error)
+	// storeorderDescPrice is the schema descriptor for price field.
+	storeorderDescPrice := storeorderFields[9].Descriptor()
+	// storeorder.DefaultPrice holds the default value on creation for the price field.
+	storeorder.DefaultPrice = storeorderDescPrice.Default.(int64)
+	// storeorderDescDays is the schema descriptor for days field.
+	storeorderDescDays := storeorderFields[10].Descriptor()
+	// storeorder.DefaultDays holds the default value on creation for the days field.
+	storeorder.DefaultDays = storeorderDescDays.Default.(int)
+	storeproductMixin := schema.StoreProduct{}.Mixin()
+	storeproductMixinHooks0 := storeproductMixin[0].Hooks()
+	storeproduct.Hooks[0] = storeproductMixinHooks0[0]
+	storeproductMixinInters0 := storeproductMixin[0].Interceptors()
+	storeproduct.Interceptors[0] = storeproductMixinInters0[0]
+	storeproductMixinFields0 := storeproductMixin[0].Fields()
+	_ = storeproductMixinFields0
+	storeproductFields := schema.StoreProduct{}.Fields()
+	_ = storeproductFields
+	// storeproductDescCreatedAt is the schema descriptor for created_at field.
+	storeproductDescCreatedAt := storeproductMixinFields0[0].Descriptor()
+	// storeproduct.DefaultCreatedAt holds the default value on creation for the created_at field.
+	storeproduct.DefaultCreatedAt = storeproductDescCreatedAt.Default.(func() time.Time)
+	// storeproductDescUpdatedAt is the schema descriptor for updated_at field.
+	storeproductDescUpdatedAt := storeproductMixinFields0[1].Descriptor()
+	// storeproduct.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	storeproduct.DefaultUpdatedAt = storeproductDescUpdatedAt.Default.(func() time.Time)
+	// storeproduct.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	storeproduct.UpdateDefaultUpdatedAt = storeproductDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// storeproductDescName is the schema descriptor for name field.
+	storeproductDescName := storeproductFields[0].Descriptor()
+	// storeproduct.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	storeproduct.NameValidator = func() func(string) error {
+		validators := storeproductDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// storeproductDescKind is the schema descriptor for kind field.
+	storeproductDescKind := storeproductFields[1].Descriptor()
+	// storeproduct.KindValidator is a validator for the "kind" field. It is called by the builders before save.
+	storeproduct.KindValidator = storeproductDescKind.Validators[0].(func(string) error)
+	// storeproductDescDays is the schema descriptor for days field.
+	storeproductDescDays := storeproductFields[3].Descriptor()
+	// storeproduct.DefaultDays holds the default value on creation for the days field.
+	storeproduct.DefaultDays = storeproductDescDays.Default.(int)
+	// storeproductDescActive is the schema descriptor for active field.
+	storeproductDescActive := storeproductFields[5].Descriptor()
+	// storeproduct.DefaultActive holds the default value on creation for the active field.
+	storeproduct.DefaultActive = storeproductDescActive.Default.(bool)
 	taskMixin := schema.Task{}.Mixin()
 	taskMixinHooks0 := taskMixin[0].Hooks()
 	task.Hooks[0] = taskMixinHooks0[0]
@@ -526,6 +656,18 @@ func init() {
 	userDescSettings := userFields[7].Descriptor()
 	// user.DefaultSettings holds the default value on creation for the settings field.
 	user.DefaultSettings = userDescSettings.Default.(*types.UserSetting)
+	// userDescPoints is the schema descriptor for points field.
+	userDescPoints := userFields[9].Descriptor()
+	// user.DefaultPoints holds the default value on creation for the points field.
+	user.DefaultPoints = userDescPoints.Default.(int64)
+	// userDescPreviousGroup is the schema descriptor for previous_group field.
+	userDescPreviousGroup := userFields[10].Descriptor()
+	// user.DefaultPreviousGroup holds the default value on creation for the previous_group field.
+	user.DefaultPreviousGroup = userDescPreviousGroup.Default.(int)
+	// userDescMembershipGroup is the schema descriptor for membership_group field.
+	userDescMembershipGroup := userFields[11].Descriptor()
+	// user.DefaultMembershipGroup holds the default value on creation for the membership_group field.
+	user.DefaultMembershipGroup = userDescMembershipGroup.Default.(int)
 }
 
 const (

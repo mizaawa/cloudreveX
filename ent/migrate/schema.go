@@ -430,6 +430,30 @@ var (
 			},
 		},
 	}
+	// PointEntriesColumns holds the columns for the "point_entries" table.
+	PointEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "account", Type: field.TypeInt},
+		{Name: "order_id", Type: field.TypeInt},
+		{Name: "delta", Type: field.TypeInt64},
+		{Name: "reason", Type: field.TypeString, Size: 24},
+	}
+	// PointEntriesTable holds the schema information for the "point_entries" table.
+	PointEntriesTable = &schema.Table{
+		Name:       "point_entries",
+		Columns:    PointEntriesColumns,
+		PrimaryKey: []*schema.Column{PointEntriesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "pointentry_account_order_id_reason",
+				Unique:  true,
+				Columns: []*schema.Column{PointEntriesColumns[4], PointEntriesColumns[5], PointEntriesColumns[7]},
+			},
+		},
+	}
 	// SettingsColumns holds the columns for the "settings" table.
 	SettingsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -513,6 +537,57 @@ var (
 			},
 		},
 	}
+	// StoreOrdersColumns holds the columns for the "store_orders" table.
+	StoreOrdersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "order_key", Type: field.TypeString, Unique: true, Size: 160},
+		{Name: "buyer", Type: field.TypeInt},
+		{Name: "product", Type: field.TypeInt, Default: 0},
+		{Name: "share_id", Type: field.TypeInt, Default: 0},
+		{Name: "seller", Type: field.TypeInt, Default: 0},
+		{Name: "label", Type: field.TypeString, Size: 255},
+		{Name: "kind", Type: field.TypeString, Size: 16},
+		{Name: "state", Type: field.TypeString, Size: 16},
+		{Name: "value", Type: field.TypeInt64},
+		{Name: "price", Type: field.TypeInt64, Default: 0},
+		{Name: "days", Type: field.TypeInt, Default: 0},
+		{Name: "ends_at", Type: field.TypeTime, Nullable: true},
+	}
+	// StoreOrdersTable holds the schema information for the "store_orders" table.
+	StoreOrdersTable = &schema.Table{
+		Name:       "store_orders",
+		Columns:    StoreOrdersColumns,
+		PrimaryKey: []*schema.Column{StoreOrdersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "storeorder_buyer_state_kind_ends_at",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrdersColumns[5], StoreOrdersColumns[11], StoreOrdersColumns[10], StoreOrdersColumns[15]},
+			},
+		},
+	}
+	// StoreProductsColumns holds the columns for the "store_products" table.
+	StoreProductsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "kind", Type: field.TypeString, Size: 16},
+		{Name: "value", Type: field.TypeInt64},
+		{Name: "days", Type: field.TypeInt, Default: 0},
+		{Name: "price", Type: field.TypeInt64},
+		{Name: "active", Type: field.TypeBool, Default: true},
+	}
+	// StoreProductsTable holds the schema information for the "store_products" table.
+	StoreProductsTable = &schema.Table{
+		Name:       "store_products",
+		Columns:    StoreProductsColumns,
+		PrimaryKey: []*schema.Column{StoreProductsColumns[0]},
+	}
 	// TasksColumns holds the columns for the "tasks" table.
 	TasksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -554,6 +629,10 @@ var (
 		{Name: "two_factor_secret", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
 		{Name: "settings", Type: field.TypeJSON, Nullable: true},
+		{Name: "points", Type: field.TypeInt64, Default: 0},
+		{Name: "previous_group", Type: field.TypeInt, Default: 0},
+		{Name: "membership_group", Type: field.TypeInt, Default: 0},
+		{Name: "membership_until", Type: field.TypeTime, Nullable: true},
 		{Name: "group_users", Type: field.TypeInt},
 	}
 	// UsersTable holds the schema information for the "users" table.
@@ -564,7 +643,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "users_groups_users",
-				Columns:    []*schema.Column{UsersColumns[12]},
+				Columns:    []*schema.Column{UsersColumns[16]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -610,9 +689,12 @@ var (
 		OauthClientsTable,
 		OauthGrantsTable,
 		PasskeysTable,
+		PointEntriesTable,
 		SettingsTable,
 		SharesTable,
 		StoragePoliciesTable,
+		StoreOrdersTable,
+		StoreProductsTable,
 		TasksTable,
 		UsersTable,
 		FileEntitiesTable,

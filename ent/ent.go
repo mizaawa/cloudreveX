@@ -25,9 +25,12 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/pointentry"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeorder"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeproduct"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 )
@@ -103,9 +106,12 @@ func checkColumn(table, column string) error {
 			oauthclient.Table:   oauthclient.ValidColumn,
 			oauthgrant.Table:    oauthgrant.ValidColumn,
 			passkey.Table:       passkey.ValidColumn,
+			pointentry.Table:    pointentry.ValidColumn,
 			setting.Table:       setting.ValidColumn,
 			share.Table:         share.ValidColumn,
 			storagepolicy.Table: storagepolicy.ValidColumn,
+			storeorder.Table:    storeorder.ValidColumn,
+			storeproduct.Table:  storeproduct.ValidColumn,
 			task.Table:          task.ValidColumn,
 			user.Table:          user.ValidColumn,
 		})

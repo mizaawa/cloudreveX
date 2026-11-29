@@ -16,7 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import EditOutlined from "@mui/icons-material/EditOutlined";
-import React, { useContext, useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { getFileInfo } from "../../api/api";

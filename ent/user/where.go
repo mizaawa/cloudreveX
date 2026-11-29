@@ -105,6 +105,26 @@ func GroupUsers(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldGroupUsers, v))
 }
 
+// Points applies equality check predicate on the "points" field. It's identical to PointsEQ.
+func Points(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPoints, v))
+}
+
+// PreviousGroup applies equality check predicate on the "previous_group" field. It's identical to PreviousGroupEQ.
+func PreviousGroup(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPreviousGroup, v))
+}
+
+// MembershipGroup applies equality check predicate on the "membership_group" field. It's identical to MembershipGroupEQ.
+func MembershipGroup(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMembershipGroup, v))
+}
+
+// MembershipUntil applies equality check predicate on the "membership_until" field. It's identical to MembershipUntilEQ.
+func MembershipUntil(v time.Time) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMembershipUntil, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -678,6 +698,176 @@ func GroupUsersIn(vs ...int) predicate.User {
 // GroupUsersNotIn applies the NotIn predicate on the "group_users" field.
 func GroupUsersNotIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldGroupUsers, vs...))
+}
+
+// PointsEQ applies the EQ predicate on the "points" field.
+func PointsEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPoints, v))
+}
+
+// PointsNEQ applies the NEQ predicate on the "points" field.
+func PointsNEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldPoints, v))
+}
+
+// PointsIn applies the In predicate on the "points" field.
+func PointsIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldPoints, vs...))
+}
+
+// PointsNotIn applies the NotIn predicate on the "points" field.
+func PointsNotIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldPoints, vs...))
+}
+
+// PointsGT applies the GT predicate on the "points" field.
+func PointsGT(v int64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldPoints, v))
+}
+
+// PointsGTE applies the GTE predicate on the "points" field.
+func PointsGTE(v int64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldPoints, v))
+}
+
+// PointsLT applies the LT predicate on the "points" field.
+func PointsLT(v int64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldPoints, v))
+}
+
+// PointsLTE applies the LTE predicate on the "points" field.
+func PointsLTE(v int64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldPoints, v))
+}
+
+// PreviousGroupEQ applies the EQ predicate on the "previous_group" field.
+func PreviousGroupEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPreviousGroup, v))
+}
+
+// PreviousGroupNEQ applies the NEQ predicate on the "previous_group" field.
+func PreviousGroupNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldPreviousGroup, v))
+}
+
+// PreviousGroupIn applies the In predicate on the "previous_group" field.
+func PreviousGroupIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldPreviousGroup, vs...))
+}
+
+// PreviousGroupNotIn applies the NotIn predicate on the "previous_group" field.
+func PreviousGroupNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldPreviousGroup, vs...))
+}
+
+// PreviousGroupGT applies the GT predicate on the "previous_group" field.
+func PreviousGroupGT(v int) predicate.User {
+	return predicate.User(sql.FieldGT(FieldPreviousGroup, v))
+}
+
+// PreviousGroupGTE applies the GTE predicate on the "previous_group" field.
+func PreviousGroupGTE(v int) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldPreviousGroup, v))
+}
+
+// PreviousGroupLT applies the LT predicate on the "previous_group" field.
+func PreviousGroupLT(v int) predicate.User {
+	return predicate.User(sql.FieldLT(FieldPreviousGroup, v))
+}
+
+// PreviousGroupLTE applies the LTE predicate on the "previous_group" field.
+func PreviousGroupLTE(v int) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldPreviousGroup, v))
+}
+
+// MembershipGroupEQ applies the EQ predicate on the "membership_group" field.
+func MembershipGroupEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMembershipGroup, v))
+}
+
+// MembershipGroupNEQ applies the NEQ predicate on the "membership_group" field.
+func MembershipGroupNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldMembershipGroup, v))
+}
+
+// MembershipGroupIn applies the In predicate on the "membership_group" field.
+func MembershipGroupIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldMembershipGroup, vs...))
+}
+
+// MembershipGroupNotIn applies the NotIn predicate on the "membership_group" field.
+func MembershipGroupNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldMembershipGroup, vs...))
+}
+
+// MembershipGroupGT applies the GT predicate on the "membership_group" field.
+func MembershipGroupGT(v int) predicate.User {
+	return predicate.User(sql.FieldGT(FieldMembershipGroup, v))
+}
+
+// MembershipGroupGTE applies the GTE predicate on the "membership_group" field.
+func MembershipGroupGTE(v int) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldMembershipGroup, v))
+}
+
+// MembershipGroupLT applies the LT predicate on the "membership_group" field.
+func MembershipGroupLT(v int) predicate.User {
+	return predicate.User(sql.FieldLT(FieldMembershipGroup, v))
+}
+
+// MembershipGroupLTE applies the LTE predicate on the "membership_group" field.
+func MembershipGroupLTE(v int) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldMembershipGroup, v))
+}
+
+// MembershipUntilEQ applies the EQ predicate on the "membership_until" field.
+func MembershipUntilEQ(v time.Time) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMembershipUntil, v))
+}
+
+// MembershipUntilNEQ applies the NEQ predicate on the "membership_until" field.
+func MembershipUntilNEQ(v time.Time) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldMembershipUntil, v))
+}
+
+// MembershipUntilIn applies the In predicate on the "membership_until" field.
+func MembershipUntilIn(vs ...time.Time) predicate.User {
+	return predicate.User(sql.FieldIn(FieldMembershipUntil, vs...))
+}
+
+// MembershipUntilNotIn applies the NotIn predicate on the "membership_until" field.
+func MembershipUntilNotIn(vs ...time.Time) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldMembershipUntil, vs...))
+}
+
+// MembershipUntilGT applies the GT predicate on the "membership_until" field.
+func MembershipUntilGT(v time.Time) predicate.User {
+	return predicate.User(sql.FieldGT(FieldMembershipUntil, v))
+}
+
+// MembershipUntilGTE applies the GTE predicate on the "membership_until" field.
+func MembershipUntilGTE(v time.Time) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldMembershipUntil, v))
+}
+
+// MembershipUntilLT applies the LT predicate on the "membership_until" field.
+func MembershipUntilLT(v time.Time) predicate.User {
+	return predicate.User(sql.FieldLT(FieldMembershipUntil, v))
+}
+
+// MembershipUntilLTE applies the LTE predicate on the "membership_until" field.
+func MembershipUntilLTE(v time.Time) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldMembershipUntil, v))
+}
+
+// MembershipUntilIsNil applies the IsNil predicate on the "membership_until" field.
+func MembershipUntilIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldMembershipUntil))
+}
+
+// MembershipUntilNotNil applies the NotNil predicate on the "membership_until" field.
+func MembershipUntilNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldMembershipUntil))
 }
 
 // HasGroup applies the HasEdge predicate on the "group" edge.

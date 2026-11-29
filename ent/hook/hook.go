@@ -165,6 +165,18 @@ func (f PasskeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PasskeyMutation", m)
 }
 
+// The PointEntryFunc type is an adapter to allow the use of ordinary
+// function as PointEntry mutator.
+type PointEntryFunc func(context.Context, *ent.PointEntryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PointEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PointEntryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PointEntryMutation", m)
+}
+
 // The SettingFunc type is an adapter to allow the use of ordinary
 // function as Setting mutator.
 type SettingFunc func(context.Context, *ent.SettingMutation) (ent.Value, error)
@@ -199,6 +211,30 @@ func (f StoragePolicyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StoragePolicyMutation", m)
+}
+
+// The StoreOrderFunc type is an adapter to allow the use of ordinary
+// function as StoreOrder mutator.
+type StoreOrderFunc func(context.Context, *ent.StoreOrderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StoreOrderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StoreOrderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StoreOrderMutation", m)
+}
+
+// The StoreProductFunc type is an adapter to allow the use of ordinary
+// function as StoreProduct mutator.
+type StoreProductFunc func(context.Context, *ent.StoreProductMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StoreProductFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StoreProductMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StoreProductMutation", m)
 }
 
 // The TaskFunc type is an adapter to allow the use of ordinary

@@ -873,6 +873,8 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 		// 需要登录保护的
 		auth := v4.Group("")
 		auth.Use(middleware.LoginRequired())
+		initStoreRoutes(auth)
+		v4.POST("store/settlement", storeHandler(storeSettlement))
 		{
 			auth.GET("file/policy-options/:id", middleware.RequiredScopes(types.ScopeFilesRead), controllers.PoolOptions)
 			auth.GET("file/policy-options", middleware.RequiredScopes(types.ScopeFilesRead), controllers.GroupStoragePolicies)
@@ -882,6 +884,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 			// 管理
 			admin := auth.Group("admin", middleware.IsAdmin())
 			admin.Use(middleware.RequiredScopes(types.ScopeAdminRead), middleware.AuditAdminMutation)
+			initAdminStoreRoutes(admin)
 			{
 				admin.GET("abuse", controllers.ModerationQueue)
 				admin.PATCH("abuse/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.ReviewAbuse)

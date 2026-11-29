@@ -1,12 +1,17 @@
 package middleware
 
 import (
-	"github.com/cloudreve/Cloudreve/v4/application/dependency"
-	"github.com/cloudreve/Cloudreve/v4/pkg/util"
-	"github.com/gin-gonic/gin"
+	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
+	"time"
+
+	"github.com/cloudreve/Cloudreve/v4/application/dependency"
+	"github.com/cloudreve/Cloudreve/v4/pkg/util"
+	"github.com/gin-gonic/gin"
 )
 
 // FrontendFileHandler 前端静态文件处理
@@ -29,6 +34,7 @@ func FrontendFileHandler(dep dependency.Dep) gin.HandlerFunc {
 		return ignoreFunc
 	}
 
+	defer file.Close()
 	fileContentBytes, err := io.ReadAll(file)
 	if err != nil {
 		l.Warning("Cannot read static file \"index.html\", it might affect the display of the homepage.")
@@ -73,9 +79,12 @@ func FrontendFileHandler(dep dependency.Dep) gin.HandlerFunc {
 			return
 		}
 
-		if path == "/sw.js" || strings.HasPrefix(path, "/locales/") {
-			c.Header("Cache-Control", "public, no-cache")
-		} else if strings.HasPrefix(path, "/assets/") {
+		if path == "/sw.js" || path == "/version.json" || (strings.HasPrefix(path, "/locales/") && strings.HasSuffix(path, ".json")) {
+			serveMutableFrontendAsset(c.Writer, c.Request, fs)
+			c.Abort()
+			return
+		}
+		if strings.HasPrefix(path, "/assets/") {
 			c.Header("Cache-Control", "public, max-age=31536000")
 		}
 
@@ -83,4 +92,23 @@ func FrontendFileHandler(dep dependency.Dep) gin.HandlerFunc {
 		fileServer.ServeHTTP(c.Writer, c.Request)
 		c.Abort()
 	}
+}
+
+// These URLs do not include a content hash. Embedded file timestamps reflect the Git
+// revision, so two different asset bundles from one checkout can have identical dates.
+func serveMutableFrontendAsset(w http.ResponseWriter, r *http.Request, fs http.FileSystem) {
+	file, err := fs.Open(r.URL.Path)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer file.Close()
+	data, err := io.ReadAll(file)
+	if err != nil {
+		http.Error(w, "Static resource unavailable", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Cache-Control", "public, no-cache")
+	w.Header().Set("ETag", fmt.Sprintf(`"%x"`, sha256.Sum256(data)))
+	http.ServeContent(w, r, r.URL.Path, time.Time{}, bytes.NewReader(data))
 }

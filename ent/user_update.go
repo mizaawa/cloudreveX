@@ -213,6 +213,89 @@ func (uu *UserUpdate) SetNillableGroupUsers(i *int) *UserUpdate {
 	return uu
 }
 
+// SetPoints sets the "points" field.
+func (uu *UserUpdate) SetPoints(i int64) *UserUpdate {
+	uu.mutation.ResetPoints()
+	uu.mutation.SetPoints(i)
+	return uu
+}
+
+// SetNillablePoints sets the "points" field if the given value is not nil.
+func (uu *UserUpdate) SetNillablePoints(i *int64) *UserUpdate {
+	if i != nil {
+		uu.SetPoints(*i)
+	}
+	return uu
+}
+
+// AddPoints adds i to the "points" field.
+func (uu *UserUpdate) AddPoints(i int64) *UserUpdate {
+	uu.mutation.AddPoints(i)
+	return uu
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (uu *UserUpdate) SetPreviousGroup(i int) *UserUpdate {
+	uu.mutation.ResetPreviousGroup()
+	uu.mutation.SetPreviousGroup(i)
+	return uu
+}
+
+// SetNillablePreviousGroup sets the "previous_group" field if the given value is not nil.
+func (uu *UserUpdate) SetNillablePreviousGroup(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetPreviousGroup(*i)
+	}
+	return uu
+}
+
+// AddPreviousGroup adds i to the "previous_group" field.
+func (uu *UserUpdate) AddPreviousGroup(i int) *UserUpdate {
+	uu.mutation.AddPreviousGroup(i)
+	return uu
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (uu *UserUpdate) SetMembershipGroup(i int) *UserUpdate {
+	uu.mutation.ResetMembershipGroup()
+	uu.mutation.SetMembershipGroup(i)
+	return uu
+}
+
+// SetNillableMembershipGroup sets the "membership_group" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableMembershipGroup(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetMembershipGroup(*i)
+	}
+	return uu
+}
+
+// AddMembershipGroup adds i to the "membership_group" field.
+func (uu *UserUpdate) AddMembershipGroup(i int) *UserUpdate {
+	uu.mutation.AddMembershipGroup(i)
+	return uu
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (uu *UserUpdate) SetMembershipUntil(t time.Time) *UserUpdate {
+	uu.mutation.SetMembershipUntil(t)
+	return uu
+}
+
+// SetNillableMembershipUntil sets the "membership_until" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableMembershipUntil(t *time.Time) *UserUpdate {
+	if t != nil {
+		uu.SetMembershipUntil(*t)
+	}
+	return uu
+}
+
+// ClearMembershipUntil clears the value of the "membership_until" field.
+func (uu *UserUpdate) ClearMembershipUntil() *UserUpdate {
+	uu.mutation.ClearMembershipUntil()
+	return uu
+}
+
 // SetGroupID sets the "group" edge to the Group entity by ID.
 func (uu *UserUpdate) SetGroupID(id int) *UserUpdate {
 	uu.mutation.SetGroupID(id)
@@ -647,6 +730,30 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if uu.mutation.SettingsCleared() {
 		_spec.ClearField(user.FieldSettings, field.TypeJSON)
+	}
+	if value, ok := uu.mutation.Points(); ok {
+		_spec.SetField(user.FieldPoints, field.TypeInt64, value)
+	}
+	if value, ok := uu.mutation.AddedPoints(); ok {
+		_spec.AddField(user.FieldPoints, field.TypeInt64, value)
+	}
+	if value, ok := uu.mutation.PreviousGroup(); ok {
+		_spec.SetField(user.FieldPreviousGroup, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedPreviousGroup(); ok {
+		_spec.AddField(user.FieldPreviousGroup, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.MembershipGroup(); ok {
+		_spec.SetField(user.FieldMembershipGroup, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedMembershipGroup(); ok {
+		_spec.AddField(user.FieldMembershipGroup, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.MembershipUntil(); ok {
+		_spec.SetField(user.FieldMembershipUntil, field.TypeTime, value)
+	}
+	if uu.mutation.MembershipUntilCleared() {
+		_spec.ClearField(user.FieldMembershipUntil, field.TypeTime)
 	}
 	if uu.mutation.GroupCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1232,6 +1339,89 @@ func (uuo *UserUpdateOne) SetNillableGroupUsers(i *int) *UserUpdateOne {
 	return uuo
 }
 
+// SetPoints sets the "points" field.
+func (uuo *UserUpdateOne) SetPoints(i int64) *UserUpdateOne {
+	uuo.mutation.ResetPoints()
+	uuo.mutation.SetPoints(i)
+	return uuo
+}
+
+// SetNillablePoints sets the "points" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillablePoints(i *int64) *UserUpdateOne {
+	if i != nil {
+		uuo.SetPoints(*i)
+	}
+	return uuo
+}
+
+// AddPoints adds i to the "points" field.
+func (uuo *UserUpdateOne) AddPoints(i int64) *UserUpdateOne {
+	uuo.mutation.AddPoints(i)
+	return uuo
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (uuo *UserUpdateOne) SetPreviousGroup(i int) *UserUpdateOne {
+	uuo.mutation.ResetPreviousGroup()
+	uuo.mutation.SetPreviousGroup(i)
+	return uuo
+}
+
+// SetNillablePreviousGroup sets the "previous_group" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillablePreviousGroup(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetPreviousGroup(*i)
+	}
+	return uuo
+}
+
+// AddPreviousGroup adds i to the "previous_group" field.
+func (uuo *UserUpdateOne) AddPreviousGroup(i int) *UserUpdateOne {
+	uuo.mutation.AddPreviousGroup(i)
+	return uuo
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (uuo *UserUpdateOne) SetMembershipGroup(i int) *UserUpdateOne {
+	uuo.mutation.ResetMembershipGroup()
+	uuo.mutation.SetMembershipGroup(i)
+	return uuo
+}
+
+// SetNillableMembershipGroup sets the "membership_group" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableMembershipGroup(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetMembershipGroup(*i)
+	}
+	return uuo
+}
+
+// AddMembershipGroup adds i to the "membership_group" field.
+func (uuo *UserUpdateOne) AddMembershipGroup(i int) *UserUpdateOne {
+	uuo.mutation.AddMembershipGroup(i)
+	return uuo
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (uuo *UserUpdateOne) SetMembershipUntil(t time.Time) *UserUpdateOne {
+	uuo.mutation.SetMembershipUntil(t)
+	return uuo
+}
+
+// SetNillableMembershipUntil sets the "membership_until" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableMembershipUntil(t *time.Time) *UserUpdateOne {
+	if t != nil {
+		uuo.SetMembershipUntil(*t)
+	}
+	return uuo
+}
+
+// ClearMembershipUntil clears the value of the "membership_until" field.
+func (uuo *UserUpdateOne) ClearMembershipUntil() *UserUpdateOne {
+	uuo.mutation.ClearMembershipUntil()
+	return uuo
+}
+
 // SetGroupID sets the "group" edge to the Group entity by ID.
 func (uuo *UserUpdateOne) SetGroupID(id int) *UserUpdateOne {
 	uuo.mutation.SetGroupID(id)
@@ -1696,6 +1886,30 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	}
 	if uuo.mutation.SettingsCleared() {
 		_spec.ClearField(user.FieldSettings, field.TypeJSON)
+	}
+	if value, ok := uuo.mutation.Points(); ok {
+		_spec.SetField(user.FieldPoints, field.TypeInt64, value)
+	}
+	if value, ok := uuo.mutation.AddedPoints(); ok {
+		_spec.AddField(user.FieldPoints, field.TypeInt64, value)
+	}
+	if value, ok := uuo.mutation.PreviousGroup(); ok {
+		_spec.SetField(user.FieldPreviousGroup, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedPreviousGroup(); ok {
+		_spec.AddField(user.FieldPreviousGroup, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.MembershipGroup(); ok {
+		_spec.SetField(user.FieldMembershipGroup, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedMembershipGroup(); ok {
+		_spec.AddField(user.FieldMembershipGroup, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.MembershipUntil(); ok {
+		_spec.SetField(user.FieldMembershipUntil, field.TypeTime, value)
+	}
+	if uuo.mutation.MembershipUntilCleared() {
+		_spec.ClearField(user.FieldMembershipUntil, field.TypeTime)
 	}
 	if uuo.mutation.GroupCleared() {
 		edge := &sqlgraph.EdgeSpec{

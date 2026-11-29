@@ -38,7 +38,18 @@ func NewShareNavigator(u *ent.User, fileClient inventory.FileClient, shareClient
 		shareClient: shareClient,
 		config:      config,
 	}
-	n.baseNavigator = newBaseNavigator(fileClient, defaultFilter, u, hasher, config)
+	n.baseNavigator = newBaseNavigator(fileClient, func(ctx context.Context, f *File) (*File, bool) {
+		if f.IsSymbolic() || n.mask(f) == 0 {
+			return nil, false
+		}
+		for p := f.Parent; p != nil && p != n.shareRoot; p = p.Parent {
+			if n.mask(p)&types.AccessList == 0 {
+				return nil, false
+			}
+		}
+		f.CapabilitiesBs = n.caps(f)
+		return defaultFilter(ctx, f)
+	}, u, hasher, config)
 	return n
 }
 
@@ -57,6 +68,7 @@ type (
 		share           *ent.Share
 		owner           *ent.User
 		disableRecycle  bool
+		anonymousWrites bool
 		persist         func()
 	}
 
@@ -125,12 +137,35 @@ func (n *shareNavigator) Root(ctx context.Context, path *fs.URI) (*File, error) 
 	}
 
 	n.owner = share.Edges.User
+	if n.owner.MembershipUntil != nil {
+		n.owner, err = inventory.NewUserClient(n.shareClient.GetClient()).GetActiveByID(ctx, n.owner.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
 
 	// Check password
 	if share.Password != "" && share.Password != path.Password() {
 		return nil, ErrShareIncorrectPassword
 	}
 
+	if share.Props != nil && share.Props.Price > 0 && n.user.ID != n.owner.ID {
+		b, e := inventory.HasPurchasedShare(ctx, n.shareClient.GetClient(), n.user.ID, share.ID)
+		if e != nil {
+			return nil, e
+		}
+		if !b {
+			return nil, ErrNotPurchased
+		}
+	}
+	if inventory.IsAnonymousUser(n.user) {
+		settings, e := inventory.ReadStoreRules(ctx, n.shareClient.GetClient())
+		if e != nil {
+			return nil, e
+		}
+		n.anonymousWrites = settings.AnonymousWrites
+	}
+	n.share = share
 	// Share permission setting should overwrite root folder's permission
 	n.shareRoot = newFile(nil, share.Edges.File)
 
@@ -149,7 +184,7 @@ func (n *shareNavigator) Root(ctx context.Context, path *fs.URI) (*File, error) 
 	n.shareRoot.OwnerModel = n.owner
 	n.shareRoot.IsUserRoot = true
 	n.shareRoot.disableView = (share.Props == nil || !share.Props.ShareView) && n.user.ID != n.owner.ID
-	n.shareRoot.CapabilitiesBs = n.Capabilities(false).Capability
+	n.shareRoot.CapabilitiesBs = n.caps(n.shareRoot)
 
 	// Check if any ancestors is deleted
 	if ownerRoot.Name() != inventory.RootFolderName {
@@ -188,6 +223,9 @@ func (n *shareNavigator) To(ctx context.Context, path *fs.URI) (*File, error) {
 		n.shareRoot = root
 	}
 
+	if n.share.Password != path.Password() {
+		return nil, ErrShareIncorrectPassword
+	}
 	elements := path.Elements()
 
 	if n.singleFileShare {
@@ -215,6 +253,9 @@ func (n *shareNavigator) To(ctx context.Context, path *fs.URI) (*File, error) {
 	current, lastAncestor := n.shareRoot, n.shareRoot
 	var err error
 	for index, element := range elements {
+		if n.mask(current)&(types.AccessList|types.AccessCreate) == 0 {
+			return nil, ErrPermissionDenied
+		}
 		lastAncestor = current
 		current, err = n.walkNext(ctx, current, element, index == len(elements)-1)
 		if err != nil {
@@ -231,10 +272,17 @@ func (n *shareNavigator) walkNext(ctx context.Context, root *File, next string, 
 		return nil, err
 	}
 
+	if nextFile.IsSymbolic() || n.mask(nextFile) == 0 {
+		return nil, ErrPermissionDenied
+	}
+	nextFile.CapabilitiesBs = n.caps(nextFile)
 	return nextFile, nil
 }
 
 func (n *shareNavigator) Children(ctx context.Context, parent *File, args *ListArgs) (*ListResult, error) {
+	if n.mask(parent)&types.AccessList == 0 {
+		return nil, ErrPermissionDenied
+	}
 	if n.singleFileShare {
 		file, err := n.latestSharedSingleFile(ctx)
 		if err != nil {
@@ -260,6 +308,7 @@ func (n *shareNavigator) latestSharedSingleFile(ctx context.Context) (*File, err
 
 		f := newFile(n.shareRoot, file)
 		f.OwnerModel = n.shareRoot.OwnerModel
+		f.CapabilitiesBs = n.caps(f)
 
 		return f, nil
 	}
@@ -316,7 +365,26 @@ func (n *shareNavigator) ExecuteHook(ctx context.Context, hookType fs.HookType, 
 }
 
 func (n *shareNavigator) Walk(ctx context.Context, levelFiles []*File, limit, depth int, f WalkFunc) error {
-	return n.baseNavigator.walk(ctx, levelFiles, limit, depth, f)
+	// Recursive reads must not expose inaccessible descendants. The synthetic
+	// root of a single-file share is never a walkable owner folder.
+	for _, item := range levelFiles {
+		if (n.singleFileShare && item == n.shareRoot) || n.mask(item)&types.AccessRead == 0 {
+			return ErrPermissionDenied
+		}
+	}
+	return n.baseNavigator.walk(ctx, levelFiles, limit, depth, func(items []*File, level int) error {
+		for _, item := range items {
+			if n.mask(item)&types.AccessRead == 0 {
+				return ErrPermissionDenied
+			}
+			for p := item.Parent; p != nil && p != n.shareRoot.Parent; p = p.Parent {
+				if n.mask(p)&types.AccessList == 0 {
+					return ErrPermissionDenied
+				}
+			}
+		}
+		return f(items, level)
+	})
 }
 
 func (n *shareNavigator) GetView(ctx context.Context, file *File) *types.ExplorerView {

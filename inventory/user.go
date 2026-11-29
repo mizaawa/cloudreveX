@@ -439,25 +439,25 @@ func (c *userClient) Create(ctx context.Context, args *NewUserArgs) (*ent.User, 
 }
 
 func (c *userClient) GetByEmail(ctx context.Context, email string) (*ent.User, error) {
-	return withUserEagerLoading(ctx, c.client.User.Query().Where(user.EmailEqualFold(email))).First(ctx)
+	return c.withLiveMembership(ctx, withUserEagerLoading(ctx, c.client.User.Query().Where(user.EmailEqualFold(email))))
 }
 
 func (c *userClient) GetByID(ctx context.Context, id int) (*ent.User, error) {
-	return withUserEagerLoading(ctx, c.client.User.Query().Where(user.ID(id))).First(ctx)
+	return c.withLiveMembership(ctx, withUserEagerLoading(ctx, c.client.User.Query().Where(user.ID(id))))
 }
 
 func (c *userClient) GetActiveByID(ctx context.Context, id int) (*ent.User, error) {
-	return withUserEagerLoading(
+	return c.withLiveMembership(ctx, withUserEagerLoading(
 		ctx,
 		c.client.User.Query().
 			Where(user.ID(id)).
 			Where(user.StatusEQ(user.StatusActive)),
-	).First(ctx)
+	))
 }
 
 func (c *userClient) GetActiveByDavAccount(ctx context.Context, email, pwd string) (*ent.User, error) {
 	ctx = context.WithValue(ctx, LoadUserGroup{}, true)
-	return withUserEagerLoading(
+	return c.withLiveMembership(ctx, withUserEagerLoading(
 		ctx,
 		c.client.User.Query().
 			Where(user.EmailEqualFold(email)).
@@ -465,7 +465,7 @@ func (c *userClient) GetActiveByDavAccount(ctx context.Context, email, pwd strin
 			WithDavAccounts(func(q *ent.DavAccountQuery) {
 				q.Where(davaccount.Password(pwd))
 			}),
-	).First(ctx)
+	))
 }
 
 func (c *userClient) GetLoginUserByID(ctx context.Context, uid int) (*ent.User, error) {

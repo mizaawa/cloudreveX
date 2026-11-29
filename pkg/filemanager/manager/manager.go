@@ -79,6 +79,7 @@ type (
 		CastStoragePolicyOnSlave(ctx context.Context, policy *ent.StoragePolicy) *ent.StoragePolicy
 		// GetStorageDriver gets storage driver for given policy
 		GetStorageDriver(ctx context.Context, policy *ent.StoragePolicy) (driver.Handler, error)
+		PatchAccess(ctx context.Context, uri *fs.URI, access *types.AccessRules) error
 		// PatchView patches the view setting of a file
 		PatchView(ctx context.Context, uri *fs.URI, view *types.ExplorerView) error
 	}
@@ -122,6 +123,8 @@ type (
 		RemainDownloads int
 		Expire          *time.Time
 		ShareView       bool
+		Price           *int64
+		Access          *types.AccessRules
 		ShowReadMe      bool
 	}
 

@@ -318,21 +318,24 @@ type Entity struct {
 }
 
 type Share struct {
-	ID                string          `json:"id"`
-	Name              string          `json:"name,omitempty"`
-	RemainDownloads   *int            `json:"remain_downloads,omitempty"`
-	Visited           int             `json:"visited"`
-	Downloaded        int             `json:"downloaded,omitempty"`
-	Expires           *time.Time      `json:"expires,omitempty"`
-	Unlocked          bool            `json:"unlocked"`
-	PasswordProtected bool            `json:"password_protected,omitempty"`
-	SourceType        *types.FileType `json:"source_type,omitempty"`
-	Owner             user.User       `json:"owner"`
-	CreatedAt         time.Time       `json:"created_at,omitempty"`
-	Expired           bool            `json:"expired"`
-	Url               string          `json:"url"`
-	ShowReadMe        bool            `json:"show_readme,omitempty"`
-	Size              int64           `json:"size"`
+	Price             int64              `json:"price,omitempty"`
+	Purchased         bool               `json:"purchased,omitempty"`
+	Access            *types.AccessRules `json:"access,omitempty"`
+	ID                string             `json:"id"`
+	Name              string             `json:"name,omitempty"`
+	RemainDownloads   *int               `json:"remain_downloads,omitempty"`
+	Visited           int                `json:"visited"`
+	Downloaded        int                `json:"downloaded,omitempty"`
+	Expires           *time.Time         `json:"expires,omitempty"`
+	Unlocked          bool               `json:"unlocked"`
+	PasswordProtected bool               `json:"password_protected,omitempty"`
+	SourceType        *types.FileType    `json:"source_type,omitempty"`
+	Owner             user.User          `json:"owner"`
+	CreatedAt         time.Time          `json:"created_at,omitempty"`
+	Expired           bool               `json:"expired"`
+	Url               string             `json:"url"`
+	ShowReadMe        bool               `json:"show_readme,omitempty"`
+	Size              int64              `json:"size"`
 
 	// Only viewable by owner
 	IsPrivate bool   `json:"is_private,omitempty"`
@@ -374,7 +377,14 @@ func BuildShare(ctx context.Context, s *ent.Share, base *url.URL, hasher hashid.
 		}
 	}
 
+	if s.Props != nil && unlocked {
+		res.Price = s.Props.Price
+	}
 	if requester.ID == owner.ID {
+		if s.Props != nil {
+			res.Access = s.Props.Access
+		}
+		res.Purchased = true
 		res.IsPrivate = s.Password != ""
 		res.ShareView = s.Props != nil && s.Props.ShareView
 	}
@@ -385,7 +395,11 @@ func BuildShare(ctx context.Context, s *ent.Share, base *url.URL, hasher hashid.
 func BuildListResponse(ctx context.Context, u *ent.User, parent fs.File, res *fs.ListFileResult, hasher hashid.Encoder) *ListResponse {
 	r := &ListResponse{
 		Files: lo.Map(res.Files, func(f fs.File, index int) FileResponse {
-			return *BuildFileResponse(ctx, u, f, hasher, res.Props.Capability)
+			cap := res.Props.Capability
+			if f.Uri(false).FileSystem() == "share" {
+				cap = f.Capabilities()
+			}
+			return *BuildFileResponse(ctx, u, f, hasher, cap)
 		}),
 		Pagination:            res.Pagination,
 		Props:                 res.Props,

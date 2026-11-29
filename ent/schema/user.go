@@ -36,6 +36,10 @@ func (User) Fields() []ent.Field {
 			Default(&types.UserSetting{}).
 			Optional(),
 		field.Int("group_users"),
+		field.Int64("points").Default(0),
+		field.Int("previous_group").Default(0),
+		field.Int("membership_group").Default(0),
+		field.Time("membership_until").Optional().Nillable(),
 	}
 }
 

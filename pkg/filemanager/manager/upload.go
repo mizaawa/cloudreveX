@@ -16,6 +16,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/cluster"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
+	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs/dbfs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
 	"github.com/cloudreve/Cloudreve/v4/pkg/queue"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
@@ -184,12 +185,16 @@ func (m *manager) CreateUploadSession(ctx context.Context, req *fs.UploadRequest
 }
 
 func (m *manager) ConfirmUploadSession(ctx context.Context, session *fs.UploadSession, chunkIndex int) (fs.File, error) {
-	// Get placeholder file
+	// Get placeholder file, rechecking write permission on each chunk.
+	ctx = dbfs.UploadAccess(ctx, session)
 	file, err := m.fs.Get(ctx, session.Props.Uri)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get placeholder file: %w", err)
 	}
 
+	if file.ID() != session.FileID {
+		return nil, fs.ErrPathNotExist
+	}
 	// Confirm locks on placeholder file
 	if session.LockToken != "" {
 		release, ls, err := m.fs.ConfirmLock(ctx, file, file.Uri(false), session.LockToken)

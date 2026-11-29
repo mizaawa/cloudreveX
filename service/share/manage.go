@@ -20,13 +20,15 @@ import (
 type (
 	// ShareCreateService 创建新分享服务
 	ShareCreateService struct {
-		Uri             string `json:"uri" binding:"required"`
-		IsPrivate       bool   `json:"is_private"`
-		Password        string `json:"password" binding:"omitempty,max=32,alphanum"`
-		RemainDownloads int    `json:"downloads"`
-		Expire          int    `json:"expire"`
-		ShareView       bool   `json:"share_view"`
-		ShowReadMe      bool   `json:"show_readme"`
+		Uri             string             `json:"uri" binding:"required"`
+		IsPrivate       bool               `json:"is_private"`
+		Password        string             `json:"password" binding:"omitempty,max=32,alphanum"`
+		RemainDownloads int                `json:"downloads"`
+		Expire          int                `json:"expire"`
+		Price           *int64             `json:"price" binding:"omitempty,min=0,max=1000000000"`
+		Access          *types.AccessRules `json:"access"`
+		ShareView       bool               `json:"share_view"`
+		ShowReadMe      bool               `json:"show_readme"`
 	}
 	ShareCreateParamCtx struct{}
 
@@ -82,6 +84,9 @@ func (service *ShareCreateService) Upsert(c *gin.Context, existed int) (string, 
 		*expires = time.Now().Add(time.Duration(service.Expire) * time.Second)
 	}
 
+	if !service.Access.Valid() {
+		return "", serializer.NewError(serializer.CodeParamErr, "Invalid share permissions", nil)
+	}
 	share, err := m.CreateOrUpdateShare(c, uri, &manager.CreateShareArgs{
 		IsPrivate:       service.IsPrivate,
 		Password:        service.Password,
@@ -90,6 +95,7 @@ func (service *ShareCreateService) Upsert(c *gin.Context, existed int) (string, 
 		ExistedShareID:  existed,
 		ShareView:       service.ShareView,
 		ShowReadMe:      service.ShowReadMe,
+		Price:           service.Price, Access: service.Access,
 	})
 	if err != nil {
 		return "", err

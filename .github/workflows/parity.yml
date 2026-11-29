@@ -1,7 +1,10 @@
 name: CloudreveX checks
 on: [push, pull_request]
 permissions: {contents: read}
-env: {VERSION: 4.19.1-cloudrevex.parity}
+env:
+  VERSION: 4.19.1-cloudrevex.market.2
+  PYTHONUTF8: "1"
+  CLOUDREVEX_TEST_HTTP_TIMEOUT: "100"
 jobs:
   assets:
     runs-on: ubuntu-latest
@@ -58,9 +61,22 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./.build/smoke-test.ps1 -ExecutablePath ./cloudrevex-test.exe
+      - name: Retain the exact executable exercised by acceptance
+        uses: actions/upload-artifact@v4
+        with:
+          name: 'tested-binary-${{ runner.os }}-${{ github.sha }}'
+          path: cloudrevex-test.exe
+          if-no-files-found: error
+          compression-level: 1
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: 'acceptance-${{ matrix.os }}-${{ github.sha }}', path: tmp/parity-logs/acceptance.json}
+        with:
+          name: 'acceptance-${{ matrix.os }}-${{ github.sha }}'
+          path: |
+            tmp/parity-logs/acceptance.json
+            tmp/parity-logs/market-ui-protocol.json
+            tmp/parity-logs/wallet-layout.json
+            tmp/parity-logs/*.jpg
   upgrades:
     needs: assets
     runs-on: ubuntu-latest

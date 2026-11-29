@@ -41,6 +41,14 @@ const (
 	FieldSettings = "settings"
 	// FieldGroupUsers holds the string denoting the group_users field in the database.
 	FieldGroupUsers = "group_users"
+	// FieldPoints holds the string denoting the points field in the database.
+	FieldPoints = "points"
+	// FieldPreviousGroup holds the string denoting the previous_group field in the database.
+	FieldPreviousGroup = "previous_group"
+	// FieldMembershipGroup holds the string denoting the membership_group field in the database.
+	FieldMembershipGroup = "membership_group"
+	// FieldMembershipUntil holds the string denoting the membership_until field in the database.
+	FieldMembershipUntil = "membership_until"
 	// EdgeGroup holds the string denoting the group edge name in mutations.
 	EdgeGroup = "group"
 	// EdgeFiles holds the string denoting the files edge name in mutations.
@@ -141,6 +149,10 @@ var Columns = []string{
 	FieldAvatar,
 	FieldSettings,
 	FieldGroupUsers,
+	FieldPoints,
+	FieldPreviousGroup,
+	FieldMembershipGroup,
+	FieldMembershipUntil,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -175,6 +187,12 @@ var (
 	DefaultStorage int64
 	// DefaultSettings holds the default value on creation for the "settings" field.
 	DefaultSettings *types.UserSetting
+	// DefaultPoints holds the default value on creation for the "points" field.
+	DefaultPoints int64
+	// DefaultPreviousGroup holds the default value on creation for the "previous_group" field.
+	DefaultPreviousGroup int
+	// DefaultMembershipGroup holds the default value on creation for the "membership_group" field.
+	DefaultMembershipGroup int
 )
 
 // Status defines the type for the "status" enum field.
@@ -266,6 +284,26 @@ func ByAvatar(opts ...sql.OrderTermOption) OrderOption {
 // ByGroupUsers orders the results by the group_users field.
 func ByGroupUsers(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGroupUsers, opts...).ToFunc()
+}
+
+// ByPoints orders the results by the points field.
+func ByPoints(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPoints, opts...).ToFunc()
+}
+
+// ByPreviousGroup orders the results by the previous_group field.
+func ByPreviousGroup(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousGroup, opts...).ToFunc()
+}
+
+// ByMembershipGroup orders the results by the membership_group field.
+func ByMembershipGroup(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMembershipGroup, opts...).ToFunc()
+}
+
+// ByMembershipUntil orders the results by the membership_until field.
+func ByMembershipUntil(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMembershipUntil, opts...).ToFunc()
 }
 
 // ByGroupField orders the results by group field.

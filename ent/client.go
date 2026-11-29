@@ -28,9 +28,12 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/pointentry"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeorder"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeproduct"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 
@@ -68,12 +71,18 @@ type Client struct {
 	OAuthGrant *OAuthGrantClient
 	// Passkey is the client for interacting with the Passkey builders.
 	Passkey *PasskeyClient
+	// PointEntry is the client for interacting with the PointEntry builders.
+	PointEntry *PointEntryClient
 	// Setting is the client for interacting with the Setting builders.
 	Setting *SettingClient
 	// Share is the client for interacting with the Share builders.
 	Share *ShareClient
 	// StoragePolicy is the client for interacting with the StoragePolicy builders.
 	StoragePolicy *StoragePolicyClient
+	// StoreOrder is the client for interacting with the StoreOrder builders.
+	StoreOrder *StoreOrderClient
+	// StoreProduct is the client for interacting with the StoreProduct builders.
+	StoreProduct *StoreProductClient
 	// Task is the client for interacting with the Task builders.
 	Task *TaskClient
 	// User is the client for interacting with the User builders.
@@ -102,9 +111,12 @@ func (c *Client) init() {
 	c.OAuthClient = NewOAuthClientClient(c.config)
 	c.OAuthGrant = NewOAuthGrantClient(c.config)
 	c.Passkey = NewPasskeyClient(c.config)
+	c.PointEntry = NewPointEntryClient(c.config)
 	c.Setting = NewSettingClient(c.config)
 	c.Share = NewShareClient(c.config)
 	c.StoragePolicy = NewStoragePolicyClient(c.config)
+	c.StoreOrder = NewStoreOrderClient(c.config)
+	c.StoreProduct = NewStoreProductClient(c.config)
 	c.Task = NewTaskClient(c.config)
 	c.User = NewUserClient(c.config)
 }
@@ -212,9 +224,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OAuthClient:   NewOAuthClientClient(cfg),
 		OAuthGrant:    NewOAuthGrantClient(cfg),
 		Passkey:       NewPasskeyClient(cfg),
+		PointEntry:    NewPointEntryClient(cfg),
 		Setting:       NewSettingClient(cfg),
 		Share:         NewShareClient(cfg),
 		StoragePolicy: NewStoragePolicyClient(cfg),
+		StoreOrder:    NewStoreOrderClient(cfg),
+		StoreProduct:  NewStoreProductClient(cfg),
 		Task:          NewTaskClient(cfg),
 		User:          NewUserClient(cfg),
 	}, nil
@@ -249,9 +264,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OAuthClient:   NewOAuthClientClient(cfg),
 		OAuthGrant:    NewOAuthGrantClient(cfg),
 		Passkey:       NewPasskeyClient(cfg),
+		PointEntry:    NewPointEntryClient(cfg),
 		Setting:       NewSettingClient(cfg),
 		Share:         NewShareClient(cfg),
 		StoragePolicy: NewStoragePolicyClient(cfg),
+		StoreOrder:    NewStoreOrderClient(cfg),
+		StoreProduct:  NewStoreProductClient(cfg),
 		Task:          NewTaskClient(cfg),
 		User:          NewUserClient(cfg),
 	}, nil
@@ -285,7 +303,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AbuseReport, c.Activity, c.DavAccount, c.DirectLink, c.Entity, c.File,
 		c.FsEvent, c.Group, c.Metadata, c.Node, c.OAuthClient, c.OAuthGrant, c.Passkey,
-		c.Setting, c.Share, c.StoragePolicy, c.Task, c.User,
+		c.PointEntry, c.Setting, c.Share, c.StoragePolicy, c.StoreOrder,
+		c.StoreProduct, c.Task, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -297,7 +316,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AbuseReport, c.Activity, c.DavAccount, c.DirectLink, c.Entity, c.File,
 		c.FsEvent, c.Group, c.Metadata, c.Node, c.OAuthClient, c.OAuthGrant, c.Passkey,
-		c.Setting, c.Share, c.StoragePolicy, c.Task, c.User,
+		c.PointEntry, c.Setting, c.Share, c.StoragePolicy, c.StoreOrder,
+		c.StoreProduct, c.Task, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -332,12 +352,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OAuthGrant.mutate(ctx, m)
 	case *PasskeyMutation:
 		return c.Passkey.mutate(ctx, m)
+	case *PointEntryMutation:
+		return c.PointEntry.mutate(ctx, m)
 	case *SettingMutation:
 		return c.Setting.mutate(ctx, m)
 	case *ShareMutation:
 		return c.Share.mutate(ctx, m)
 	case *StoragePolicyMutation:
 		return c.StoragePolicy.mutate(ctx, m)
+	case *StoreOrderMutation:
+		return c.StoreOrder.mutate(ctx, m)
+	case *StoreProductMutation:
+		return c.StoreProduct.mutate(ctx, m)
 	case *TaskMutation:
 		return c.Task.mutate(ctx, m)
 	case *UserMutation:
@@ -2453,6 +2479,141 @@ func (c *PasskeyClient) mutate(ctx context.Context, m *PasskeyMutation) (Value, 
 	}
 }
 
+// PointEntryClient is a client for the PointEntry schema.
+type PointEntryClient struct {
+	config
+}
+
+// NewPointEntryClient returns a client for the PointEntry from the given config.
+func NewPointEntryClient(c config) *PointEntryClient {
+	return &PointEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `pointentry.Hooks(f(g(h())))`.
+func (c *PointEntryClient) Use(hooks ...Hook) {
+	c.hooks.PointEntry = append(c.hooks.PointEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `pointentry.Intercept(f(g(h())))`.
+func (c *PointEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PointEntry = append(c.inters.PointEntry, interceptors...)
+}
+
+// Create returns a builder for creating a PointEntry entity.
+func (c *PointEntryClient) Create() *PointEntryCreate {
+	mutation := newPointEntryMutation(c.config, OpCreate)
+	return &PointEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PointEntry entities.
+func (c *PointEntryClient) CreateBulk(builders ...*PointEntryCreate) *PointEntryCreateBulk {
+	return &PointEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PointEntryClient) MapCreateBulk(slice any, setFunc func(*PointEntryCreate, int)) *PointEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PointEntryCreateBulk{err: fmt.Errorf("calling to PointEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PointEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PointEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PointEntry.
+func (c *PointEntryClient) Update() *PointEntryUpdate {
+	mutation := newPointEntryMutation(c.config, OpUpdate)
+	return &PointEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PointEntryClient) UpdateOne(pe *PointEntry) *PointEntryUpdateOne {
+	mutation := newPointEntryMutation(c.config, OpUpdateOne, withPointEntry(pe))
+	return &PointEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PointEntryClient) UpdateOneID(id int) *PointEntryUpdateOne {
+	mutation := newPointEntryMutation(c.config, OpUpdateOne, withPointEntryID(id))
+	return &PointEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PointEntry.
+func (c *PointEntryClient) Delete() *PointEntryDelete {
+	mutation := newPointEntryMutation(c.config, OpDelete)
+	return &PointEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PointEntryClient) DeleteOne(pe *PointEntry) *PointEntryDeleteOne {
+	return c.DeleteOneID(pe.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PointEntryClient) DeleteOneID(id int) *PointEntryDeleteOne {
+	builder := c.Delete().Where(pointentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PointEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for PointEntry.
+func (c *PointEntryClient) Query() *PointEntryQuery {
+	return &PointEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePointEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PointEntry entity by its id.
+func (c *PointEntryClient) Get(ctx context.Context, id int) (*PointEntry, error) {
+	return c.Query().Where(pointentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PointEntryClient) GetX(ctx context.Context, id int) *PointEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PointEntryClient) Hooks() []Hook {
+	hooks := c.hooks.PointEntry
+	return append(hooks[:len(hooks):len(hooks)], pointentry.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *PointEntryClient) Interceptors() []Interceptor {
+	inters := c.inters.PointEntry
+	return append(inters[:len(inters):len(inters)], pointentry.Interceptors[:]...)
+}
+
+func (c *PointEntryClient) mutate(ctx context.Context, m *PointEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PointEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PointEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PointEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PointEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PointEntry mutation op: %q", m.Op())
+	}
+}
+
 // SettingClient is a client for the Setting schema.
 type SettingClient struct {
 	config
@@ -2954,6 +3115,276 @@ func (c *StoragePolicyClient) mutate(ctx context.Context, m *StoragePolicyMutati
 	}
 }
 
+// StoreOrderClient is a client for the StoreOrder schema.
+type StoreOrderClient struct {
+	config
+}
+
+// NewStoreOrderClient returns a client for the StoreOrder from the given config.
+func NewStoreOrderClient(c config) *StoreOrderClient {
+	return &StoreOrderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `storeorder.Hooks(f(g(h())))`.
+func (c *StoreOrderClient) Use(hooks ...Hook) {
+	c.hooks.StoreOrder = append(c.hooks.StoreOrder, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `storeorder.Intercept(f(g(h())))`.
+func (c *StoreOrderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StoreOrder = append(c.inters.StoreOrder, interceptors...)
+}
+
+// Create returns a builder for creating a StoreOrder entity.
+func (c *StoreOrderClient) Create() *StoreOrderCreate {
+	mutation := newStoreOrderMutation(c.config, OpCreate)
+	return &StoreOrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StoreOrder entities.
+func (c *StoreOrderClient) CreateBulk(builders ...*StoreOrderCreate) *StoreOrderCreateBulk {
+	return &StoreOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StoreOrderClient) MapCreateBulk(slice any, setFunc func(*StoreOrderCreate, int)) *StoreOrderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StoreOrderCreateBulk{err: fmt.Errorf("calling to StoreOrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StoreOrderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StoreOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StoreOrder.
+func (c *StoreOrderClient) Update() *StoreOrderUpdate {
+	mutation := newStoreOrderMutation(c.config, OpUpdate)
+	return &StoreOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StoreOrderClient) UpdateOne(so *StoreOrder) *StoreOrderUpdateOne {
+	mutation := newStoreOrderMutation(c.config, OpUpdateOne, withStoreOrder(so))
+	return &StoreOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StoreOrderClient) UpdateOneID(id int) *StoreOrderUpdateOne {
+	mutation := newStoreOrderMutation(c.config, OpUpdateOne, withStoreOrderID(id))
+	return &StoreOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StoreOrder.
+func (c *StoreOrderClient) Delete() *StoreOrderDelete {
+	mutation := newStoreOrderMutation(c.config, OpDelete)
+	return &StoreOrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StoreOrderClient) DeleteOne(so *StoreOrder) *StoreOrderDeleteOne {
+	return c.DeleteOneID(so.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StoreOrderClient) DeleteOneID(id int) *StoreOrderDeleteOne {
+	builder := c.Delete().Where(storeorder.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StoreOrderDeleteOne{builder}
+}
+
+// Query returns a query builder for StoreOrder.
+func (c *StoreOrderClient) Query() *StoreOrderQuery {
+	return &StoreOrderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStoreOrder},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StoreOrder entity by its id.
+func (c *StoreOrderClient) Get(ctx context.Context, id int) (*StoreOrder, error) {
+	return c.Query().Where(storeorder.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StoreOrderClient) GetX(ctx context.Context, id int) *StoreOrder {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StoreOrderClient) Hooks() []Hook {
+	hooks := c.hooks.StoreOrder
+	return append(hooks[:len(hooks):len(hooks)], storeorder.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *StoreOrderClient) Interceptors() []Interceptor {
+	inters := c.inters.StoreOrder
+	return append(inters[:len(inters):len(inters)], storeorder.Interceptors[:]...)
+}
+
+func (c *StoreOrderClient) mutate(ctx context.Context, m *StoreOrderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StoreOrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StoreOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StoreOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StoreOrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StoreOrder mutation op: %q", m.Op())
+	}
+}
+
+// StoreProductClient is a client for the StoreProduct schema.
+type StoreProductClient struct {
+	config
+}
+
+// NewStoreProductClient returns a client for the StoreProduct from the given config.
+func NewStoreProductClient(c config) *StoreProductClient {
+	return &StoreProductClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `storeproduct.Hooks(f(g(h())))`.
+func (c *StoreProductClient) Use(hooks ...Hook) {
+	c.hooks.StoreProduct = append(c.hooks.StoreProduct, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `storeproduct.Intercept(f(g(h())))`.
+func (c *StoreProductClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StoreProduct = append(c.inters.StoreProduct, interceptors...)
+}
+
+// Create returns a builder for creating a StoreProduct entity.
+func (c *StoreProductClient) Create() *StoreProductCreate {
+	mutation := newStoreProductMutation(c.config, OpCreate)
+	return &StoreProductCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StoreProduct entities.
+func (c *StoreProductClient) CreateBulk(builders ...*StoreProductCreate) *StoreProductCreateBulk {
+	return &StoreProductCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StoreProductClient) MapCreateBulk(slice any, setFunc func(*StoreProductCreate, int)) *StoreProductCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StoreProductCreateBulk{err: fmt.Errorf("calling to StoreProductClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StoreProductCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StoreProductCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StoreProduct.
+func (c *StoreProductClient) Update() *StoreProductUpdate {
+	mutation := newStoreProductMutation(c.config, OpUpdate)
+	return &StoreProductUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StoreProductClient) UpdateOne(sp *StoreProduct) *StoreProductUpdateOne {
+	mutation := newStoreProductMutation(c.config, OpUpdateOne, withStoreProduct(sp))
+	return &StoreProductUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StoreProductClient) UpdateOneID(id int) *StoreProductUpdateOne {
+	mutation := newStoreProductMutation(c.config, OpUpdateOne, withStoreProductID(id))
+	return &StoreProductUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StoreProduct.
+func (c *StoreProductClient) Delete() *StoreProductDelete {
+	mutation := newStoreProductMutation(c.config, OpDelete)
+	return &StoreProductDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StoreProductClient) DeleteOne(sp *StoreProduct) *StoreProductDeleteOne {
+	return c.DeleteOneID(sp.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StoreProductClient) DeleteOneID(id int) *StoreProductDeleteOne {
+	builder := c.Delete().Where(storeproduct.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StoreProductDeleteOne{builder}
+}
+
+// Query returns a query builder for StoreProduct.
+func (c *StoreProductClient) Query() *StoreProductQuery {
+	return &StoreProductQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStoreProduct},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StoreProduct entity by its id.
+func (c *StoreProductClient) Get(ctx context.Context, id int) (*StoreProduct, error) {
+	return c.Query().Where(storeproduct.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StoreProductClient) GetX(ctx context.Context, id int) *StoreProduct {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StoreProductClient) Hooks() []Hook {
+	hooks := c.hooks.StoreProduct
+	return append(hooks[:len(hooks):len(hooks)], storeproduct.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *StoreProductClient) Interceptors() []Interceptor {
+	inters := c.inters.StoreProduct
+	return append(inters[:len(inters):len(inters)], storeproduct.Interceptors[:]...)
+}
+
+func (c *StoreProductClient) mutate(ctx context.Context, m *StoreProductMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StoreProductCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StoreProductUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StoreProductUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StoreProductDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StoreProduct mutation op: %q", m.Op())
+	}
+}
+
 // TaskClient is a client for the Task schema.
 type TaskClient struct {
 	config
@@ -3388,13 +3819,13 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 type (
 	hooks struct {
 		AbuseReport, Activity, DavAccount, DirectLink, Entity, File, FsEvent, Group,
-		Metadata, Node, OAuthClient, OAuthGrant, Passkey, Setting, Share,
-		StoragePolicy, Task, User []ent.Hook
+		Metadata, Node, OAuthClient, OAuthGrant, Passkey, PointEntry, Setting, Share,
+		StoragePolicy, StoreOrder, StoreProduct, Task, User []ent.Hook
 	}
 	inters struct {
 		AbuseReport, Activity, DavAccount, DirectLink, Entity, File, FsEvent, Group,
-		Metadata, Node, OAuthClient, OAuthGrant, Passkey, Setting, Share,
-		StoragePolicy, Task, User []ent.Interceptor
+		Metadata, Node, OAuthClient, OAuthGrant, Passkey, PointEntry, Setting, Share,
+		StoragePolicy, StoreOrder, StoreProduct, Task, User []ent.Interceptor
 	}
 )
 

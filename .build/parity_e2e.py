@@ -22,10 +22,12 @@ from urllib.parse import urlencode, urlparse
 from urllib.request import Request, build_opener, ProxyHandler
 
 from relocation_checks import verify_relocation
+from market_checks import verify_market
+from market_ui import verify_market_ui
 from playwright.sync_api import expect, sync_playwright
 
 
-def run(exe, version, channel, output):
+def run(exe, version, channel, output, market_only=False):
     expect.set_options(timeout=25000)
     exe = exe.resolve(strict=True)
     output.mkdir(parents=True, exist_ok=True)
@@ -45,6 +47,9 @@ def run(exe, version, channel, output):
         env = {k:v for k,v in os.environ.items() if not k.startswith(('CR_SETTING_', 'CR_CONF_'))}
         for k,v in {'siteURL':base,'register_enabled':'1','email_active':'0','reg_captcha':'0','login_captcha':'0','default_group':'2'}.items():
             env['CR_SETTING_' + k] = v
+        # Never inherit an actual merchant key in the local fixture.
+        settlement_key = secrets.token_hex(32)
+        env['CLOUDREVEX_SETTLEMENT_KEY'] = settlement_key
         with (root/'server.log').open('w') as log:
             proc=subprocess.Popen([exe,'server','--use-working-dir','--conf',str(root/'conf.ini')],cwd=root,env=env,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         def api(method, path, token=None, data=None, reject=False):
@@ -83,6 +88,14 @@ def run(exe, version, channel, output):
             assert re.fullmatch(r'[0-9a-f]{40}',actual) and manifest.get('commit')==actual, 'Frontend and backend commits differ or are missing'
             if os.environ.get('GITHUB_SHA'): assert os.environ['GITHUB_SHA']==actual, 'Running build does not match CI checkout'
             result['commit']=actual
+            if market_only:
+                verify_market(api,account,admin,network,root/'test.db',passed,base,settlement_key)
+                with sync_playwright() as pw:
+                    browser=pw.chromium.launch(channel=channel)
+                    verify_market_ui(browser,base,api,account,network,root/'test.db',admin,owner,passwordA,passed,output)
+                    browser.close()
+                result['passed']=True
+                return
             notice='Maintenance at 18:00 (acceptance fixture)' 
             folder='cloudreve://my/OwnerOnly'
             api('POST','/file/create',admin,{'uri':folder,'type':'folder'})
@@ -133,6 +146,7 @@ def run(exe, version, channel, output):
             api('GET','/admin/abuse',token,reject=True);api('GET','/activity',reject=True);api('POST','/abuse',data={'kind':'user','target':uid,'reason':'x'},reject=True)
             passed('moderator and signed-in access boundaries')
             verify_relocation(api, root, network, admin, token, policy, pk, passed)
+            verify_market(api, account, admin, network, root/"test.db", passed, base, settlement_key)
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(channel=channel);ctx=browser.new_context(locale='en-US', viewport={'width':1366,'height':900}, service_workers='block');page=ctx.new_page();page.set_default_timeout(20000)
                 # No external services, analytics or merchant traffic during acceptance.
@@ -246,7 +260,9 @@ def run(exe, version, channel, output):
                 personal=api('GET','/activity',token)
                 assert any(r['action']=='user.login' for r in personal)
                 assert all(not r.get('address') and not r.get('agent') for r in personal)
-                passed('browser audit archive/delete and personal feed redaction');ctx.close();browser.close()
+                passed('browser audit archive/delete and personal feed redaction');ctx.close()
+                verify_market_ui(browser,base,api,account,network,root/'test.db',admin,owner,passwordA,passed,output,announcement=notice)
+                browser.close()
             result['passed']=True
         finally:
             # Capture only Go crash frames, never log raw HTTP requests or tokens.
@@ -262,4 +278,4 @@ def run(exe, version, channel, output):
             (output/'acceptance.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('executable',type=Path);p.add_argument('version');p.add_argument('--channel');p.add_argument('--output',type=Path,default=Path('tmp/parity-logs'));a=p.parse_args();run(a.executable,a.version,a.channel,a.output)
+    p=argparse.ArgumentParser();p.add_argument('executable',type=Path);p.add_argument('version');p.add_argument('--channel');p.add_argument('--output',type=Path,default=Path('tmp/parity-logs'));p.add_argument('--market-only',action='store_true');a=p.parse_args();run(a.executable,a.version,a.channel,a.output,a.market_only)

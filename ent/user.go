@@ -44,6 +44,14 @@ type User struct {
 	Settings *types.UserSetting `json:"settings,omitempty"`
 	// GroupUsers holds the value of the "group_users" field.
 	GroupUsers int `json:"group_users,omitempty"`
+	// Points holds the value of the "points" field.
+	Points int64 `json:"points,omitempty"`
+	// PreviousGroup holds the value of the "previous_group" field.
+	PreviousGroup int `json:"previous_group,omitempty"`
+	// MembershipGroup holds the value of the "membership_group" field.
+	MembershipGroup int `json:"membership_group,omitempty"`
+	// MembershipUntil holds the value of the "membership_until" field.
+	MembershipUntil *time.Time `json:"membership_until,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
@@ -167,11 +175,11 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldSettings:
 			values[i] = new([]byte)
-		case user.FieldID, user.FieldStorage, user.FieldGroupUsers:
+		case user.FieldID, user.FieldStorage, user.FieldGroupUsers, user.FieldPoints, user.FieldPreviousGroup, user.FieldMembershipGroup:
 			values[i] = new(sql.NullInt64)
 		case user.FieldEmail, user.FieldNick, user.FieldPassword, user.FieldStatus, user.FieldTwoFactorSecret, user.FieldAvatar:
 			values[i] = new(sql.NullString)
-		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDeletedAt:
+		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDeletedAt, user.FieldMembershipUntil:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -268,6 +276,31 @@ func (u *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field group_users", values[i])
 			} else if value.Valid {
 				u.GroupUsers = int(value.Int64)
+			}
+		case user.FieldPoints:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field points", values[i])
+			} else if value.Valid {
+				u.Points = value.Int64
+			}
+		case user.FieldPreviousGroup:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_group", values[i])
+			} else if value.Valid {
+				u.PreviousGroup = int(value.Int64)
+			}
+		case user.FieldMembershipGroup:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field membership_group", values[i])
+			} else if value.Valid {
+				u.MembershipGroup = int(value.Int64)
+			}
+		case user.FieldMembershipUntil:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field membership_until", values[i])
+			} else if value.Valid {
+				u.MembershipUntil = new(time.Time)
+				*u.MembershipUntil = value.Time
 			}
 		default:
 			u.selectValues.Set(columns[i], values[i])
@@ -385,6 +418,20 @@ func (u *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("group_users=")
 	builder.WriteString(fmt.Sprintf("%v", u.GroupUsers))
+	builder.WriteString(", ")
+	builder.WriteString("points=")
+	builder.WriteString(fmt.Sprintf("%v", u.Points))
+	builder.WriteString(", ")
+	builder.WriteString("previous_group=")
+	builder.WriteString(fmt.Sprintf("%v", u.PreviousGroup))
+	builder.WriteString(", ")
+	builder.WriteString("membership_group=")
+	builder.WriteString(fmt.Sprintf("%v", u.MembershipGroup))
+	builder.WriteString(", ")
+	if v := u.MembershipUntil; v != nil {
+		builder.WriteString("membership_until=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

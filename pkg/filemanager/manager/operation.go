@@ -326,6 +326,17 @@ func (l *manager) CreateOrUpdateShare(ctx context.Context, path *fs.URI, args *C
 		ShowReadMe: args.ShowReadMe,
 	}
 
+	// Older clients do not send these fields; editing their link must not make it free.
+	if existed != nil && existed.Props != nil {
+		props.Price = existed.Props.Price
+		props.Access = existed.Props.Access
+	}
+	if args.Price != nil {
+		props.Price = *args.Price
+	}
+	if args.Access != nil {
+		props.Access = args.Access
+	}
 	share, err := shareClient.Upsert(ctx, &inventory.CreateShareParams{
 		OwnerID:         file.OwnerID(),
 		FileID:          file.ID(),
@@ -347,6 +358,22 @@ func (m *manager) TraverseFile(ctx context.Context, fileID int) (fs.File, error)
 	return m.fs.TraverseFile(ctx, fileID)
 }
 
+func (m *manager) PatchAccess(ctx context.Context, uri *fs.URI, rules *types.AccessRules) error {
+	if !rules.Valid() || uri.FileSystem() != constants.FileSystemMy {
+		return fs.ErrOwnerOnly
+	}
+	file, e := m.fs.Get(ctx, uri)
+	if e != nil {
+		return e
+	}
+	if file.OwnerID() != m.user.ID {
+		return fs.ErrOwnerOnly
+	}
+	if rules == nil {
+		return m.fs.PatchProps(ctx, uri, &types.FileProps{Access: &types.AccessRules{}}, true)
+	}
+	return m.fs.PatchProps(ctx, uri, &types.FileProps{Access: rules}, false)
+}
 func (m *manager) PatchView(ctx context.Context, uri *fs.URI, view *types.ExplorerView) error {
 	if uri.PathTrimmed() == "" && uri.FileSystem() != constants.FileSystemMy && uri.FileSystem() != constants.FileSystemShare {
 		if m.user.Settings.FsViewMap == nil {

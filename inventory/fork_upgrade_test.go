@@ -59,5 +59,5 @@ func TestForkSchemaUpgrade(t *testing.T) {
 	require.EqualValues(t, 4096, group.MaxStorage)
 	require.Zero(t, client.AbuseReport.Query().CountX(ctx))
 	require.Zero(t, client.Activity.Query().CountX(ctx))
-	require.Equal(t, 1, client.Setting.Query().Where(setting.NameEQ("cloudrevex_schema_1")).CountX(ctx))
+	require.Equal(t, 1, client.Setting.Query().Where(setting.NameEQ("cloudrevex_schema_2")).CountX(ctx))
 }

@@ -21,10 +21,13 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/pointentry"
 	"github.com/cloudreve/Cloudreve/v4/ent/predicate"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeorder"
+	"github.com/cloudreve/Cloudreve/v4/ent/storeproduct"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 )
@@ -436,6 +439,33 @@ func (f TraversePasskey) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.PasskeyQuery", q)
 }
 
+// The PointEntryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PointEntryFunc func(context.Context, *ent.PointEntryQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PointEntryFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PointEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PointEntryQuery", q)
+}
+
+// The TraversePointEntry type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePointEntry func(context.Context, *ent.PointEntryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePointEntry) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePointEntry) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PointEntryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PointEntryQuery", q)
+}
+
 // The SettingFunc type is an adapter to allow the use of ordinary function as a Querier.
 type SettingFunc func(context.Context, *ent.SettingQuery) (ent.Value, error)
 
@@ -515,6 +545,60 @@ func (f TraverseStoragePolicy) Traverse(ctx context.Context, q ent.Query) error 
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.StoragePolicyQuery", q)
+}
+
+// The StoreOrderFunc type is an adapter to allow the use of ordinary function as a Querier.
+type StoreOrderFunc func(context.Context, *ent.StoreOrderQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f StoreOrderFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.StoreOrderQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.StoreOrderQuery", q)
+}
+
+// The TraverseStoreOrder type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseStoreOrder func(context.Context, *ent.StoreOrderQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseStoreOrder) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseStoreOrder) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StoreOrderQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.StoreOrderQuery", q)
+}
+
+// The StoreProductFunc type is an adapter to allow the use of ordinary function as a Querier.
+type StoreProductFunc func(context.Context, *ent.StoreProductQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f StoreProductFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.StoreProductQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.StoreProductQuery", q)
+}
+
+// The TraverseStoreProduct type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseStoreProduct func(context.Context, *ent.StoreProductQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseStoreProduct) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseStoreProduct) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.StoreProductQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.StoreProductQuery", q)
 }
 
 // The TaskFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -600,12 +684,18 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.OAuthGrantQuery, predicate.OAuthGrant, oauthgrant.OrderOption]{typ: ent.TypeOAuthGrant, tq: q}, nil
 	case *ent.PasskeyQuery:
 		return &query[*ent.PasskeyQuery, predicate.Passkey, passkey.OrderOption]{typ: ent.TypePasskey, tq: q}, nil
+	case *ent.PointEntryQuery:
+		return &query[*ent.PointEntryQuery, predicate.PointEntry, pointentry.OrderOption]{typ: ent.TypePointEntry, tq: q}, nil
 	case *ent.SettingQuery:
 		return &query[*ent.SettingQuery, predicate.Setting, setting.OrderOption]{typ: ent.TypeSetting, tq: q}, nil
 	case *ent.ShareQuery:
 		return &query[*ent.ShareQuery, predicate.Share, share.OrderOption]{typ: ent.TypeShare, tq: q}, nil
 	case *ent.StoragePolicyQuery:
 		return &query[*ent.StoragePolicyQuery, predicate.StoragePolicy, storagepolicy.OrderOption]{typ: ent.TypeStoragePolicy, tq: q}, nil
+	case *ent.StoreOrderQuery:
+		return &query[*ent.StoreOrderQuery, predicate.StoreOrder, storeorder.OrderOption]{typ: ent.TypeStoreOrder, tq: q}, nil
+	case *ent.StoreProductQuery:
+		return &query[*ent.StoreProductQuery, predicate.StoreProduct, storeproduct.OrderOption]{typ: ent.TypeStoreProduct, tq: q}, nil
 	case *ent.TaskQuery:
 		return &query[*ent.TaskQuery, predicate.Task, task.OrderOption]{typ: ent.TypeTask, tq: q}, nil
 	case *ent.UserQuery:

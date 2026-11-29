@@ -40,6 +40,13 @@ func (f *DBFS) PatchProps(ctx context.Context, uri *fs.URI, props *types.FilePro
 		currentProps = &types.FileProps{}
 	}
 
+	if props.Access != nil {
+		if delete {
+			currentProps.Access = nil
+		} else {
+			currentProps.Access = props.Access
+		}
+	}
 	if props.View != nil {
 		if delete {
 			currentProps.View = nil

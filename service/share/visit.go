@@ -90,6 +90,12 @@ func (s *ShareInfoService) Get(c *gin.Context) (*explorer.Share, error) {
 	res := explorer.BuildShare(c, share, base, dep.HashIDEncoder(), u, share.Edges.User, share.Edges.File.Name,
 		types.FileType(share.Edges.File.Type), unlocked, false)
 
+	if unlocked && res.Price > 0 && u.ID != share.Edges.User.ID {
+		res.Purchased, err = inventory.HasPurchasedShare(c, dep.DBClient(), u.ID, share.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if s.OwnerExtended && share.Edges.User.ID == u.ID {
 		// Add more information about the shared file
 		m := manager.NewFileManager(dep, u)

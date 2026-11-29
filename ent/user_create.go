@@ -168,6 +168,62 @@ func (uc *UserCreate) SetGroupUsers(i int) *UserCreate {
 	return uc
 }
 
+// SetPoints sets the "points" field.
+func (uc *UserCreate) SetPoints(i int64) *UserCreate {
+	uc.mutation.SetPoints(i)
+	return uc
+}
+
+// SetNillablePoints sets the "points" field if the given value is not nil.
+func (uc *UserCreate) SetNillablePoints(i *int64) *UserCreate {
+	if i != nil {
+		uc.SetPoints(*i)
+	}
+	return uc
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (uc *UserCreate) SetPreviousGroup(i int) *UserCreate {
+	uc.mutation.SetPreviousGroup(i)
+	return uc
+}
+
+// SetNillablePreviousGroup sets the "previous_group" field if the given value is not nil.
+func (uc *UserCreate) SetNillablePreviousGroup(i *int) *UserCreate {
+	if i != nil {
+		uc.SetPreviousGroup(*i)
+	}
+	return uc
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (uc *UserCreate) SetMembershipGroup(i int) *UserCreate {
+	uc.mutation.SetMembershipGroup(i)
+	return uc
+}
+
+// SetNillableMembershipGroup sets the "membership_group" field if the given value is not nil.
+func (uc *UserCreate) SetNillableMembershipGroup(i *int) *UserCreate {
+	if i != nil {
+		uc.SetMembershipGroup(*i)
+	}
+	return uc
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (uc *UserCreate) SetMembershipUntil(t time.Time) *UserCreate {
+	uc.mutation.SetMembershipUntil(t)
+	return uc
+}
+
+// SetNillableMembershipUntil sets the "membership_until" field if the given value is not nil.
+func (uc *UserCreate) SetNillableMembershipUntil(t *time.Time) *UserCreate {
+	if t != nil {
+		uc.SetMembershipUntil(*t)
+	}
+	return uc
+}
+
 // SetGroupID sets the "group" edge to the Group entity by ID.
 func (uc *UserCreate) SetGroupID(id int) *UserCreate {
 	uc.mutation.SetGroupID(id)
@@ -362,6 +418,18 @@ func (uc *UserCreate) defaults() error {
 		v := user.DefaultSettings
 		uc.mutation.SetSettings(v)
 	}
+	if _, ok := uc.mutation.Points(); !ok {
+		v := user.DefaultPoints
+		uc.mutation.SetPoints(v)
+	}
+	if _, ok := uc.mutation.PreviousGroup(); !ok {
+		v := user.DefaultPreviousGroup
+		uc.mutation.SetPreviousGroup(v)
+	}
+	if _, ok := uc.mutation.MembershipGroup(); !ok {
+		v := user.DefaultMembershipGroup
+		uc.mutation.SetMembershipGroup(v)
+	}
 	return nil
 }
 
@@ -402,6 +470,15 @@ func (uc *UserCreate) check() error {
 	}
 	if _, ok := uc.mutation.GroupUsers(); !ok {
 		return &ValidationError{Name: "group_users", err: errors.New(`ent: missing required field "User.group_users"`)}
+	}
+	if _, ok := uc.mutation.Points(); !ok {
+		return &ValidationError{Name: "points", err: errors.New(`ent: missing required field "User.points"`)}
+	}
+	if _, ok := uc.mutation.PreviousGroup(); !ok {
+		return &ValidationError{Name: "previous_group", err: errors.New(`ent: missing required field "User.previous_group"`)}
+	}
+	if _, ok := uc.mutation.MembershipGroup(); !ok {
+		return &ValidationError{Name: "membership_group", err: errors.New(`ent: missing required field "User.membership_group"`)}
 	}
 	if _, ok := uc.mutation.GroupID(); !ok {
 		return &ValidationError{Name: "group", err: errors.New(`ent: missing required edge "User.group"`)}
@@ -483,6 +560,22 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := uc.mutation.Settings(); ok {
 		_spec.SetField(user.FieldSettings, field.TypeJSON, value)
 		_node.Settings = value
+	}
+	if value, ok := uc.mutation.Points(); ok {
+		_spec.SetField(user.FieldPoints, field.TypeInt64, value)
+		_node.Points = value
+	}
+	if value, ok := uc.mutation.PreviousGroup(); ok {
+		_spec.SetField(user.FieldPreviousGroup, field.TypeInt, value)
+		_node.PreviousGroup = value
+	}
+	if value, ok := uc.mutation.MembershipGroup(); ok {
+		_spec.SetField(user.FieldMembershipGroup, field.TypeInt, value)
+		_node.MembershipGroup = value
+	}
+	if value, ok := uc.mutation.MembershipUntil(); ok {
+		_spec.SetField(user.FieldMembershipUntil, field.TypeTime, value)
+		_node.MembershipUntil = &value
 	}
 	if nodes := uc.mutation.GroupIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -849,6 +942,78 @@ func (u *UserUpsert) UpdateGroupUsers() *UserUpsert {
 	return u
 }
 
+// SetPoints sets the "points" field.
+func (u *UserUpsert) SetPoints(v int64) *UserUpsert {
+	u.Set(user.FieldPoints, v)
+	return u
+}
+
+// UpdatePoints sets the "points" field to the value that was provided on create.
+func (u *UserUpsert) UpdatePoints() *UserUpsert {
+	u.SetExcluded(user.FieldPoints)
+	return u
+}
+
+// AddPoints adds v to the "points" field.
+func (u *UserUpsert) AddPoints(v int64) *UserUpsert {
+	u.Add(user.FieldPoints, v)
+	return u
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (u *UserUpsert) SetPreviousGroup(v int) *UserUpsert {
+	u.Set(user.FieldPreviousGroup, v)
+	return u
+}
+
+// UpdatePreviousGroup sets the "previous_group" field to the value that was provided on create.
+func (u *UserUpsert) UpdatePreviousGroup() *UserUpsert {
+	u.SetExcluded(user.FieldPreviousGroup)
+	return u
+}
+
+// AddPreviousGroup adds v to the "previous_group" field.
+func (u *UserUpsert) AddPreviousGroup(v int) *UserUpsert {
+	u.Add(user.FieldPreviousGroup, v)
+	return u
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (u *UserUpsert) SetMembershipGroup(v int) *UserUpsert {
+	u.Set(user.FieldMembershipGroup, v)
+	return u
+}
+
+// UpdateMembershipGroup sets the "membership_group" field to the value that was provided on create.
+func (u *UserUpsert) UpdateMembershipGroup() *UserUpsert {
+	u.SetExcluded(user.FieldMembershipGroup)
+	return u
+}
+
+// AddMembershipGroup adds v to the "membership_group" field.
+func (u *UserUpsert) AddMembershipGroup(v int) *UserUpsert {
+	u.Add(user.FieldMembershipGroup, v)
+	return u
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (u *UserUpsert) SetMembershipUntil(v time.Time) *UserUpsert {
+	u.Set(user.FieldMembershipUntil, v)
+	return u
+}
+
+// UpdateMembershipUntil sets the "membership_until" field to the value that was provided on create.
+func (u *UserUpsert) UpdateMembershipUntil() *UserUpsert {
+	u.SetExcluded(user.FieldMembershipUntil)
+	return u
+}
+
+// ClearMembershipUntil clears the value of the "membership_until" field.
+func (u *UserUpsert) ClearMembershipUntil() *UserUpsert {
+	u.SetNull(user.FieldMembershipUntil)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -1087,6 +1252,90 @@ func (u *UserUpsertOne) SetGroupUsers(v int) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateGroupUsers() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateGroupUsers()
+	})
+}
+
+// SetPoints sets the "points" field.
+func (u *UserUpsertOne) SetPoints(v int64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPoints(v)
+	})
+}
+
+// AddPoints adds v to the "points" field.
+func (u *UserUpsertOne) AddPoints(v int64) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPoints(v)
+	})
+}
+
+// UpdatePoints sets the "points" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdatePoints() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePoints()
+	})
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (u *UserUpsertOne) SetPreviousGroup(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPreviousGroup(v)
+	})
+}
+
+// AddPreviousGroup adds v to the "previous_group" field.
+func (u *UserUpsertOne) AddPreviousGroup(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPreviousGroup(v)
+	})
+}
+
+// UpdatePreviousGroup sets the "previous_group" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdatePreviousGroup() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePreviousGroup()
+	})
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (u *UserUpsertOne) SetMembershipGroup(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMembershipGroup(v)
+	})
+}
+
+// AddMembershipGroup adds v to the "membership_group" field.
+func (u *UserUpsertOne) AddMembershipGroup(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddMembershipGroup(v)
+	})
+}
+
+// UpdateMembershipGroup sets the "membership_group" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateMembershipGroup() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMembershipGroup()
+	})
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (u *UserUpsertOne) SetMembershipUntil(v time.Time) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMembershipUntil(v)
+	})
+}
+
+// UpdateMembershipUntil sets the "membership_until" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateMembershipUntil() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMembershipUntil()
+	})
+}
+
+// ClearMembershipUntil clears the value of the "membership_until" field.
+func (u *UserUpsertOne) ClearMembershipUntil() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearMembershipUntil()
 	})
 }
 
@@ -1499,6 +1748,90 @@ func (u *UserUpsertBulk) SetGroupUsers(v int) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateGroupUsers() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateGroupUsers()
+	})
+}
+
+// SetPoints sets the "points" field.
+func (u *UserUpsertBulk) SetPoints(v int64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPoints(v)
+	})
+}
+
+// AddPoints adds v to the "points" field.
+func (u *UserUpsertBulk) AddPoints(v int64) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPoints(v)
+	})
+}
+
+// UpdatePoints sets the "points" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdatePoints() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePoints()
+	})
+}
+
+// SetPreviousGroup sets the "previous_group" field.
+func (u *UserUpsertBulk) SetPreviousGroup(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPreviousGroup(v)
+	})
+}
+
+// AddPreviousGroup adds v to the "previous_group" field.
+func (u *UserUpsertBulk) AddPreviousGroup(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPreviousGroup(v)
+	})
+}
+
+// UpdatePreviousGroup sets the "previous_group" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdatePreviousGroup() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePreviousGroup()
+	})
+}
+
+// SetMembershipGroup sets the "membership_group" field.
+func (u *UserUpsertBulk) SetMembershipGroup(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMembershipGroup(v)
+	})
+}
+
+// AddMembershipGroup adds v to the "membership_group" field.
+func (u *UserUpsertBulk) AddMembershipGroup(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddMembershipGroup(v)
+	})
+}
+
+// UpdateMembershipGroup sets the "membership_group" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateMembershipGroup() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMembershipGroup()
+	})
+}
+
+// SetMembershipUntil sets the "membership_until" field.
+func (u *UserUpsertBulk) SetMembershipUntil(v time.Time) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetMembershipUntil(v)
+	})
+}
+
+// UpdateMembershipUntil sets the "membership_until" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateMembershipUntil() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateMembershipUntil()
+	})
+}
+
+// ClearMembershipUntil clears the value of the "membership_until" field.
+func (u *UserUpsertBulk) ClearMembershipUntil() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearMembershipUntil()
 	})
 }
 

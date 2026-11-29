@@ -34,7 +34,7 @@ func (f *DBFS) PreValidateUpload(ctx context.Context, dst *fs.URI, files ...fs.P
 	}
 
 	// check ownership
-	if f.user.ID != dstFile.OwnerID() {
+	if err = authorizeWrite(ctx, navigator, dstFile, f.user.ID, types.AccessCreate, false); err != nil {
 		return fmt.Errorf("failed to evaluate permission: %w", err)
 	}
 
@@ -81,6 +81,9 @@ func (f *DBFS) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts ..
 		return nil, err
 	}
 
+	if _, shared := navigator.(*shareNavigator); shared && (req.ImportFrom != nil || len(req.Props.Metadata) > 0 || (req.Props.EntityType != nil && *req.Props.EntityType != types.EntityTypeVersion)) {
+		return nil, ErrPermissionDenied
+	}
 	// Get most recent ancestor or target file
 	ctx = context.WithValue(ctx, inventory.LoadFileEntity{}, true)
 	ancestor, err := f.getFileByPath(ctx, navigator, req.Props.Uri)
@@ -107,8 +110,12 @@ func (f *DBFS) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts ..
 		return nil, fs.ErrPathNotExist
 	}
 
-	if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && ancestor.OwnerID() != f.user.ID {
-		return nil, fs.ErrOwnerOnly
+	permission := types.AccessCreate
+	if fileExisted {
+		permission = types.AccessModify
+	}
+	if err := authorizeWrite(ctx, navigator, ancestor, f.user.ID, permission, false); err != nil {
+		return nil, err
 	}
 
 	// Lock target
@@ -281,6 +288,7 @@ func (f *DBFS) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts ..
 }
 
 func (f *DBFS) CompleteUpload(ctx context.Context, session *fs.UploadSession) (fs.File, error) {
+	ctx = UploadAccess(ctx, session)
 	// Get placeholder file
 	file, err := f.Get(ctx, session.Props.Uri, WithFileEntities(), WithNotRoot())
 	if err != nil {
@@ -288,6 +296,9 @@ func (f *DBFS) CompleteUpload(ctx context.Context, session *fs.UploadSession) (f
 	}
 
 	filePrivate := file.(*File)
+	if filePrivate.ID() != session.FileID {
+		return nil, fs.ErrPathNotExist
+	}
 
 	// Confirm locks on placeholder file
 	if session.LockToken != "" {

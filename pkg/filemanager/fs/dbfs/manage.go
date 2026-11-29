@@ -31,6 +31,10 @@ func (f *DBFS) Create(ctx context.Context, path *fs.URI, fileType types.FileType
 		return nil, err
 	}
 
+	// Shared writers may not plant symbolic redirects or arbitrary metadata in the owner namespace.
+	if _, shared := navigator.(*shareNavigator); shared && (o.isSymbolicLink || len(o.Metadata) > 0) {
+		return nil, ErrPermissionDenied
+	}
 	// Get most recent ancestor
 	var ancestor *File
 	if o.ancestor != nil {
@@ -57,8 +61,8 @@ func (f *DBFS) Create(ctx context.Context, path *fs.URI, fileType types.FileType
 			WithError(fmt.Errorf("object with the same name but different type %v already exist", ancestor.Type()))
 	}
 
-	if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && ancestor.Owner().ID != f.user.ID {
-		return nil, fs.ErrOwnerOnly
+	if err := authorizeWrite(ctx, navigator, ancestor, f.user.ID, types.AccessCreate, false); err != nil {
+		return nil, err
 	}
 
 	// Lock ancestor
@@ -162,8 +166,8 @@ func (f *DBFS) Rename(ctx context.Context, path *fs.URI, newName string) (fs.Fil
 	}
 	oldName := target.Name()
 
-	if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && target.Owner().ID != f.user.ID {
-		return nil, nil, fs.ErrOwnerOnly
+	if err := authorizeWrite(ctx, navigator, target, f.user.ID, types.AccessModify, true); err != nil {
+		return nil, nil, err
 	}
 
 	// Root folder cannot be modified
@@ -265,8 +269,8 @@ func (f *DBFS) SoftDelete(ctx context.Context, path ...*fs.URI) error {
 			continue
 		}
 
-		if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && target.Owner().ID != f.user.ID {
-			ae.Add(p.String(), fs.ErrOwnerOnly.WithError(fmt.Errorf("only file owner can delete file without trash bin")))
+		if err := authorizeWrite(ctx, navigator, target, f.user.ID, types.AccessDelete, true); err != nil {
+			ae.Add(p.String(), err)
 			continue
 		}
 

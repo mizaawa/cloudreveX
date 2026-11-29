@@ -45,6 +45,9 @@ type OAuthGrant func(*sql.Selector)
 // Passkey is the predicate function for passkey builders.
 type Passkey func(*sql.Selector)
 
+// PointEntry is the predicate function for pointentry builders.
+type PointEntry func(*sql.Selector)
+
 // Setting is the predicate function for setting builders.
 type Setting func(*sql.Selector)
 
@@ -53,6 +56,12 @@ type Share func(*sql.Selector)
 
 // StoragePolicy is the predicate function for storagepolicy builders.
 type StoragePolicy func(*sql.Selector)
+
+// StoreOrder is the predicate function for storeorder builders.
+type StoreOrder func(*sql.Selector)
+
+// StoreProduct is the predicate function for storeproduct builders.
+type StoreProduct func(*sql.Selector)
 
 // Task is the predicate function for task builders.
 type Task func(*sql.Selector)
