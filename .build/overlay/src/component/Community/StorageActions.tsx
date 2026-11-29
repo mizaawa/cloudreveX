@@ -139,7 +139,6 @@ function FolderSwitch({ target, effective }: { target: FileResponse; effective?:
               key={p.id}
               aria-checked={p.key === effective}
               disabled={saving}
-              sx={{ minHeight: { xs: 44, sm: 32 } }}
               onClick={() => void change(p)}
               sx={{ minHeight: { xs: 44, sm: 36 } }}
             >
