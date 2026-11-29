@@ -144,8 +144,23 @@ def run(exe, version, channel, output):
                 reviewed=api('GET','/admin/abuse?status=resolved',admin);assert len(reviewed)==1 and reviewed[0]['resolution']=='Accepted in test'
                 receipt=api('POST','/abuse',token,{'kind':'share','target':share_id,'reason':'Share fixture'});api('PATCH',f"/admin/abuse/{receipt['id']}",admin,{'status':'dismissed','resolution':'Reviewed'})
                 passed('browser moderation persisted; share complaint and dismissal')
-                page.get_by_role('button',name='Audit log').click();expect(page.get_by_text('user.login',exact=False).first).to_be_visible();page.get_by_role('button',name='Archive',exact=True).first.click();page.get_by_label('Show archived').check();expect(page.get_by_role('button',name='Delete',exact=True).first).to_be_visible();page.get_by_role('button',name='Delete',exact=True).first.click();page.get_by_role('button',name='Confirm deletion',exact=True).click();expect(page.get_by_role('button',name='Confirm deletion',exact=True)).to_have_count(0)
-                assert not api('GET','/admin/activity?archived=true',admin);personal=api('GET','/activity',token);assert any(r['action']=='user.login' for r in personal) and all(not r.get('address') and not r.get('agent') for r in personal)
+                page.get_by_role('button',name='Audit log').click()
+                expect(page.get_by_text('user.login',exact=False).first).to_be_visible()
+                def audit_write(response):
+                    return urlparse(response.url).path=='/api/v4/admin/activity' and response.request.method=='PATCH'
+                with page.expect_response(audit_write) as archived:
+                    page.get_by_role('button',name='Archive',exact=True).first.click()
+                assert archived.value.json().get('data')==1
+                page.get_by_label('Show archived').check()
+                expect(page.get_by_role('button',name='Delete',exact=True).first).to_be_visible()
+                page.get_by_role('button',name='Delete',exact=True).first.click()
+                with page.expect_response(audit_write) as deleted:
+                    page.get_by_role('button',name='Confirm deletion',exact=True).click()
+                assert deleted.value.json().get('data')==1
+                assert not api('GET','/admin/activity?archived=true',admin)
+                personal=api('GET','/activity',token)
+                assert any(r['action']=='user.login' for r in personal)
+                assert all(not r.get('address') and not r.get('agent') for r in personal)
                 passed('browser audit archive/delete and personal feed redaction');ctx.close();browser.close()
             result['passed']=True
         finally:
